@@ -1,0 +1,50 @@
+name: trade-observatory
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: customs
+      POSTGRES_PASSWORD: local-demo
+    volumes:
+      - declarations:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d customs"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  backend:
+    build: backend
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+    environment:
+      DATABASE_URL: postgresql://postgres:local-demo@database/customs
+      OPENBLAS_NUM_THREADS: 1
+      TRAIN_SEED: ${TRAIN_SEED:-734}
+      TRAIN_SIZE: ${TRAIN_SIZE:-12000}
+      TRAIN_RATE: ${TRAIN_RATE:-0.04}
+      TREES: ${TREES:-32}
+      TEST_SEED: ${TEST_SEED:-735}
+      TEST_SIZE: ${TEST_SIZE:-10000}
+      TEST_RATE: ${TEST_RATE:-0.04}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      start_period: 10s
+      start_interval: 1s
+      timeout: 4s
+    volumes:
+      - ./results:/results
+    cpus: 2
+    mem_limit: 2g
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      database: {condition: service_healthy}
+  dashboard:
+    build: dashboard
+    command: streamlit run app.py --server.address=0.0.0.0 --browser.gatherUsageStats=false
+    ports: ["127.0.0.1:8501:8501"]
+    volumes:
+      - ./results:/results:ro
+    depends_on:
+      backend: {condition: service_healthy}
+volumes:
+  declarations:
