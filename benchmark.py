@@ -79,12 +79,11 @@ def main():
         '{{(index .Endpoints "docker").Host}}',
     )
     socket = os.environ.get("DOCKER_HOST", engine).removeprefix("unix://")
-    stats_url = (
-        f"http://localhost/containers/{container}/stats?stream=false&one-shot=true"
-    )
+    database = command("docker", "compose", "ps", "-q", "database")
 
-    def sample():
-        data = json.loads(command("curl", "-fsS", "--unix-socket", socket, stats_url))
+    def sample(service):
+        url = f"http://localhost/containers/{service}/stats?stream=false&one-shot=true"
+        data = json.loads(command("curl", "-fsS", "--unix-socket", socket, url))
         return (
             time.monotonic(),
             data["cpu_stats"]["cpu_usage"]["total_usage"],
@@ -132,15 +131,26 @@ def main():
                 container,
             )
             workload(min(size, args.warmup_size), args.seed)
-            samples = [sample()]
+
+            def sample_pair():
+                return sample(container), sample(database)
+
+            samples = [sample_pair()]
             with ThreadPoolExecutor(max_workers=1) as executor:
                 request = executor.submit(workload, size, args.seed + rep)
                 while not wait([request], timeout=args.interval).done:
-                    samples.append(sample())
+                    samples.append(sample_pair())
                 metrics = request.result()
-            samples.append(sample())
-            first, last = samples[0], samples[-1]
-            utilization = 100 * (last[1] - first[1]) / 1e9 / (last[0] - first[0])
+            samples.append(sample_pair())
+            resources = {}
+            for prefix, series in zip(("", "db_"), zip(*samples)):
+                first, last = series[0], series[-1]
+                resources[prefix + "cpu_pct"] = (
+                    100 * (last[1] - first[1]) / 1e9 / (last[0] - first[0])
+                )
+                resources[prefix + "peak_sampled_mib"] = (
+                    max(s[2] for s in series) / 2**20
+                )
             write_row(
                 suite / "performance.csv",
                 dict(
@@ -150,8 +160,7 @@ def main():
                     repetition=rep,
                     seed=args.seed + rep,
                     **metrics,
-                    cpu_pct=utilization,
-                    peak_sampled_mib=max(s[2] for s in samples) / 2**20,
+                    **resources,
                     samples=len(samples),
                 ),
             )

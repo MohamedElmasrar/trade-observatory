@@ -40,7 +40,7 @@ The three containers are **backend**, **database** and **dashboard**. The benchm
 
 ## How a declaration moves through the system
 
-1. **Generate a batch.** A seeded NumPy generator produces a Pandas DataFrame of shipments dated throughout 2025. Each row has an ID, commodity, origin, port, weight, declared USD value and freight cost. Commodity influences origin and reference price. Weight influences both value and freight. Random variation around those relationships gives normal shipments a range of prices and sizes. A configurable fraction receives one of three changes: reduced declared value, inflated declared value or inflated freight. The generator retains an `injected` label for evaluation. [Generator](backend/model.py)
+1. **Generate a batch.** A seeded NumPy generator produces a Pandas DataFrame of shipments dated throughout 2025. Each row has an ID, commodity, origin, port, weight, declared USD value and freight cost. Commodity influences origin and reference price. Weight influences both value and freight. Random variation around those relationships gives normal shipments a range of prices and sizes. A configurable fraction receives one of three changes: reduced declared value, inflated declared value or inflated freight. The generator records the injection type and sampled factor alongside the evaluation label. Routine rows have a factor of 1. [Generator](backend/model.py)
 2. **Engineer three features.** The backend computes the log of the unit-price ratio, the log of freight relative to expected freight for that weight, and the log of weight. The ratios express how far a shipment departs from its expected economics. The logs compress the long tail of large shipments. Both detectors receive the same three columns. [Feature implementation](backend/model.py)
 3. **Score the shipment.** Scikit-learn’s Isolation Forest assigns higher risk to observations that random tree splits can isolate quickly. The code reverses the sign of its native score so higher means more unusual. The baseline measures each feature’s distance from its training median in units of scaled median absolute deviation, then takes the largest distance. Each detector gets its own threshold from the training score distribution. With the default 4% rate, that threshold is the 96th percentile. The review queue uses the forest’s threshold. [Detector implementation](backend/model.py)
 4. **Commit the dataset.** The backend adds both scores and the forest flag to each batch and streams CSV into PostgreSQL using `COPY`. It processes 25,000 rows at a time by default, so a 500,000-row job fits within the smallest allocation. Clearing the target table and writing every batch happen in one transaction. If a later batch fails, PostgreSQL rolls back the replacement. [Pipeline and schema](backend/pipeline.py)
@@ -54,9 +54,9 @@ FastAPI handles validation and database access. SQL aggregates produce trade tot
 | Page | What to explore | Data source |
 |---|---|---|
 | Overview | Declaration count, declared value, cargo weight, flagged count, weekly or monthly activity, and commodity values | `GET /overview` |
-| Risk Analysis | Filter by port and flag status, change the row limit, hover over shipments in the weight/value plot and inspect their scores | `GET /risk` |
-| Infrastructure Monitoring | Live backend CPU and memory, plus historical throughput, resource use and stage timings by allocation | `GET /telemetry` and saved performance CSVs |
-| Experimental Results | Select a suite and metric, compare repetition means and variability, download measurements and inspect each detector’s confusion matrix | Saved suite files, with `GET /evaluation` as the evaluation fallback |
+| Risk Analysis | Filter by port and flag status, change the row limit, inspect a declaration’s observed unit price and freight against their reference values, and compare both detector decisions | `GET /risk` |
+| Infrastructure Monitoring | Live backend CPU and memory, plus measured backend and PostgreSQL resource use, throughput and stage timings by allocation | `GET /telemetry` and saved performance CSVs |
+| Experimental Results | Select a suite and metric, compare repetition means and variability, download measurements and inspect each detector’s confusion matrix and recall by injection type and magnitude | Saved suite files, with `GET /evaluation` as the evaluation fallback |
 
 Live monitoring reads Linux cgroup v2 counters every three seconds. The historical benchmark uses Docker Stats. `GET /health` checks the backend’s database connection.
 
@@ -77,10 +77,13 @@ For each run, the driver applies its allocation, warms the pipeline with up to 2
 | Ingestion | Time to generate the synthetic source batches in memory |
 | Preprocessing | Time to transform the batches into the three numeric model features |
 | Inference | Time to score with both detectors and attach scores and flags |
-| Storage | Time to serialize batches to CSV and send them through PostgreSQL COPY |
+| CSV serialization | Time spent converting scored Pandas batches to CSV |
+| PostgreSQL COPY | Client-observed time to send each serialized batch and complete the COPY operation |
+| Commit | Time spent waiting for PostgreSQL to acknowledge the transaction commit |
+| Storage | Combined serialization and COPY time, retained for comparison with earlier runs |
 | Total time and throughput | Wall time from database connection through transaction commit; throughput is declarations divided by total seconds |
-| CPU utilization | Change in backend CPU time divided by elapsed sample time; 100% corresponds to one fully occupied core |
-| Peak sampled memory | Largest backend memory usage observed through Docker Stats, in MiB. Short peaks between samples can be missed |
+| CPU utilization | Change in container CPU time divided by elapsed sample time, measured for the backend and PostgreSQL; 100% corresponds to one fully occupied core |
+| Peak sampled memory | Largest memory usage per container observed through Docker Stats, in MiB. Short peaks between samples can be missed |
 
 For a smaller experiment, use the same driver with a reduced matrix. Allocation arguments use the form `vCPU:GiB`.
 
@@ -89,9 +92,15 @@ make benchmark ARGS="--configs 1:1 2:2 --sizes 10000 50000 --repetitions 2"
 python3 benchmark.py --help
 ```
 
-Other controls include `--seed` (2026), `--rate` (0.04), `--batch` (25,000), `--interval` (0.2 seconds) and `--warmup-size` (2,000). Each suite exports raw observations to `performance.csv`, model quality to `evaluation.csv`, and configuration and environment details to JSON. The chart exporter produces two 300-DPI PNGs. Infrastructure error bars show one sample standard deviation across repetitions. A `complete` marker identifies a finished suite. [Chart exporter](backend/charts.py)
+Other controls include `--seed` (2026), `--rate` (0.04), `--batch` (25,000), `--interval` (0.2 seconds) and `--warmup-size` (2,000). Each suite exports raw observations to `performance.csv`, model quality to `evaluation.csv`, and configuration and environment details to JSON. The `anomaly-recall.csv` export gives injected, detected and missed counts and recall for each model and injection type, for all magnitudes and for factors below 3× or at least 3×. Earlier suites retain their original measurements. The chart exporter produces two 300-DPI PNGs. Infrastructure error bars show one sample standard deviation across repetitions. A `complete` marker identifies a finished suite. [Chart exporter](backend/charts.py)
 
-## Results from the included run
+## Results with database telemetry
+
+Across the 15 runs at 500,000 declarations, mean execution time was 15.02 s. CSV serialization took 9.81 s, PostgreSQL COPY took 3.38 s, and commit took 0.006 s on average. Serialization was the largest measured stage on this host. The database allocation stayed fixed throughout. [Paired measurements](results/suite-20261210-152435/performance.csv) · [Backend and PostgreSQL chart](results/suite-20261210-152435/infrastructure.png)
+
+The largest gap between the detectors occurred on inflated freight. The robust z-score baseline detected 112 of 140 cases (80.0%), and Isolation Forest detected 40 (28.6%). The dashboard’s magnitude filter shows how recall changes between smaller and larger injections. [Held-out results by type and factor](results/suite-20261210-152435/anomaly-recall.csv)
+
+## Results from the original run
 
 At 500,000 declarations, mean end-to-end execution time across five repetitions was **11.90 s** with 1 vCPU, **10.87 s** with 2 vCPUs and **10.91 s** with 4 vCPUs. Doubling the allocation from two to four cores yielded essentially the same mean time on this host. These measurements include serialization, database writes and commit. [Raw measurements](results/suite-20261210-144644/performance.csv) · [Infrastructure chart](results/suite-20261210-144644/infrastructure.png) · [Execution environment](results/suite-20261210-144644/environment.json)
 

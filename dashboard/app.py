@@ -23,7 +23,12 @@ METRICS = {
     "ingestion_s": "Synthetic ingestion (s)",
     "preprocessing_s": "Preprocessing (s)",
     "inference_s": "Model inference (s)",
-    "storage_s": "Database writes (s)",
+    "storage_s": "CSV serialization and COPY (s)",
+    "serialization_s": "CSV serialization (s)",
+    "copy_s": "PostgreSQL COPY (s)",
+    "commit_s": "PostgreSQL commit (s)",
+    "db_cpu_pct": "PostgreSQL CPU (% of one core)",
+    "db_peak_sampled_mib": "PostgreSQL peak sampled memory (MiB)",
     "cpu_pct": "Backend CPU (% of one core)",
     "peak_sampled_mib": "Peak sampled memory (MiB)",
 }
@@ -130,6 +135,50 @@ def risks():
             },
         )
     )
+    st.subheader("Declaration detail")
+    selected = st.selectbox(
+        "Inspect declaration",
+        rows.id,
+        format_func=lambda value: f"Declaration #{value}",
+    )
+    detail = rows.loc[rows.id == selected].iloc[0]
+    st.caption(
+        f"{detail['product']} · {detail['origin']} → {detail['port']} · {detail['date']} · {detail['kg']:,.1f} kg"
+    )
+    st.markdown("**Observed deviations**")
+    for col, label, observed, reference in zip(
+        st.columns(2),
+        ["Unit price per kg", "Freight charge"],
+        [detail.unit_price, detail.freight],
+        [detail.reference_price, detail.expected_freight],
+    ):
+        col.metric(
+            label,
+            f"${observed:,.2f}",
+            f"{(observed / reference - 1):+.1%} vs reference",
+            delta_color="off",
+        )
+        col.caption(f"Reference · ${reference:,.2f}")
+    baseline = detail.baseline_flagged
+    legacy = pd.isna(baseline)
+    if legacy:
+        baseline = detail.baseline_current_flag
+    st.table(
+        pd.DataFrame(
+            {
+                "Detector": ["Isolation Forest", "Robust z-score"],
+                "Score": [detail.risk, detail.baseline],
+                "Decision": [
+                    "Flagged" if detail.flagged else "Routine",
+                    "Flagged" if baseline else "Routine",
+                ],
+            }
+        ).set_index("Detector")
+    )
+    if legacy:
+        st.caption(
+            "This archived declaration uses the current baseline threshold for its baseline decision."
+        )
     st.subheader("Declarations for review")
     st.dataframe(
         rows[
@@ -196,9 +245,7 @@ def monitoring():
     st.title("Infrastructure monitoring")
     live_resources()
     st.subheader("Benchmark history")
-    st.caption(
-        "Backend container telemetry sampled during measured pipeline executions."
-    )
+    st.caption("Resource usage sampled during measured pipeline executions.")
     df = measurements()
     if df is None:
         return
@@ -219,25 +266,37 @@ def monitoring():
     ]:
         with col:
             st.subheader(label)
+            services = {field: "Backend", "db_" + field: "PostgreSQL"}
+            service_columns = [services[key] for key in services if key in sub]
+            series = sub.rename(columns=services).melt(
+                id_vars=["Run", "declarations", "repetition"],
+                value_vars=service_columns,
+                var_name="Service",
+                value_name=label,
+            )
             chart(
                 px.line(
-                    sub,
+                    series,
                     x="Run",
-                    y=field,
+                    y=label,
+                    color="Service",
                     markers=True,
                     hover_data=["declarations", "repetition"],
-                    labels={field: label},
                 )
             )
     st.subheader("Stage timings")
-    chart(
-        px.bar(
-            sub,
-            x="Run",
-            y=["ingestion_s", "preprocessing_s", "inference_s", "storage_s"],
-            labels={"value": "Seconds"},
-        )
+    storage_fields = (
+        ["serialization_s", "copy_s", "commit_s"] if "copy_s" in sub else ["storage_s"]
     )
+    stages = ["ingestion_s", "preprocessing_s", "inference_s", *storage_fields]
+    stage_labels = {key: METRICS[key].removesuffix(" (s)") for key in stages}
+    timings = sub.rename(columns=stage_labels).melt(
+        id_vars="Run",
+        value_vars=list(stage_labels.values()),
+        var_name="Stage",
+        value_name="Seconds",
+    )
+    chart(px.bar(timings, x="Run", y="Seconds", color="Stage"))
 
 
 def experiments():
@@ -246,7 +305,11 @@ def experiments():
     with perf:
         df = measurements()
         if df is not None:
-            metric = st.selectbox("Measurement", list(METRICS), format_func=METRICS.get)
+            metric = st.selectbox(
+                "Measurement",
+                [key for key in METRICS if key in df],
+                format_func=METRICS.get,
+            )
             agg = (
                 df.groupby(["Configuration", "declarations"])[metric]
                 .agg(["mean", "std"])
@@ -305,6 +368,40 @@ def experiments():
                 labels={"x": "Predicted", "y": "Actual", "color": "Declarations"},
                 color_continuous_scale="Teal",
             )
+        )
+
+        st.subheader("Recall by injected anomaly")
+        if archived and archived.exists():
+            source = archived.with_name("anomaly-recall.csv")
+            if not source.exists():
+                st.caption("This suite predates the anomaly-type breakdown.")
+                return
+            breakdown = pd.read_csv(source)
+        else:
+            breakdown = pd.DataFrame(fetch("evaluation/breakdown"))
+        band = st.radio(
+            "Injection factor", breakdown.magnitude.unique(), horizontal=True
+        )
+        subset = breakdown[breakdown.magnitude == band]
+        st.caption(
+            "The factor divides declared value for undervaluation or multiplies value or freight for the other injections."
+        )
+        fig = px.bar(
+            subset,
+            x="anomaly_type",
+            y="recall",
+            color="model",
+            barmode="group",
+            hover_data=["injected", "detected", "missed"],
+            labels={"anomaly_type": "Injection type", "recall": "Recall"},
+        )
+        fig.update_yaxes(range=[0, 1], tickformat=".0%")
+        chart(fig)
+        st.dataframe(
+            subset[
+                ["anomaly_type", "model", "injected", "detected", "missed", "recall"]
+            ],
+            hide_index=True,
         )
 
 

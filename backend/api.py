@@ -5,8 +5,8 @@ from time import monotonic
 
 import psycopg
 from fastapi import FastAPI, Query
-from model import ORIGINS, PORTS, PRODUCTS
-from pipeline import DSN, evaluate, run
+from model import ORIGINS, PORTS, PRICES, PRODUCTS, expected_freight
+from pipeline import DSN, detector, evaluate, migrate, run
 from psycopg.rows import dict_row
 
 TITLE = "Virtualized Cloud Infrastructure for AI-Driven Trade Data Analytics and Customs Decision Support"
@@ -16,6 +16,8 @@ TITLE = "Virtualized Cloud Infrastructure for AI-Driven Trade Data Analytics and
 async def lifespan(app):
     with psycopg.connect(DSN) as conn:
         exists = conn.execute("SELECT to_regclass('declarations')").fetchone()[0]
+        if exists:
+            migrate(conn, psycopg.sql.Identifier("declarations"))
     if not exists:
         run(10000, 42)
     yield
@@ -47,6 +49,11 @@ def evaluation():
     return evaluate()
 
 
+@app.get("/evaluation/breakdown")
+def evaluation_breakdown():
+    return evaluate(breakdown=True)
+
+
 @app.get("/overview")
 def overview():
     with psycopg.connect(DSN, row_factory=dict_row) as conn:
@@ -76,6 +83,10 @@ def risk(
         ).fetchall()
     for row in rows:
         row.update(
+            unit_price=row["usd"] / row["kg"],
+            reference_price=PRICES[row["product"]],
+            expected_freight=expected_freight(row["kg"]),
+            baseline_current_flag=bool(row["baseline"] >= detector.thresholds[1]),
             origin=ORIGINS[row["origin"]],
             port=PORTS[row["port"]],
             product=PRODUCTS[row["product"]],

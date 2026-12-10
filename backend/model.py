@@ -15,6 +15,13 @@ ORIGINS = np.array(["Brazil", "India", "Spain", "Chile", "China"])
 PORTS = np.array(["Tanger Med", "Casablanca", "Agadir"])
 
 
+ANOMALIES = np.array(["Undervaluation", "Overvaluation", "Inflated freight"])
+
+
+def expected_freight(kg):
+    return 160 + 0.247 * kg
+
+
 def generate(n, rng, rate=0.04, offset=0):
     product = rng.integers(0, len(PRODUCTS), n)
     origin = np.where(rng.random(n) < 0.68, product, rng.integers(0, 5, n))
@@ -38,6 +45,8 @@ def generate(n, rng, rate=0.04, offset=0):
             "usd": value.round(2),
             "freight": freight.round(2),
             "injected": anomaly,
+            "anomaly_type": np.where(anomaly, ANOMALIES[kind], "Routine"),
+            "injection_factor": np.where(anomaly, factor, 1.0),
         }
     )
 
@@ -47,7 +56,7 @@ def features(frame):
     return np.column_stack(
         [
             np.log(frame.usd / kg / PRICES[frame["product"]]),
-            np.log(frame.freight / (160 + 0.247 * kg)),
+            np.log(frame.freight / expected_freight(kg)),
             np.log(kg),
         ]
     )
@@ -72,7 +81,7 @@ class Detector:
             ]
         )
 
-    def evaluate(self, seed=735, size=10000, rate=0.04):
+    def evaluate(self, seed=735, size=10000, rate=0.04, breakdown=False):
         if seed == self.train_seed:
             raise ValueError("Training and held-out evaluation require distinct seeds")
         test = generate(size, np.random.default_rng(seed), rate)
@@ -80,6 +89,29 @@ class Detector:
         rows = []
         for i, score in enumerate(self.score(features(test)).T):
             pred = score >= self.thresholds[i]
+            model = ["Isolation Forest", "Robust z-score"][i]
+            if breakdown:
+                for kind in ANOMALIES:
+                    subset = test.anomaly_type == kind
+                    for band, mask in [
+                        ("All factors", subset),
+                        ("Below 3×", subset & (test.injection_factor < 3)),
+                        ("3× and above", subset & (test.injection_factor >= 3)),
+                    ]:
+                        total = int(mask.sum())
+                        detected = int((pred & mask).sum())
+                        rows.append(
+                            {
+                                "model": model,
+                                "anomaly_type": kind,
+                                "magnitude": band,
+                                "injected": total,
+                                "detected": detected,
+                                "missed": total - detected,
+                                "recall": detected / total if total else None,
+                            }
+                        )
+                continue
             p, r, f, _ = precision_recall_fscore_support(
                 truth, pred, average="binary", zero_division=0
             )
@@ -88,7 +120,7 @@ class Detector:
             )
             rows.append(
                 {
-                    "model": ["Isolation Forest", "Robust z-score"][i],
+                    "model": model,
                     "precision": p,
                     "recall": r,
                     "f1": f,

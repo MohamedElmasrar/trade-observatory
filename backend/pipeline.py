@@ -15,8 +15,9 @@ detector = Detector(
 )
 
 
-def evaluate():
+def evaluate(breakdown=False):
     return detector.evaluate(
+        breakdown=breakdown,
         seed=int(os.getenv("TEST_SEED", "735")),
         size=int(os.getenv("TEST_SIZE", "10000")),
         rate=float(os.getenv("TEST_RATE", "0.04")),
@@ -28,15 +29,24 @@ port integer, kg double precision, usd double precision, freight double precisio
 injected boolean, risk double precision, baseline double precision, flagged boolean)"""
 
 
+def migrate(conn, target):
+    conn.execute(
+        sql.SQL("""ALTER TABLE {} ADD COLUMN IF NOT EXISTS anomaly_type text,
+        ADD COLUMN IF NOT EXISTS injection_factor double precision,
+        ADD COLUMN IF NOT EXISTS baseline_flagged boolean""").format(target)
+    )
+
+
 def run(size, seed, rate=0.04, batch=25000, benchmark=False):
     target = sql.Identifier("bench_declarations" if benchmark else "declarations")
     rng = np.random.default_rng(seed)
-    ingest = prep = infer = storage = 0.0
+    ingest = prep = infer = serialization = writes = 0.0
     start = perf_counter()
     with psycopg.connect(DSN) as conn:
         conn.execute(
             sql.SQL("CREATE TABLE IF NOT EXISTS {} ").format(target) + sql.SQL(SCHEMA)
         )
+        migrate(conn, target)
         conn.execute(sql.SQL("TRUNCATE {}").format(target))
         for offset in range(0, size, batch):
             t = perf_counter()
@@ -47,21 +57,34 @@ def run(size, seed, rate=0.04, batch=25000, benchmark=False):
             scores = detector.score(x)
             frame["risk"], frame["baseline"] = scores.T
             frame["flagged"] = scores[:, 0] >= detector.thresholds[0]
+            frame["baseline_flagged"] = scores[:, 1] >= detector.thresholds[1]
             w = perf_counter()
+            payload = frame.to_csv(header=False, index=False, float_format="%.9g")
+            serialized = perf_counter()
+            columns = sql.SQL(", ").join(map(sql.Identifier, frame.columns))
             with conn.cursor().copy(
-                sql.SQL("COPY {} FROM STDIN WITH (FORMAT CSV)").format(target)
+                sql.SQL("COPY {} ({}) FROM STDIN WITH (FORMAT CSV)").format(
+                    target, columns
+                )
             ) as copy:
-                copy.write(frame.to_csv(header=False, index=False, float_format="%.9g"))
+                copy.write(payload)
             ingest += u - t
             prep += v - u
             infer += w - v
-            storage += perf_counter() - w
+            serialization += serialized - w
+            writes += perf_counter() - serialized
+        start_commit = perf_counter()
+        conn.commit()
+        commit = perf_counter() - start_commit
     total = perf_counter() - start
     return {
         "ingestion_s": ingest,
         "preprocessing_s": prep,
         "inference_s": infer,
-        "storage_s": storage,
+        "storage_s": serialization + writes,
+        "serialization_s": serialization,
+        "copy_s": writes,
+        "commit_s": commit,
         "total_s": total,
         "rows_per_s": size / total,
     }
