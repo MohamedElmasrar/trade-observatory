@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: One isolated worker fleet for an A/B/C/D customs experiment
+Parameters:
+  Scenario: {Type: String, AllowedValues: [A, B, C1, C2, C3, D]}
+  Subnet: {Type: 'AWS::EC2::Subnet::Id'}
+  WorkerSG: {Type: 'AWS::EC2::SecurityGroup::Id'}
+  Ami: {Type: 'AWS::EC2::Image::Id'}
+  Address: {Type: String}
+  Secret: {Type: String}
+  Bucket: {Type: String}
+  BundleKey: {Type: String}
+  QueueName: {Type: String}
+  TargetBacklog: {Type: Number, Default: 4, MinValue: 1}
+Mappings:
+  Size:
+    A: {Min: '1', Max: '1'}
+    B: {Min: '1', Max: '1'}
+    C1: {Min: '1', Max: '1'}
+    C2: {Min: '2', Max: '2'}
+    C3: {Min: '4', Max: '4'}
+    D: {Min: '1', Max: '4'}
+Conditions:
+  Elastic: !Equals [!Ref Scenario, D]
+  Queued: !Not [!Or [!Equals [!Ref Scenario, A], !Equals [!Ref Scenario, B]]]
+Resources:
+  Queue:
+    Type: AWS::SQS::Queue
+    Condition: Queued
+    Properties: {QueueName: !Ref QueueName, VisibilityTimeout: 300, SqsManagedSseEnabled: true}
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      Policies:
+        - PolicyName: Worker
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'autoscaling:CompleteLifecycleAction', Resource: !Sub 'arn:${AWS::Partition}:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/${AWS::StackName}'}
+              - {Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: !Ref Secret}
+              - {Effect: Allow, Action: 's3:GetObject', Resource: !Sub 'arn:${AWS::Partition}:s3:::${Bucket}/${BundleKey}'}
+              - !If
+                - Queued
+                - {Effect: Allow, Action: ['sqs:ReceiveMessage', 'sqs:DeleteMessage'], Resource: !GetAtt Queue.Arn}
+                - !Ref AWS::NoValue
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref Role]}
+  Template:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref Ami
+        InstanceType: m7i-flex.large
+        IamInstanceProfile: {Name: !Ref Profile}
+        SecurityGroupIds: [!Ref WorkerSG]
+        MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 2}
+        BlockDeviceMappings:
+          - DeviceName: /dev/sda1
+            Ebs: {VolumeType: gp3, VolumeSize: 24, Encrypted: true, DeleteOnTermination: true}
+        UserData:
+          Fn::Base64: !Sub
+            - |
+              #!/bin/bash
+              set -eu
+              export DEBIAN_FRONTEND=noninteractive AWS_DEFAULT_REGION=${AWS::Region}
+              apt-get update -q
+              apt-get install -y python3-boto3 python3-venv
+              install -d /opt/customs
+              cd /opt/customs
+              python3 -c "import boto3; boto3.client('s3').download_file('${Bucket}','${BundleKey}','/tmp/customs.tgz')"
+              python3 -c "import hashlib,pathlib; p=pathlib.Path('/tmp/customs.tgz'); assert hashlib.sha256(p.read_bytes()).hexdigest()==pathlib.Path('${BundleKey}').stem"
+              tar xzf /tmp/customs.tgz
+              export FLEET='${AWS::StackName}' SECRET_ID='${Secret}' DB_HOST='${Address}' QUEUE_URL='${QueueUrl}'
+              bash cloud/bootstrap.sh '${Scenario}'
+            - QueueUrl: !If [Queued, !Ref Queue, '']
+  Fleet:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      AutoScalingGroupName: !Ref AWS::StackName
+      LifecycleHookSpecificationList:
+        - LifecycleHookName: worker-ready
+          LifecycleTransition: autoscaling:EC2_INSTANCE_LAUNCHING
+          HeartbeatTimeout: 1800
+          DefaultResult: ABANDON
+      VPCZoneIdentifier: [!Ref Subnet]
+      MinSize: !FindInMap [Size, !Ref Scenario, Min]
+      MaxSize: !FindInMap [Size, !Ref Scenario, Max]
+      MetricsCollection: [{Granularity: 1Minute}]
+      LaunchTemplate: {LaunchTemplateId: !Ref Template, Version: !GetAtt Template.LatestVersionNumber}
+  BacklogPolicy:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Condition: Elastic
+    Properties:
+      AutoScalingGroupName: !Ref Fleet
+      PolicyType: TargetTrackingScaling
+      EstimatedInstanceWarmup: 180
+      TargetTrackingConfiguration:
+        TargetValue: !Ref TargetBacklog
+        CustomizedMetricSpecification:
+          Metrics:
+            - Id: visible
+              MetricStat:
+                Metric:
+                  Namespace: AWS/SQS
+                  MetricName: ApproximateNumberOfMessagesVisible
+                  Dimensions: [{Name: QueueName, Value: !Ref QueueName}]
+                Stat: Average
+              ReturnData: false
+            - Id: workers
+              MetricStat:
+                Metric:
+                  Namespace: AWS/AutoScaling
+                  MetricName: GroupInServiceInstances
+                  Dimensions: [{Name: AutoScalingGroupName, Value: !Ref Fleet}]
+                Stat: Average
+              ReturnData: false
+            - {Id: backlog, Expression: 'visible / workers', ReturnData: true}
+Outputs:
+  Group: {Value: !Ref Fleet}
+  QueueUrl: {Value: !If [Queued, !Ref Queue, 'direct']}

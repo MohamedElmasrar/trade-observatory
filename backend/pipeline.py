@@ -37,6 +37,23 @@ def migrate(conn, target):
     )
 
 
+def score_batch(frame, x=None):
+    if x is None:
+        x = features(frame)
+    scores = detector.score(x)
+    frame["risk"], frame["baseline"] = scores.T
+    frame["flagged"] = scores[:, 0] >= detector.thresholds[0]
+    frame["baseline_flagged"] = scores[:, 1] >= detector.thresholds[1]
+
+
+def copy_batch(conn, target, names, payload):
+    columns = sql.SQL(", ").join(map(sql.Identifier, names))
+    with conn.cursor().copy(
+        sql.SQL("COPY {} ({}) FROM STDIN WITH (FORMAT CSV)").format(target, columns)
+    ) as copy:
+        copy.write(payload)
+
+
 def run(size, seed, rate=0.04, batch=25000, benchmark=False):
     target = sql.Identifier("bench_declarations" if benchmark else "declarations")
     rng = np.random.default_rng(seed)
@@ -54,20 +71,11 @@ def run(size, seed, rate=0.04, batch=25000, benchmark=False):
             u = perf_counter()
             x = features(frame)
             v = perf_counter()
-            scores = detector.score(x)
-            frame["risk"], frame["baseline"] = scores.T
-            frame["flagged"] = scores[:, 0] >= detector.thresholds[0]
-            frame["baseline_flagged"] = scores[:, 1] >= detector.thresholds[1]
+            score_batch(frame, x)
             w = perf_counter()
             payload = frame.to_csv(header=False, index=False, float_format="%.9g")
             serialized = perf_counter()
-            columns = sql.SQL(", ").join(map(sql.Identifier, frame.columns))
-            with conn.cursor().copy(
-                sql.SQL("COPY {} ({}) FROM STDIN WITH (FORMAT CSV)").format(
-                    target, columns
-                )
-            ) as copy:
-                copy.write(payload)
+            copy_batch(conn, target, frame.columns, payload)
             ingest += u - t
             prep += v - u
             infer += w - v

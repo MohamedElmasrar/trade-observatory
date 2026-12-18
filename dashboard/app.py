@@ -299,9 +299,74 @@ def monitoring():
     chart(px.bar(timings, x="Run", y="Seconds", color="Stage"))
 
 
+def aws_comparisons():
+    suites = sorted(
+        {f.parent.parent for f in Path("/results").glob("aws-*/*/trials.csv")},
+        reverse=True,
+    )
+    if not suites:
+        st.info(
+            "AWS trials appear here after an EC2 experiment completes its first repetition."
+        )
+        return
+    suite = st.selectbox("AWS experiment", suites, format_func=lambda p: p.name)
+    files = sorted(suite.glob("*/trials.csv"))
+    rows = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    labels = {
+        "execution_s": "Execution time (s)",
+        "throughput": "Throughput (rows/s)",
+        "cpu_pct_one_core": "Worker CPU (% of one core)",
+        "max_worker_rss_mib": "Largest worker process RSS (MiB)",
+        "estimated_worker_usd": "Estimated EC2 worker cost (USD)",
+        "workers_used": "Workers processing chunks",
+    }
+    metric = st.selectbox("AWS measurement", labels, format_func=labels.get)
+    means = rows.groupby(["scenario", "rows"], as_index=False)[metric].mean()
+    chart(
+        px.bar(
+            means,
+            x="rows",
+            y=metric,
+            color="scenario",
+            barmode="group",
+            labels={metric: labels[metric], "rows": "Declarations"},
+        )
+    )
+    st.caption(
+        "Means over completed repetitions. Worker cost covers the measured processing and idle window at the supplied hourly rate."
+    )
+    run = st.selectbox(
+        "Capacity history",
+        rows.run,
+        format_func=lambda r: (
+            str(rows.loc[rows.run == r, "scenario"].iloc[0]) + " · " + r
+        ),
+    )
+    scenario = rows.loc[rows.run == run, "scenario"].iloc[0]
+    samples = pd.read_csv(suite / scenario / "capacity.csv")
+    trace = samples[samples.run == run]
+    chart(
+        px.line(
+            trace,
+            x="elapsed_s",
+            y=["instances", "in_service"],
+            markers=True,
+            line_shape="hv",
+            labels={"elapsed_s": "Elapsed seconds", "value": "Workers"},
+        )
+    )
+    st.download_button(
+        "Download AWS trial measurements", rows.to_csv(index=False), "aws-trials.csv"
+    )
+
+
 def experiments():
     st.title("Experimental results")
-    perf, quality = st.tabs(["Infrastructure comparisons", "Model evaluation"])
+    perf, quality, cloud = st.tabs(
+        ["Infrastructure comparisons", "Model evaluation", "AWS experiments"]
+    )
+    with cloud:
+        aws_comparisons()
     with perf:
         df = measurements()
         if df is not None:

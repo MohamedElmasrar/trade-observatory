@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Shared customs application, PostgreSQL and experiment storage on one Ubuntu host
+Parameters:
+  VpcId: {Type: 'AWS::EC2::VPC::Id'}
+  Subnet: {Type: 'AWS::EC2::Subnet::Id'}
+  Bucket: {Type: String}
+  BundleKey: {Type: String}
+  Ami: {Type: 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>', Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id}
+Resources:
+  Password:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      GenerateSecretString: {PasswordLength: 32, ExcludePunctuation: true}
+  Workers:
+    Type: AWS::EC2::SecurityGroup
+    Properties: {GroupDescription: Customs worker outbound traffic, VpcId: !Ref VpcId}
+  AppSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: PostgreSQL accessible from worker instances
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref Workers}
+  AppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      ManagedPolicyArns: [!Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore']
+      Policies:
+        - PolicyName: experiment
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: !Ref Password}
+              - {Effect: Allow, Action: 's3:GetObject', Resource: !Sub 'arn:${AWS::Partition}:s3:::${Bucket}/${BundleKey}'}
+              - {Effect: Allow, Action: 's3:PutObject', Resource: !Sub 'arn:${AWS::Partition}:s3:::${Bucket}/${AWS::StackName}/results/*'}
+              - {Effect: Allow, Action: 'autoscaling:DescribeAutoScalingGroups', Resource: '*'}
+              - {Effect: Allow, Action: 'sqs:SendMessage', Resource: !Sub 'arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:${AWS::StackName}-jobs-*'}
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref AppRole]}
+  App:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: m7i-flex.large
+      SubnetId: !Ref Subnet
+      SecurityGroupIds: [!Ref AppSG]
+      IamInstanceProfile: !Ref Profile
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeType: gp3, VolumeSize: 40, Encrypted: true, DeleteOnTermination: true}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive AWS_DEFAULT_REGION=${AWS::Region}
+          apt-get update -q
+          apt-get install -y python3-boto3 python3-venv docker.io docker-compose-v2 make
+          install -d /opt/customs
+          cd /opt/customs
+          python3 -c "import boto3; boto3.client('s3').download_file('${Bucket}','${BundleKey}','/tmp/customs.tgz')"
+          python3 -c "import hashlib,pathlib; p=pathlib.Path('/tmp/customs.tgz'); assert hashlib.sha256(p.read_bytes()).hexdigest()==pathlib.Path('${BundleKey}').stem"
+          tar xzf /tmp/customs.tgz
+          export SECRET_ID='${Password}'
+          bash cloud/bootstrap.sh app
+Outputs:
+  Server: {Value: !Ref App}
+  Address: {Value: !GetAtt App.PrivateIp}
+  WorkerSG: {Value: !Ref Workers}
+  Secret: {Value: !Ref Password}
+  Image: {Value: !Ref Ami}

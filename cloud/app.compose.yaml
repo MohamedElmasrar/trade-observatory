@@ -1,0 +1,4 @@
+services:
+  database:
+    ports:
+      - "${DB_BIND:?set private EC2 address}:5432:5432"

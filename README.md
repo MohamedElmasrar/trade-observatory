@@ -120,3 +120,64 @@ To change model settings, set `TRAIN_SIZE`, `TRAIN_SEED`, `TRAIN_RATE`, `TREES`,
 ## Verification
 
 Run `make test` to check seeded generation and anomaly injection, held-out evaluation, the API’s stored results and risk ordering, and atomic multi-batch replacement. The rollback test deliberately fails a later batch inside an isolated database schema, then checks that PostgreSQL still contains the complete previous dataset. [Automated tests](backend/test_project.py)
+
+## AWS worker experiments
+
+The AWS deployment uses a shared Ubuntu application server running the FastAPI backend, Streamlit and PostgreSQL on one encrypted gp3 root volume. A second CloudFormation stack provisions **workers only**. Every scenario uses the same shared server, subnet, database, storage, source bundle, locked worker packages, trained-model settings and EC2 worker type (`m7i-flex.large`, 2 vCPUs and 8 GiB). The existing local Docker-limit experiments remain available in their original dashboard tab.
+
+| Scenario | Worker execution | Worker provisioning | Comparison |
+|---|---|---|---|
+| A | Native Ubuntu Python process | 1 fixed instance | Direct baseline |
+| B | Same Python entry point in Docker | 1 fixed instance | A/B isolates the execution environment |
+| C1 | Docker worker consuming SQS | 1 fixed instance | B/C1 measures queue and dispatch effects |
+| C2, C3 | Docker workers consuming one SQS queue | 2 or 4 fixed instances | C1/C2/C3 measures horizontal scaling |
+| D | Same Docker and SQS worker as C | Auto Scaling Group, minimum 1 and maximum 4 | Compare with fixed C fleets under the same arrival pattern |
+
+A and B poll PostgreSQL for released work. C and D receive chunk IDs from SQS. Each row’s synthetic input depends on the repetition seed and chunk number. All workers call the same feature engineering, model scoring and COPY functions. In one database transaction a worker locks the chunk, stores its rows and records its completion. A second delivery can finish safely after a timeout or instance termination. The comparison checks model fingerprints and hashes of all scored rows before pairing results.
+
+### Provision and run
+
+Use AWS CLI v2, Python 3 and Make on the operator machine. Supply an existing S3 bucket, VPC and subnet in the same region. Choose a subnet with access to AWS APIs, Ubuntu package mirrors, PyPI and the container registry through NAT or public addressing and an internet gateway. The operator needs CloudFormation, EC2, Auto Scaling, CloudWatch, IAM role creation and passing, SQS, Secrets Manager, S3 and Systems Manager permissions for this deployment. Instance roles are defined in the templates. The database accepts worker traffic on the private network. Use Systems Manager for operator access.
+
+```sh
+export AWS_REGION=us-east-1 AWS_STACK=customs-study
+# Set VPC_ID, SUBNET_ID, BUCKET and WORKER_USD_HOUR for your account.
+aws sts get-caller-identity
+make aws-setup ARGS="--vpc $VPC_ID --subnet $SUBNET_ID --bucket $BUCKET"
+make aws-run ARGS="--price $WORKER_USD_HOUR"
+```
+
+Set the hourly rate to the regional Linux on-demand price for m7i-flex.large at the time of the study. Setup uploads a content-addressed project archive and creates the shared server and secret. The run command sends the coordinator to that server through Systems Manager and deploys one worker group at a time. It waits for ready workers before each trial and removes the scenario stack afterwards. A full run uses four workload sizes (10k, 50k, 100k, 500k), five repetitions and six scenarios, for **120 trials**. A short deployment check can use `--scenarios A B C1 --sizes 10000 --repetitions 1`.
+
+To study elasticity, use identical burst arrivals and observation periods for C and D. For example, the following command schedules three waves 180 seconds apart, then measures another 900 seconds of idle capacity after the last chunk completes. The values set the experimental protocol. The observed capacity trace determines whether scaling actually occurred. Short single bursts can finish on the initial worker before CloudWatch triggers scaling. New Docker workers install dependencies and build their image during bootstrap, which contributes to scale-out latency.
+
+```sh
+make aws-run ARGS="--scenarios C1 C2 C3 D --price $WORKER_USD_HOUR --sizes 1500000 --chunk 1000 --waves 3 --wave-interval 180 --idle 900 --backlog 4 --repetitions 3"
+python3 cloud/experiment.py run --help
+```
+
+A launch lifecycle hook admits each instance to service after its worker registers with PostgreSQL. D uses target tracking on visible SQS messages divided by Auto Scaling group in-service instances. The target backlog is configurable. The scheduler measures each trial from the first wave release until the coordinator observes that every chunk committed. This includes dispatch, inter-wave gaps, scale-out during the trial and completion polling. Initial fleet provisioning and model startup precede the timer. The sampling interval applies to the capacity trace. [AWS backlog-per-instance target tracking](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-target-tracking-metric-math.html)
+
+### Read and retain the measurements
+
+The shared dashboard displays AWS trials under **Experimental Results → AWS experiments**. To open it remotely, use the Session Manager plugin and forward the shared instance’s port 8501. Find the instance ID in the shared stack’s `Server` output.
+
+```sh
+aws ssm start-session --target "$SERVER_ID" --document-name AWS-StartPortForwardingSession \
+  --parameters '{"portNumber":["8501"],"localPortNumber":["8501"]}'
+```
+
+Results are downloaded into `results/aws-*/` on the operator machine. The scenario CSVs are also uploaded beneath the shared stack’s results prefix in the supplied S3 bucket.
+
+- **trials.csv** contains wall time, rows/s, CPU seconds spent on chunks, CPU as a percentage of one core, the largest worker process lifetime RSS observed at chunk completion, workers that committed chunks, model fingerprint and output checksum. Per-process RSS is measured in MiB. CPU percentage can exceed 100% across workers.
+- **capacity.csv** records sampled EC2 group membership, lifecycle states and in-service counts. This distinguishes a configured four-worker ceiling from an experiment that actually used four workers.
+- **estimated_worker_usd** integrates sampled group size over the processing and configured idle window, multiplied by the supplied hourly rate. This is a worker-compute estimate. Shared-server, EBS, SQS, networking, taxes, initial bootstrap and billing minimums fall outside that estimate. Use AWS billing exports for invoice reconciliation.
+- **comparison.csv** pairs repetitions and reports geometric mean speedup (baseline time divided by candidate time), a paired bootstrap 95% interval for speedup when multiple repetitions exist, mean time difference and mean estimated cost difference (candidate minus baseline). Workload and model checksums must match. Compare B/C1 for dispatch overhead and C1/C2/C3 for the effect of adding instances. **settings.json** records the worker AMI, source bundle, region, scenario order and protocol.
+
+The datasets written by each trial are temporary. The coordinator verifies row count and captures output hashes before dropping that trial’s table. The demonstration dataset stays available throughout. After downloading results, tear down the shared stack to stop its EC2 charges. This deletes the shared instance and its experiment database volume. The supplied S3 bucket and archived objects persist.
+
+```sh
+make aws-teardown
+```
+
+The AWS templates and worker paths can be checked without creating EC2 instances. Run `cfn-lint -t cloud/shared.yaml cloud/workers.yaml -r us-east-1` for template validation. With the cloud Python dependencies installed and `DATABASE_URL` pointing to a test PostgreSQL database, run `PYTHONPATH=backend python3 cloud/test_worker.py` for concurrent delivery and deterministic output checks. [Worker implementation](backend/cloud_worker.py) · [Trial coordinator](backend/cloud_run.py) · [Deployment driver](cloud/experiment.py)

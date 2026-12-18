@@ -4,7 +4,7 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: customs
-      POSTGRES_PASSWORD: local-demo
+      POSTGRES_PASSWORD: ${CUSTOMS_DB_PASSWORD:-local-demo}
     volumes:
       - declarations:/var/lib/postgresql/data
     healthcheck:
@@ -16,7 +16,7 @@ services:
     build: backend
     command: uvicorn api:app --host 0.0.0.0 --port 8000
     environment:
-      DATABASE_URL: postgresql://postgres:local-demo@database/customs
+      DATABASE_URL: postgresql://postgres:${CUSTOMS_DB_PASSWORD:-local-demo}@database/customs
       OPENBLAS_NUM_THREADS: 1
       TRAIN_SEED: ${TRAIN_SEED:-734}
       TRAIN_SIZE: ${TRAIN_SIZE:-12000}

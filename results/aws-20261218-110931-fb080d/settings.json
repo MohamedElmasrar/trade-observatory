@@ -1,0 +1,42 @@
+{
+  "region": "eu-north-1",
+  "stack": "customs-study",
+  "action": "run",
+  "scenarios": [
+    "A",
+    "B",
+    "C1",
+    "C2",
+    "C3",
+    "D"
+  ],
+  "sizes": [
+    10000,
+    50000,
+    100000,
+    500000
+  ],
+  "repetitions": 5,
+  "seed": 2026,
+  "rate": 0.04,
+  "chunk": 2500,
+  "waves": 1,
+  "wave_interval": 0,
+  "idle": 0,
+  "sample": 5,
+  "timeout": 3600,
+  "command_timeout": 86400,
+  "backlog": 4,
+  "price": 0.10175,
+  "order": [
+    "C3",
+    "B",
+    "C2",
+    "D",
+    "C1",
+    "A"
+  ],
+  "ami": "ami-0c493332ee719c860",
+  "bundle": "customs-study/bundles/bede2f90d06a162ddc009d7da5212f3df23b910c61db6f80496bad4d27d7795c.tgz",
+  "instance_type": "m7i-flex.large"
+}
