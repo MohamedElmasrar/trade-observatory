@@ -4,6 +4,12 @@ This project gives a customs analyst a way to explore simulated imports through 
 
 For example, a high-value shipment can be routine for its commodity and weight. The model looks at the price **per kilogram relative to the commodity’s reference price**. That lets an analyst investigate a small shipment with unusual pricing even when its total value looks ordinary. A flag indicates a statistical anomaly. Confirmation of fraud would require independent evidence.
 
+## Research report and results
+
+The [full report (PDF)](results/Trade-Observatory-Research-Report.pdf) covers the local benchmarks, 120 AWS trials and two sustained-load tests. It compares native Python, Docker, fixed worker pools and autoscaling, and evaluates both anomaly detectors on held-out data.
+
+[Editable Word report](results/Trade-Observatory-Research-Report.docx) · [Complete evidence package](results/Trade-Observatory-Evidence.zip) · [AWS trial data](results/aws-20261221-stockholm/) · [Sustained-load data](results/aws-20261221-sustained/)
+
 ## Run the application
 
 From the project directory, use a local Docker Engine with Docker Compose and GNU Make. The benchmark also needs host Python 3, curl, access to Docker’s Unix socket and a Docker host capable of granting the largest requested allocation. Python application dependencies are installed inside the images.

@@ -1,0 +1,25 @@
+{
+  "project": "Trade-Observatory",
+  "region": "eu-north-1",
+  "availability_zone": "eu-north-1a",
+  "instance_type": "m7i-flex.large",
+  "ami": "ami-032e9b26bf92f71cf",
+  "bundle": "trade-observatory-dec21/bundles/e3110f6632523a8959348c958baec26a9d6044889f7cac47b8a49c4937931033.tgz",
+  "dispatch": "shared application host",
+  "order": [
+    "C3",
+    "D"
+  ],
+  "sizes": [
+    8000000
+  ],
+  "repetitions": 1,
+  "rate": 0.04,
+  "seed": 2026,
+  "chunk": 500,
+  "sample": 5,
+  "idle": 30,
+  "waves": 1,
+  "price": 0.10175,
+  "backlog": 4
+}

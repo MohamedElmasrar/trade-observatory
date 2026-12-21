@@ -1,0 +1,2 @@
+rows,baseline,candidate,paired_trials,geometric_speedup,paired_bootstrap_low_95,paired_bootstrap_high_95,mean_paired_time_difference_s,mean_paired_worker_cost_difference_usd
+8000000,C3,D,1,0.24806013579100858,,,345.9880202919999,0.006354997552878314

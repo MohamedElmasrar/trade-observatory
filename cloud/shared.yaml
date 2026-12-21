@@ -44,6 +44,11 @@ Resources:
   App:
     Type: AWS::EC2::Instance
     Properties:
+      Tags:
+        - {Key: Name, Value: Trade-Observatory-shared-app-db}
+        - {Key: Project, Value: Trade-Observatory}
+        - {Key: Scenario, Value: Shared}
+      PropagateTagsToVolumeOnCreation: true
       ImageId: !Ref Ami
       InstanceType: m7i-flex.large
       SubnetId: !Ref Subnet

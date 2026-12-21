@@ -51,7 +51,18 @@ Resources:
   Template:
     Type: AWS::EC2::LaunchTemplate
     Properties:
+      LaunchTemplateName: !Sub '${AWS::StackName}-template'
+      TagSpecifications:
+        - ResourceType: launch-template
+          Tags: [{Key: Name, Value: !Sub 'Trade-Observatory-${Scenario}-template'}]
       LaunchTemplateData:
+        TagSpecifications:
+          - ResourceType: volume
+            Tags:
+              - {Key: Name, Value: !Sub 'Trade-Observatory-${Scenario}-worker-disk'}
+              - {Key: Project, Value: Trade-Observatory}
+              - {Key: Scenario, Value: !Ref Scenario}
+              - {Key: Run, Value: !Ref AWS::StackName}
         ImageId: !Ref Ami
         InstanceType: m7i-flex.large
         IamInstanceProfile: {Name: !Ref Profile}
@@ -80,6 +91,11 @@ Resources:
     Type: AWS::AutoScaling::AutoScalingGroup
     Properties:
       AutoScalingGroupName: !Ref AWS::StackName
+      Tags:
+        - {Key: Name, Value: !Sub 'Trade-Observatory-${Scenario}-worker', PropagateAtLaunch: true}
+        - {Key: Project, Value: Trade-Observatory, PropagateAtLaunch: true}
+        - {Key: Scenario, Value: !Ref Scenario, PropagateAtLaunch: true}
+        - {Key: Run, Value: !Ref AWS::StackName, PropagateAtLaunch: true}
       LifecycleHookSpecificationList:
         - LifecycleHookName: worker-ready
           LifecycleTransition: autoscaling:EC2_INSTANCE_LAUNCHING
