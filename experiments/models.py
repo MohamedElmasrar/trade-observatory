@@ -34,9 +34,10 @@ LABELS = ["Fraud", "Critical Fraud"]
 HIGH = ["Declarant ID", "Importer ID", "Seller ID", "Courier ID", "HS6 Code"]
 LOW = ["Office ID", "Process Type", "Import Type", "Import Use", "Payment Type", "Mode of Transport", "Country of Departure",
        "Country of Origin", "Tax Type", "Country of Origin Indicator"]
-NUMBERS = ["Tax Rate", "Net Mass", "Item Price", "log_unit_price", "log_price_ratio"]
+MISSING = ["mass_missing", "price_missing"]
+NUMBERS = ["Tax Rate", "Net Mass", "Item Price", "log_unit_price", "log_price_ratio", *MISSING]
 GROUPS = {"trader identities": HIGH[:4], "product code": ["HS6 Code"], "reference price": ["log_price_ratio"],
-          "price and mass": NUMBERS[1:], "countries": ["Country of Departure", "Country of Origin"],
+          "price and mass": NUMBERS[1:], "missing-value indicators": MISSING, "countries": ["Country of Departure", "Country of Origin"],
           "tax": ["Tax Rate", "Tax Type"], "customs procedure": LOW[:6] + ["Country of Origin Indicator"]}
 
 
@@ -124,37 +125,51 @@ def load(split):
 
 
 class Prices:
-    """Reference price per kilogram: training median of the product code, else of its HS4, HS2 or the whole set."""
+    """Reference price per kilogram: training median of the product code, else of its HS4, HS2 or the whole set.
+
+    A zero mass or price is treated as missing. It gives no unit price and takes no part in the medians.
+    """
 
     def __init__(self, train, minimum=5):
         unit, code = self.unit(train), train["HS6 Code"]
         self.levels = []
         for digits in (6, 4, 2):
-            g = unit.groupby(code.str[:digits]).agg(["median", "size"])
-            self.levels.append((digits, g.loc[g["size"] >= minimum, "median"]))
+            g = unit.groupby(code.str[:digits]).agg(["median", "count"])
+            self.levels.append((digits, g.loc[g["count"] >= minimum, "median"]))
         self.default = unit.median()
 
     @staticmethod
     def unit(frame):
-        return np.log(frame["Item Price"].clip(lower=0.01) / frame["Net Mass"].clip(lower=0.01))
+        return np.log(frame["Item Price"].where(frame["Item Price"] > 0) / frame["Net Mass"].where(frame["Net Mass"] > 0))
 
     def add(self, frame):
         reference = pd.Series(np.nan, index=frame.index)
         for digits, medians in self.levels:
             reference = reference.fillna(frame["HS6 Code"].str[:digits].map(medians))
         unit = self.unit(frame)
-        return frame.assign(log_unit_price=unit, log_price_ratio=unit - reference.fillna(self.default), log_mass=np.log(frame["Net Mass"].clip(lower=0.01)))
+        mass, price = (frame[c].where(frame[c] > 0) for c in ("Net Mass", "Item Price"))
+        return frame.assign(**{"Net Mass": mass, "Item Price": price}, log_mass=np.log(mass), log_unit_price=unit,
+                            log_price_ratio=unit - reference.fillna(self.default),
+                            mass_missing=mass.isna().astype(float), price_missing=price.isna().astype(float))
+
+
+def missing_counts(frame):
+    mass, price = frame["Net Mass"] <= 0, frame["Item Price"] <= 0
+    return dict(rows=len(frame), zero_mass=int(mass.sum()), zero_price=int(price.sum()), both=int((mass & price).sum()), either=int((mass | price).sum()))
 
 
 class Robust:
-    """The project's baseline: largest distance from the training median in scaled MAD units."""
+    """The project's baseline: largest distance from the training median in scaled MAD units.
+
+    A missing value adds no distance. An indicator is impossible here because its MAD is zero.
+    """
 
     def __init__(self, x):
-        self.center = np.median(x, axis=0)
-        self.scale = np.maximum(np.median(abs(x - self.center), axis=0) * 1.4826, 1e-9)
+        self.center = np.nanmedian(x, axis=0)
+        self.scale = np.maximum(np.nanmedian(abs(x - self.center), axis=0) * 1.4826, 1e-9)
 
     def score(self, x):
-        return np.max(abs((x - self.center) / self.scale), axis=1)
+        return np.max(np.nan_to_num(abs((x - self.center) / self.scale), nan=0.0), axis=1)
 
 
 class Boosting:
@@ -186,6 +201,12 @@ class Boosting:
 
 
 PRICE = ["log_price_ratio", "log_mass"]
+
+
+def price_inputs(frame, indicators=False):
+    return frame[PRICE + MISSING * indicators].to_numpy(float)
+
+
 NAMES = ["Isolation Forest", "Robust z-score"]
 
 
@@ -219,12 +240,12 @@ def tune(out):
                 s, t = scores, np.quantile(detector.score(features(synthetic(TRAIN)[0])), 1 - v, axis=0)
             elif name == "training_contamination":  # threshold stays at the 96th percentile
                 train = features(generate(TRAIN[1], np.random.default_rng(TRAIN[0]), v))
-                forest, robust = IsolationForest(32, random_state=TRAIN[0]).fit(train), Robust(train)
+                forest, robust = IsolationForest(n_estimators=32, random_state=TRAIN[0]).fit(train), Robust(train)
                 both = lambda z: np.column_stack([-forest.score_samples(z), robust.score(z)])  # noqa: E731
                 s, t = both(x), np.quantile(both(train), 0.96, axis=0)
             elif name == "subsample":
                 train = features(synthetic(TRAIN)[0])
-                forest = IsolationForest(32, max_samples=v, random_state=TRAIN[0]).fit(train)
+                forest = IsolationForest(n_estimators=32, max_samples=v, random_state=TRAIN[0]).fit(train)
                 s = np.column_stack([-forest.score_samples(x), scores[:, 1]])
                 t = np.array([np.quantile(-forest.score_samples(train), 0.96), detector.thresholds[1]])
             else:
@@ -233,7 +254,7 @@ def tune(out):
             sweeps += [dict(sweep=name, value=v, model=n, **summary(metrics(truth, s[:, i], t[i]))) for i, n in enumerate(NAMES)]
     for label, keep in {"all three": [0, 1, 2], "no unit price": [1, 2], "no freight": [0, 2], "no weight": [0, 1]}.items():
         train = features(synthetic(TRAIN)[0])[:, keep]
-        forest, robust = IsolationForest(32, random_state=TRAIN[0]).fit(train), Robust(train)
+        forest, robust = IsolationForest(n_estimators=32, random_state=TRAIN[0]).fit(train), Robust(train)
         for n, f in zip(NAMES, (lambda z: -forest.score_samples(z), robust.score)):
             sweeps.append(dict(sweep="features", value=label, model=n, **summary(metrics(truth, f(x[:, keep]), np.quantile(f(train), 0.96)))))
     for i in range(10):  # fresh training and evaluation samples, never the test seed
@@ -245,33 +266,40 @@ def tune(out):
 
     # Jeong et al.: training months for fitting, validation months for every choice.
     (train, y), (valid, v) = load("train"), load("valid")
+    result["jeong_missing"] = dict(train=missing_counts(train), valid=missing_counts(valid))
     prices = Prices(train)
     train, valid = prices.add(train), prices.add(valid)
-    a, b = train[PRICE].to_numpy(), valid[PRICE].to_numpy()
     rows, best = [], None
-    for rate, leaves, rounds, l2 in product([0.03, 0.1], [15, 31, 63], [100, 300], [0.0, 10.0]):
+    for rate, leaves, rounds, l2, indicators in product([0.03, 0.1], [15, 31, 63], [100, 300], [0.0, 10.0], [False, True]):
         params = dict(learning_rate=rate, max_leaf_nodes=leaves, max_iter=rounds, l2_regularization=l2)
+        params["drop"] = [] if indicators else MISSING
         s = Boosting(train, y, **params).score(valid)
-        rows.append(dict(**params, pr_auc=average_precision_score(v, s), roc_auc=roc_auc_score(v, s)))
+        rows.append(dict(params, drop=None, indicators=indicators, pr_auc=average_precision_score(v, s), roc_auc=roc_auc_score(v, s)))
         if best is None or rows[-1]["pr_auc"] > best[0]:
             best = (rows[-1]["pr_auc"], params, s)
-    pd.DataFrame(rows).to_csv(out / "jeong_boosting_grid.csv", index=False)
+    pd.DataFrame(rows).drop(columns="drop").to_csv(out / "jeong_boosting_grid.csv", index=False)
     params = best[1]
-    forest, robust = IsolationForest(32, random_state=TRAIN[0]).fit(a), Robust(a)
-    s = {NAMES[0]: -forest.score_samples(b), NAMES[1]: robust.score(b), "Gradient boosting": best[2]}
+    # The forest handles missing values itself. Ten seeds decide whether the indicators help it.
+    trials = {i: [average_precision_score(v, -IsolationForest(n_estimators=32, random_state=seed).fit(price_inputs(train, i)).score_samples(price_inputs(valid, i)))
+                  for seed in range(10)] for i in (False, True)}
+    indicators = bool(np.mean(trials[True]) > np.mean(trials[False]))
+    result["jeong_forest_indicators"] = dict(without=trials[False], with_indicators=trials[True], chosen=indicators)
+    a, b = price_inputs(train, indicators), price_inputs(valid, indicators)
+    forest, robust = IsolationForest(n_estimators=32, random_state=TRAIN[0]).fit(a), Robust(price_inputs(train))
+    s = {NAMES[0]: -forest.score_samples(b), NAMES[1]: robust.score(price_inputs(valid)), "Gradient boosting": best[2]}
     thresholds = {n: best_f1(v, q) for n, q in s.items()}
     result["jeong_validation"] = {n: metrics(v, q, thresholds[n]) for n, q in s.items()}
     extra = []
     for label, columns in GROUPS.items():
-        q = Boosting(train, y, drop=columns, **params).score(valid)
+        q = Boosting(train, y, **dict(params, drop=[*params["drop"], *columns])).score(valid)
         extra.append(dict(study="without " + label, model="Gradient boosting", **summary(metrics(v, q, best_f1(v, q)))))
     for seed in range(10):
         q = Boosting(train, y, seed=seed, **params).score(valid)
         extra.append(dict(study=f"seed {seed}", model="Gradient boosting", **summary(metrics(v, q, best_f1(v, q)))))
-        q = -IsolationForest(32, random_state=seed).fit(a).score_samples(b)
+        q = -IsolationForest(n_estimators=32, random_state=seed).fit(a).score_samples(b)
         extra.append(dict(study=f"seed {seed}", model=NAMES[0], **summary(metrics(v, q, best_f1(v, q)))))
     pd.DataFrame(extra).to_csv(out / "jeong_ablation_and_seeds.csv", index=False)
-    result["choices"] = dict(boosting=params, thresholds=thresholds)
+    result["choices"] = dict(boosting=params, forest_indicators=indicators, thresholds=thresholds)
     (out / "validation.json").write_text(json.dumps(result, indent=1))
     (out / "choices.json").write_text(json.dumps(result["choices"], indent=1))
 
@@ -296,10 +324,11 @@ def test(out):
 
     (train, y), (frame, truth) = load("train"), load("test")
     critical = pd.read_csv(DATA / "test.csv", usecols=["Critical Fraud"])["Critical Fraud"].to_numpy()
-    prices = Prices(train)
+    result["jeong_missing"] = dict(test=missing_counts(frame))
+    prices, indicators = Prices(train), choices["forest_indicators"]
     train, frame = prices.add(train), prices.add(frame)
-    a, b = train[PRICE].to_numpy(), frame[PRICE].to_numpy()
-    s = {NAMES[0]: -IsolationForest(32, random_state=TRAIN[0]).fit(a).score_samples(b), NAMES[1]: Robust(a).score(b),
+    s = {NAMES[0]: -IsolationForest(n_estimators=32, random_state=TRAIN[0]).fit(price_inputs(train, indicators)).score_samples(price_inputs(frame, indicators)),
+         NAMES[1]: Robust(price_inputs(train)).score(price_inputs(frame)),
          "Gradient boosting": Boosting(train, y, **choices["boosting"]).score(frame)}
     t = choices["thresholds"]
     recall = [dict(model=n, type=label, cases=int(m.sum()), detected=int((s[n][m] >= t[n]).sum()), recall=float((s[n][m] >= t[n]).mean()))
@@ -312,16 +341,18 @@ def test(out):
 
 def speed(out):
     """Training time, serialized size and scoring time, one thread, 10 repetitions."""
-    params = json.loads((out / "choices.json").read_text())["boosting"]
+    choices = json.loads((out / "choices.json").read_text())
+    params, indicators = choices["boosting"], choices["forest_indicators"]
     x_train, x = features(synthetic(TRAIN)[0]), features(generate(100_000, np.random.default_rng(VALID[0])))
     (train, y), (valid, _) = load("train"), load("valid")
     prices = Prices(train)
     train, valid = prices.add(train), prices.add(valid)
-    a, b = train[PRICE].to_numpy(), valid[PRICE].to_numpy()
+    a, b = price_inputs(train), price_inputs(valid)
+    c, d = price_inputs(train, indicators), price_inputs(valid, indicators)
     cases = {
-        ("synthetic", NAMES[0]): (lambda: IsolationForest(32, random_state=734).fit(x_train), lambda m, z: -m.score_samples(z), x),
+        ("synthetic", NAMES[0]): (lambda: IsolationForest(n_estimators=32, random_state=734).fit(x_train), lambda m, z: -m.score_samples(z), x),
         ("synthetic", NAMES[1]): (lambda: Robust(x_train), lambda m, z: m.score(z), x),
-        ("jeong", NAMES[0]): (lambda: IsolationForest(32, random_state=734).fit(a), lambda m, z: -m.score_samples(z), b),
+        ("jeong", NAMES[0]): (lambda: IsolationForest(n_estimators=32, random_state=734).fit(c), lambda m, z: -m.score_samples(z), d),
         ("jeong", NAMES[1]): (lambda: Robust(a), lambda m, z: m.score(z), b),
         ("jeong", "Gradient boosting"): (lambda: Boosting(train, y, **params), lambda m, z: m.score(z), valid),
     }
@@ -346,7 +377,7 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=["tune", "test", "speed"])
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    if Path("/sys/class/power_supply/ACAD/online").read_text().strip() != "1":
+    if args.action == "speed" and Path("/sys/class/power_supply/ACAD/online").read_text().strip() != "1":
         raise SystemExit("Stopped: the laptop is on battery")
     args.out.mkdir(parents=True, exist_ok=True)
     os.sched_setaffinity(0, [0])

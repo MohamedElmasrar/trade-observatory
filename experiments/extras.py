@@ -12,7 +12,6 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -104,7 +103,7 @@ def recovery(out, smoke):
     os.sched_setaffinity(0, LAYOUT["coordinator"])
     bench = Bench(out)
     template(bench)
-    rows, repetitions = (100_000, 1) if smoke else (2_000_000, 10)
+    rows, repetitions = (250_000, 1) if smoke else (2_000_000, 10)
 
     def disturb(bench, run, parts):
         import psycopg
@@ -125,6 +124,7 @@ def recovery(out, smoke):
     for rep in range(1, repetitions + 1):
         guard(out, "recovery.jsonl", smoke)
         env = make("X3_4x1cpu_1proc")
+        env.options = ["--trace"]
         bench.conn.execute("DELETE FROM bench_workers")
         row = dict(rep=rep, at=time.strftime("%F %T"))
         try:
@@ -133,22 +133,27 @@ def recovery(out, smoke):
             bench.measure(env, 25_000, "csv")
             row.update(temp_before_c=temperature(), cooldown_s=cool(), **bench.measure(env, rows, "csv", disturb))
             run = row["run"]
-            finished = sh("docker", "inspect", "-f", "{{.State.FinishedAt}}", "trade-bench-w1")
-            killed = datetime.fromisoformat(finished[:26] + "+00:00").timestamp()
-            chunks = bench.conn.execute("SELECT part,claimed_at,done_at FROM bench_metrics WHERE run=%s ORDER BY part", (run,)).fetchall()
-            # Chunks are claimed in order, so a chunk claimed well after a later one was taken back from the stopped worker.
-            retaken, earliest = [], float("inf")
-            for part, claimed, done in reversed(chunks):
-                if claimed > earliest + 0.002:
-                    retaken.append((part, claimed, done))
-                earliest = min(earliest, claimed)
+            sent = row["kill_sent_at"]
+            # The killed worker printed each claim. The chunk it claimed but never committed is the one it held.
+            claims = [json.loads(line) for line in sh("docker", "logs", "trade-bench-w1").splitlines() if line.startswith('["claim"')]
+            claims = {part: at for _, r, part, at in claims if r == run}
+            owner = dict(bench.conn.execute("SELECT part,worker FROM bench_chunks WHERE run=%s", (run,)).fetchall())
+            held = [part for part in claims if owner[part] != "c1p"]
+            untraced = [part for part, worker in owner.items() if worker == "c1p" and part not in claims]
+            again = bench.conn.execute(
+                "SELECT part,worker,claimed_at,done_at FROM bench_metrics WHERE run=%s AND part=ANY(%s)", (run, held)).fetchall()
+            complete = row["stored"]["rows"] == rows == row["stored"]["distinct_ids"]
+            consistent = len(held) <= 1 and len(again) == len(held) and not untraced and all(claims[p] < c for p, _, c, _ in again)
             row.update(
-                status="ok" if row["stored"]["rows"] == rows == row["stored"]["distinct_ids"] else "failed",
+                status="ok" if complete and consistent else "failed",
                 lost_rows=rows - row["stored"]["distinct_ids"], duplicate_rows=row["stored"]["rows"] - row["stored"]["distinct_ids"],
-                chunks_by_stopped_worker=bench.conn.execute("SELECT count(*) FROM bench_chunks WHERE run=%s AND worker LIKE 'c1%%'", (run,)).fetchone()[0],
-                worker_stopped_at=killed, retaken_chunks=len(retaken),
-                reclaim_delay_s=min((c for _, c, _ in retaken), default=None) and min(c for _, c, _ in retaken) - killed,
-                recovery_s=max((d for _, _, d in retaken), default=None) and max(d for _, _, d in retaken) - killed,
+                chunks_by_stopped_worker=sum(w == "c1p" for w in owner.values()), untraced_chunks=untraced,
+                held_chunks=[dict(part=p, first_claimed_at=claims[p], first_owner="c1p") for p in held],
+                reclaimed_chunks=[dict(part=p, worker=w, claimed_at=c, done_at=d) for p, w, c, d in again],
+                kill_command_s=row["kill_returned_at"] - sent,
+                # Both intervals start when docker kill is called, so they include its latency.
+                reclaim_delay_s=again[0][2] - sent if again else None, recovery_s=again[0][3] - sent if again else None,
+                note=None if held else "the worker held no chunk when it was killed, so there is no recovery time",
             )
             for key in ("worker_cgroup", "worker_major_faults_cgroup"):
                 row[key] = "not valid: one container was removed during the run"

@@ -34,7 +34,7 @@ def table(run):
     return sql.Identifier(f"bench_rows_{run}")
 
 
-def process(conn, run, source, path, name):
+def process(conn, run, source, path, name, trace=False):
     """Handle one chunk in one transaction. Returns its measurements, or None."""
     clock = time.perf_counter
     t = [clock()]
@@ -50,6 +50,8 @@ def process(conn, run, source, path, name):
         return None
     claimed = time.time()
     part, first, last, n, offset, seed, rate = row
+    if trace:  # recovery test only: shows which chunk a killed worker held
+        print(json.dumps(["claim", run, part, claimed]), flush=True)
     t.append(clock())
     cpu = time.thread_time()
     if source == "csv":
@@ -91,10 +93,10 @@ def usage():
     return np.array([r.ru_utime, r.ru_stime, r.ru_nvcsw, r.ru_nivcsw, r.ru_majflt, r.ru_minflt], float)
 
 
-def work(conn, run, source, path, name):
+def work(conn, run, source, path, name, trace=False):
     before, rows, begin = usage(), [], time.perf_counter()
     while True:
-        row = process(conn, run, source, path, name)
+        row = process(conn, run, source, path, name, trace)
         if row:
             rows.append(row)
             continue
@@ -128,6 +130,7 @@ def main():
     parser.add_argument("--source", required=True)
     parser.add_argument("--name", default="w")
     parser.add_argument("--procs", type=int, default=1)
+    parser.add_argument("--trace", action="store_true")
     args = parser.parse_args()
     if args.procs > 1:
         children = [
@@ -169,7 +172,7 @@ def main():
             (args.env,),
         ).fetchone()
         if row:
-            work(conn, *row, args.source, args.name)
+            work(conn, *row, args.source, args.name, args.trace)
         time.sleep(0.002)
 
 

@@ -32,7 +32,9 @@ CHUNK = 2500
 # One hardware thread per physical core for workers. CPUs 2k and 2k+1 share core k on this host.
 LAYOUT = dict(
     workers=[0, 2, 4, 6], worker_siblings_left_free=[1, 3, 5, 7],
-    database=[8, 9, 10, 11], coordinator=[12, 13], qemu_emulator_threads=[12, 13],
+    database=[8, 9, 10, 11], coordinator=[12, 13],
+    # Only KVM uses these: the QEMU main loop and vhost-net do disk and network I/O outside the two vCPUs.
+    qemu_emulator_threads=[14, 15],
 )
 VOLUMES = [10_000, 50_000, 100_000, 500_000]
 CONFIGS = {
@@ -112,7 +114,7 @@ class Docker:
     def __init__(self, name, containers, procs, cpus, gib):
         self.name, self.expected = name, containers * procs
         self.shape = (containers, procs, cpus, gib)
-        self.ids = []
+        self.ids, self.options = [], []
 
     def start(self):
         containers, procs, cpus, gib = self.shape
@@ -124,7 +126,7 @@ class Docker:
                 "--memory", f"{gib}g", "--memory-swap", f"{gib}g",
                 "-e", f"DATABASE_URL=postgresql://postgres:{PASSWORD}@{DB}/customs",
                 "-v", f"{SOURCE}:/data/source.csv:ro", IMAGE,
-                "--env", self.name, "--source", "/data/source.csv", "--name", f"c{i}p", "--procs", procs,
+                "--env", self.name, "--source", "/data/source.csv", "--name", f"c{i}p", "--procs", procs, *self.options,
             ))
         self.cgroups = [Path(f"/sys/fs/cgroup/system.slice/docker-{i}.scope") for i in self.ids]
 
@@ -258,7 +260,7 @@ class Kvm:
         return dict(
             db_path=f"guest virtio-net to tap0 ({'vhost-net' if self.vhost else 'QEMU userspace networking'}), "
             f"then {HOST}:{PORT}, kernel DNAT to the database container through the bridge",
-            pinning=self.pinning, threads=self.check_pinning(),
+            extra_io_cpus=LAYOUT["qemu_emulator_threads"], pinning=self.pinning, threads=self.check_pinning(),
         )
 
 
