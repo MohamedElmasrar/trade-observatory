@@ -1,0 +1,353 @@
+"""Model quality on the project's synthetic data and on the Jeong et al. dataset.
+
+Usage: models.py {tune,test,speed} --out DIR
+`tune` uses training and validation data only and writes choices.json.
+`test` scores each test set once, and refuses to run again.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import pickle
+import time
+from itertools import product
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from model import Detector, features, generate
+from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest
+from sklearn.metrics import (
+    average_precision_score, cohen_kappa_score, confusion_matrix, ndcg_score, precision_recall_curve, roc_auc_score,
+)
+from sklearn.preprocessing import OrdinalEncoder, TargetEncoder
+
+DATA = Path(__file__).resolve().parent / ".work/jeong"
+SHA256 = dict(
+    train="ecec832d94f9f01e49a76884102c8d346945b61cf26b36ca75fea1a703a3cec5",
+    valid="ad012c2da5ec025e6676466f10535309028ec0963b6a135215fbb07de79ac7de",
+    test="618b81fca639119e40dfdb55dfa7f07822b7bd5abdcdb66fc8d02d71ebbba98e",
+)
+TRAIN, TEST, VALID = (734, 12000), (735, 10000), (736, 10000)
+LABELS = ["Fraud", "Critical Fraud"]
+HIGH = ["Declarant ID", "Importer ID", "Seller ID", "Courier ID", "HS6 Code"]
+LOW = ["Office ID", "Process Type", "Import Type", "Import Use", "Payment Type", "Mode of Transport", "Country of Departure",
+       "Country of Origin", "Tax Type", "Country of Origin Indicator"]
+NUMBERS = ["Tax Rate", "Net Mass", "Item Price", "log_unit_price", "log_price_ratio"]
+GROUPS = {"trader identities": HIGH[:4], "product code": ["HS6 Code"], "reference price": ["log_price_ratio"],
+          "price and mass": NUMBERS[1:], "countries": ["Country of Departure", "Country of Origin"],
+          "tax": ["Tax Rate", "Tax Type"], "customs procedure": LOW[:6] + ["Country of Origin Indicator"]}
+
+
+# --------------------------------------------------------------------- metrics
+
+
+def top_k(truth, score, share):
+    k = max(1, round(len(truth) * share))
+    hits = truth[np.argsort(-score, kind="stable")[:k]].sum()
+    return dict(inspected=k, found=int(hits), precision=hits / k, recall=hits / truth.sum(), lift=hits / k / truth.mean(),
+                inspections_per_anomaly=k / hits if hits else None)
+
+
+def metrics(truth, score, threshold):
+    truth = np.asarray(truth, bool)
+    tn, fp, fn, tp = map(float, confusion_matrix(truth, score >= threshold, labels=[False, True]).ravel())
+    ratio = lambda a, b: a / b if b else None  # noqa: E731
+    p, r, s, npv = ratio(tp, tp + fp), ratio(tp, tp + fn), ratio(tn, tn + fp), ratio(tn, tn + fn)
+    f = lambda b: ratio((1 + b * b) * tp, (1 + b * b) * tp + b * b * fn + fp)  # noqa: E731
+    mcc = ratio(tp * tn - fp * fn, ((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)) ** 0.5)
+    return dict(
+        n=len(truth), positives=int(truth.sum()), tn=int(tn), fp=int(fp), fn=int(fn), tp=int(tp), threshold=float(threshold),
+        accuracy=(tp + tn) / len(truth), majority_class_accuracy=1 - truth.mean(), balanced_accuracy=(r + s) / 2,
+        precision=p, recall=r, specificity=s, npv=npv, fpr=1 - s, fnr=1 - r, fdr=None if p is None else 1 - p,
+        f05=f(0.5), f1=f(1), f2=f(2), g_mean=(r * s) ** 0.5, mcc=mcc, kappa=cohen_kappa_score(truth, score >= threshold),
+        roc_auc=roc_auc_score(truth, score), partial_auc_fpr10_standardized=roc_auc_score(truth, score, max_fpr=0.1),
+        pr_auc=average_precision_score(truth, score), pr_auc_of_random_ranking=truth.mean(),
+        ndcg=ndcg_score([truth.astype(int)], [score]), inspections_per_detected_anomaly=ratio(tp + fp, tp),
+        top={f"{round(100 * k)}%": top_k(truth, score, k) for k in (0.01, 0.04, 0.05, 0.10)},
+    )
+
+
+SHORT = ["precision", "recall", "f1", "f2", "specificity", "balanced_accuracy", "mcc", "roc_auc", "pr_auc"]
+
+
+def fast(truth, score, threshold):
+    """The subset of metrics used inside the bootstrap."""
+    flag = score >= threshold
+    tp, fp = float((flag & truth).sum()), float((flag & ~truth).sum())
+    fn, tn = truth.sum() - tp, (~truth).sum() - fp
+    r, s = tp / (tp + fn), tn / (tn + fp)
+    order = np.argsort(score, kind="stable")
+    ranked = truth[order]
+    below = np.cumsum(~ranked)
+    auc = below[ranked].sum() / (truth.sum() * (~truth).sum())
+    down = ranked[::-1]
+    ap = (np.cumsum(down)[down] / (np.flatnonzero(down) + 1)).mean()
+    return [tp / max(tp + fp, 1), r, tp / (tp + (fp + fn) / 2), 5 * tp / (5 * tp + 4 * fn + fp), s, (r + s) / 2,
+            (tp * tn - fp * fn) / max(((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)) ** 0.5, 1e-9), auc, ap]
+
+
+def bootstrap(truth, scores, thresholds, reference, n=2000):
+    """Percentile intervals, plus paired differences of every model against `reference`."""
+    rng, truth = np.random.default_rng(0), np.asarray(truth, bool)
+    draws = {name: np.empty((n, len(SHORT))) for name in scores}
+    for i in range(n):
+        pick = rng.integers(0, len(truth), len(truth))
+        for name, score in scores.items():
+            draws[name][i] = fast(truth[pick], score[pick], thresholds[name])
+    ci = lambda a: dict(zip(SHORT, np.percentile(a, [2.5, 97.5], axis=0).T.tolist()))  # noqa: E731
+    return dict(intervals={k: ci(v) for k, v in draws.items()},
+                difference_from_reference={k: ci(v - draws[reference]) for k, v in draws.items() if k != reference}, reference=reference)
+
+
+def best_f1(truth, score):
+    p, r, t = precision_recall_curve(truth, score)
+    f = 2 * p[:-1] * r[:-1] / np.maximum(p[:-1] + r[:-1], 1e-12)
+    return float(t[np.argmax(f)])
+
+
+def agreement(flags):
+    a, b = flags.values()
+    return dict(both=int((a & b).sum()), only_first=int((a & ~b).sum()), only_second=int((~a & b).sum()), neither=int((~a & ~b).sum()),
+                kappa=cohen_kappa_score(a, b), jaccard=float((a & b).sum() / (a | b).sum()))
+
+
+# --------------------------------------------------------------- Jeong dataset
+
+
+def load(split):
+    path = DATA / f"{split}.csv"
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == SHA256[split], f"{path} differs from the pinned release"
+    frame = pd.read_csv(path, dtype={"HS6 Code": str})
+    return frame.drop(columns=LABELS), frame["Fraud"].to_numpy(bool)
+
+
+class Prices:
+    """Reference price per kilogram: training median of the product code, else of its HS4, HS2 or the whole set."""
+
+    def __init__(self, train, minimum=5):
+        unit, code = self.unit(train), train["HS6 Code"]
+        self.levels = []
+        for digits in (6, 4, 2):
+            g = unit.groupby(code.str[:digits]).agg(["median", "size"])
+            self.levels.append((digits, g.loc[g["size"] >= minimum, "median"]))
+        self.default = unit.median()
+
+    @staticmethod
+    def unit(frame):
+        return np.log(frame["Item Price"].clip(lower=0.01) / frame["Net Mass"].clip(lower=0.01))
+
+    def add(self, frame):
+        reference = pd.Series(np.nan, index=frame.index)
+        for digits, medians in self.levels:
+            reference = reference.fillna(frame["HS6 Code"].str[:digits].map(medians))
+        unit = self.unit(frame)
+        return frame.assign(log_unit_price=unit, log_price_ratio=unit - reference.fillna(self.default), log_mass=np.log(frame["Net Mass"].clip(lower=0.01)))
+
+
+class Robust:
+    """The project's baseline: largest distance from the training median in scaled MAD units."""
+
+    def __init__(self, x):
+        self.center = np.median(x, axis=0)
+        self.scale = np.maximum(np.median(abs(x - self.center), axis=0) * 1.4826, 1e-9)
+
+    def score(self, x):
+        return np.max(abs((x - self.center) / self.scale), axis=1)
+
+
+class Boosting:
+    def __init__(self, train, truth, drop=(), seed=0, **params):
+        self.high = [c for c in HIGH if c not in drop]
+        self.low = [c for c in LOW if c not in drop]
+        self.numbers = [c for c in NUMBERS if c not in drop]
+        self.target = TargetEncoder(random_state=seed, target_type="binary") if self.high else None
+        self.ordinal = OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=np.nan) if self.low else None
+        parts = [train[self.numbers].to_numpy(float)]
+        if self.high:  # fit_transform cross-fits, so a row never sees its own label
+            parts.append(self.target.fit_transform(train[self.high].fillna("none").astype(str), truth))
+        if self.low:
+            parts.append(self.ordinal.fit_transform(train[self.low].astype(str)))
+        x = np.hstack(parts)
+        categorical = [False] * (len(self.numbers) + len(self.high)) + [True] * len(self.low)
+        self.model = HistGradientBoostingClassifier(categorical_features=categorical, early_stopping=False, random_state=seed, **params).fit(x, truth)
+
+    def matrix(self, frame):
+        parts = [frame[self.numbers].to_numpy(float)]
+        if self.high:
+            parts.append(self.target.transform(frame[self.high].fillna("none").astype(str)))
+        if self.low:
+            parts.append(self.ordinal.transform(frame[self.low].astype(str)))
+        return np.hstack(parts)
+
+    def score(self, frame):
+        return self.model.predict_proba(self.matrix(frame))[:, 1]
+
+
+PRICE = ["log_price_ratio", "log_mass"]
+NAMES = ["Isolation Forest", "Robust z-score"]
+
+
+def synthetic(spec):
+    frame = generate(spec[1], np.random.default_rng(spec[0]), 0.04)
+    return frame, frame.injected.to_numpy(bool)
+
+
+def summary(m):
+    return {k: m[k] for k in [*SHORT, "tp", "fp", "fn"]} | {"precision_top4": m["top"]["4%"]["precision"]}
+
+
+def tune(out):
+    result = {}
+    # Project data: deployed settings, then sweeps, on a validation sample with its own seed.
+    frame, truth = synthetic(VALID)
+    x = features(frame)
+    detector = Detector(*TRAIN)
+    scores = detector.score(x)
+    result["synthetic_validation"] = {n: metrics(truth, scores[:, i], detector.thresholds[i]) for i, n in enumerate(NAMES)}
+    sweeps = []
+    for name, values, build in [
+        ("trees", [8, 16, 32, 64, 128, 256], lambda v: Detector(*TRAIN, trees=v)),
+        ("training_rows", [500, 2000, 6000, 12000, 50000], lambda v: Detector(TRAIN[0], v)),
+        ("training_contamination", [0.0, 0.01, 0.04, 0.08, 0.15], None),
+        ("review_rate", [0.01, 0.02, 0.04, 0.08, 0.15], None),
+        ("subsample", [64, 128, 256, 512, 1024], None),
+    ]:
+        for v in values:
+            if name == "review_rate":  # same model, different threshold
+                s, t = scores, np.quantile(detector.score(features(synthetic(TRAIN)[0])), 1 - v, axis=0)
+            elif name == "training_contamination":  # threshold stays at the 96th percentile
+                train = features(generate(TRAIN[1], np.random.default_rng(TRAIN[0]), v))
+                forest, robust = IsolationForest(32, random_state=TRAIN[0]).fit(train), Robust(train)
+                both = lambda z: np.column_stack([-forest.score_samples(z), robust.score(z)])  # noqa: E731
+                s, t = both(x), np.quantile(both(train), 0.96, axis=0)
+            elif name == "subsample":
+                train = features(synthetic(TRAIN)[0])
+                forest = IsolationForest(32, max_samples=v, random_state=TRAIN[0]).fit(train)
+                s = np.column_stack([-forest.score_samples(x), scores[:, 1]])
+                t = np.array([np.quantile(-forest.score_samples(train), 0.96), detector.thresholds[1]])
+            else:
+                d = build(v)
+                s, t = d.score(x), d.thresholds
+            sweeps += [dict(sweep=name, value=v, model=n, **summary(metrics(truth, s[:, i], t[i]))) for i, n in enumerate(NAMES)]
+    for label, keep in {"all three": [0, 1, 2], "no unit price": [1, 2], "no freight": [0, 2], "no weight": [0, 1]}.items():
+        train = features(synthetic(TRAIN)[0])[:, keep]
+        forest, robust = IsolationForest(32, random_state=TRAIN[0]).fit(train), Robust(train)
+        for n, f in zip(NAMES, (lambda z: -forest.score_samples(z), robust.score)):
+            sweeps.append(dict(sweep="features", value=label, model=n, **summary(metrics(truth, f(x[:, keep]), np.quantile(f(train), 0.96)))))
+    for i in range(10):  # fresh training and evaluation samples, never the test seed
+        d = Detector(1000 + i)
+        sample, t = synthetic((2000 + i, 10000))
+        s = d.score(features(sample))
+        sweeps += [dict(sweep="seed", value=i, model=n, **summary(metrics(t, s[:, j], d.thresholds[j]))) for j, n in enumerate(NAMES)]
+    pd.DataFrame(sweeps).to_csv(out / "synthetic_sweeps.csv", index=False)
+
+    # Jeong et al.: training months for fitting, validation months for every choice.
+    (train, y), (valid, v) = load("train"), load("valid")
+    prices = Prices(train)
+    train, valid = prices.add(train), prices.add(valid)
+    a, b = train[PRICE].to_numpy(), valid[PRICE].to_numpy()
+    rows, best = [], None
+    for rate, leaves, rounds, l2 in product([0.03, 0.1], [15, 31, 63], [100, 300], [0.0, 10.0]):
+        params = dict(learning_rate=rate, max_leaf_nodes=leaves, max_iter=rounds, l2_regularization=l2)
+        s = Boosting(train, y, **params).score(valid)
+        rows.append(dict(**params, pr_auc=average_precision_score(v, s), roc_auc=roc_auc_score(v, s)))
+        if best is None or rows[-1]["pr_auc"] > best[0]:
+            best = (rows[-1]["pr_auc"], params, s)
+    pd.DataFrame(rows).to_csv(out / "jeong_boosting_grid.csv", index=False)
+    params = best[1]
+    forest, robust = IsolationForest(32, random_state=TRAIN[0]).fit(a), Robust(a)
+    s = {NAMES[0]: -forest.score_samples(b), NAMES[1]: robust.score(b), "Gradient boosting": best[2]}
+    thresholds = {n: best_f1(v, q) for n, q in s.items()}
+    result["jeong_validation"] = {n: metrics(v, q, thresholds[n]) for n, q in s.items()}
+    extra = []
+    for label, columns in GROUPS.items():
+        q = Boosting(train, y, drop=columns, **params).score(valid)
+        extra.append(dict(study="without " + label, model="Gradient boosting", **summary(metrics(v, q, best_f1(v, q)))))
+    for seed in range(10):
+        q = Boosting(train, y, seed=seed, **params).score(valid)
+        extra.append(dict(study=f"seed {seed}", model="Gradient boosting", **summary(metrics(v, q, best_f1(v, q)))))
+        q = -IsolationForest(32, random_state=seed).fit(a).score_samples(b)
+        extra.append(dict(study=f"seed {seed}", model=NAMES[0], **summary(metrics(v, q, best_f1(v, q)))))
+    pd.DataFrame(extra).to_csv(out / "jeong_ablation_and_seeds.csv", index=False)
+    result["choices"] = dict(boosting=params, thresholds=thresholds)
+    (out / "validation.json").write_text(json.dumps(result, indent=1))
+    (out / "choices.json").write_text(json.dumps(result["choices"], indent=1))
+
+
+def test(out):
+    target = out / "test.json"
+    if target.exists():
+        raise SystemExit("The test sets were already scored once. Refusing to score them again.")
+    choices, result = json.loads((out / "choices.json").read_text()), {}
+    frame, truth = synthetic(TEST)
+    detector = Detector(*TRAIN)
+    both = detector.score(features(frame))
+    s = {n: both[:, i] for i, n in enumerate(NAMES)}
+    t = dict(zip(NAMES, detector.thresholds))
+    recall = [
+        dict(model=n, type=kind, injected=int(m.sum()), detected=int((s[n][m] >= t[n]).sum()), recall=float((s[n][m] >= t[n]).mean()))
+        for n in NAMES for kind in frame.anomaly_type.unique() if kind != "Routine" for m in [(frame.anomaly_type == kind).to_numpy()]
+    ]
+    result["synthetic"] = dict(metrics={n: metrics(truth, s[n], t[n]) for n in NAMES}, recall_by_type=recall,
+                               agreement=agreement({n: s[n] >= t[n] for n in NAMES}), bootstrap=bootstrap(truth, s, t, NAMES[1]))
+    np.savez_compressed(out / "synthetic_test_scores.npz", truth=truth, **{n.replace(" ", "_"): q for n, q in s.items()})
+
+    (train, y), (frame, truth) = load("train"), load("test")
+    critical = pd.read_csv(DATA / "test.csv", usecols=["Critical Fraud"])["Critical Fraud"].to_numpy()
+    prices = Prices(train)
+    train, frame = prices.add(train), prices.add(frame)
+    a, b = train[PRICE].to_numpy(), frame[PRICE].to_numpy()
+    s = {NAMES[0]: -IsolationForest(32, random_state=TRAIN[0]).fit(a).score_samples(b), NAMES[1]: Robust(a).score(b),
+         "Gradient boosting": Boosting(train, y, **choices["boosting"]).score(frame)}
+    t = choices["thresholds"]
+    recall = [dict(model=n, type=label, cases=int(m.sum()), detected=int((s[n][m] >= t[n]).sum()), recall=float((s[n][m] >= t[n]).mean()))
+              for n in s for label, m in [("Fraud, not critical", critical == 1), ("Critical fraud", critical == 2)]]
+    result["jeong"] = dict(metrics={n: metrics(truth, s[n], t[n]) for n in s}, recall_by_type=recall,
+                           agreement=agreement({n: s[n] >= t[n] for n in NAMES}), bootstrap=bootstrap(truth, s, t, NAMES[1]))
+    np.savez_compressed(out / "jeong_test_scores.npz", truth=truth, **{n.replace(" ", "_"): q for n, q in s.items()})
+    target.write_text(json.dumps(result, indent=1))
+
+
+def speed(out):
+    """Training time, serialized size and scoring time, one thread, 10 repetitions."""
+    params = json.loads((out / "choices.json").read_text())["boosting"]
+    x_train, x = features(synthetic(TRAIN)[0]), features(generate(100_000, np.random.default_rng(VALID[0])))
+    (train, y), (valid, _) = load("train"), load("valid")
+    prices = Prices(train)
+    train, valid = prices.add(train), prices.add(valid)
+    a, b = train[PRICE].to_numpy(), valid[PRICE].to_numpy()
+    cases = {
+        ("synthetic", NAMES[0]): (lambda: IsolationForest(32, random_state=734).fit(x_train), lambda m, z: -m.score_samples(z), x),
+        ("synthetic", NAMES[1]): (lambda: Robust(x_train), lambda m, z: m.score(z), x),
+        ("jeong", NAMES[0]): (lambda: IsolationForest(32, random_state=734).fit(a), lambda m, z: -m.score_samples(z), b),
+        ("jeong", NAMES[1]): (lambda: Robust(a), lambda m, z: m.score(z), b),
+        ("jeong", "Gradient boosting"): (lambda: Boosting(train, y, **params), lambda m, z: m.score(z), valid),
+    }
+    rows = []
+    for (data, name), (fit, score, z) in cases.items():
+        for rep in range(11):
+            start = time.perf_counter()
+            model = fit()
+            trained = time.perf_counter() - start
+            row = dict(dataset=data, model=name, rep=rep, warmup=rep == 0, training_rows=len(x_train if data == "synthetic" else a), training_s=trained,
+                       size_bytes=len(pickle.dumps(model)))
+            for n in (1000, len(z)):
+                start = time.perf_counter()
+                score(model, z[:n])
+                row["ms_per_1000_rows_batch_" + ("1000" if n == 1000 else "full")] = 1e6 * (time.perf_counter() - start) / n
+            rows.append(dict(row, full_batch_rows=len(z)))
+    pd.DataFrame(rows).to_csv(out / "model_speed.csv", index=False)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["tune", "test", "speed"])
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    if Path("/sys/class/power_supply/ACAD/online").read_text().strip() != "1":
+        raise SystemExit("Stopped: the laptop is on battery")
+    args.out.mkdir(parents=True, exist_ok=True)
+    os.sched_setaffinity(0, [0])
+    globals()[args.action](args.out)
