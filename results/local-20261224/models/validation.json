@@ -1,0 +1,392 @@
+{
+ "synthetic_validation": {
+  "Isolation Forest": {
+   "n": 10000,
+   "positives": 454,
+   "tn": 9362,
+   "fp": 184,
+   "fn": 199,
+   "tp": 255,
+   "threshold": 0.5633996066080624,
+   "accuracy": 0.9617,
+   "majority_class_accuracy": 0.9546,
+   "balanced_accuracy": 0.7711994598840208,
+   "precision": 0.5808656036446469,
+   "recall": 0.5616740088105727,
+   "specificity": 0.980724910957469,
+   "npv": 0.9791862775860266,
+   "fpr": 0.019275089042530946,
+   "fnr": 0.4383259911894273,
+   "fdr": 0.4191343963553531,
+   "f05": 0.5769230769230769,
+   "f1": 0.5711086226203808,
+   "f2": 0.565410199556541,
+   "g_mean": 0.742191142683523,
+   "mcc": 0.5511547290857414,
+   "kappa": 0.5510695328825743,
+   "roc_auc": 0.9363719702696242,
+   "partial_auc_fpr10_standardized": 0.8359002055236803,
+   "pr_auc": 0.6132450658288303,
+   "pr_auc_of_random_ranking": 0.0454,
+   "ndcg": 0.9202157770525292,
+   "inspections_per_detected_anomaly": 1.7215686274509805,
+   "top": {
+    "1%": {
+     "inspected": 100,
+     "found": 89,
+     "precision": 0.89,
+     "recall": 0.1960352422907489,
+     "lift": 19.60352422907489,
+     "inspections_per_anomaly": 1.1235955056179776
+    },
+    "4%": {
+     "inspected": 400,
+     "found": 246,
+     "precision": 0.615,
+     "recall": 0.5418502202643172,
+     "lift": 13.54625550660793,
+     "inspections_per_anomaly": 1.6260162601626016
+    },
+    "5%": {
+     "inspected": 500,
+     "found": 278,
+     "precision": 0.556,
+     "recall": 0.6123348017621145,
+     "lift": 12.246696035242291,
+     "inspections_per_anomaly": 1.7985611510791366
+    },
+    "10%": {
+     "inspected": 1000,
+     "found": 356,
+     "precision": 0.356,
+     "recall": 0.7841409691629956,
+     "lift": 7.841409691629955,
+     "inspections_per_anomaly": 2.808988764044944
+    }
+   }
+  },
+  "Robust z-score": {
+   "n": 10000,
+   "positives": 454,
+   "tn": 9486,
+   "fp": 60,
+   "fn": 105,
+   "tp": 349,
+   "threshold": 3.1750100783462387,
+   "accuracy": 0.9835,
+   "majority_class_accuracy": 0.9546,
+   "balanced_accuracy": 0.881218555918894,
+   "precision": 0.8533007334963325,
+   "recall": 0.7687224669603524,
+   "specificity": 0.9937146448774355,
+   "npv": 0.9890522364716922,
+   "fpr": 0.006285355122564451,
+   "fnr": 0.2312775330396476,
+   "fdr": 0.1466992665036675,
+   "f05": 0.8349282296650717,
+   "f1": 0.8088064889918888,
+   "f2": 0.7842696629213484,
+   "g_mean": 0.87400845148363,
+   "mcc": 0.8013995043487385,
+   "kappa": 0.8002089451177605,
+   "roc_auc": 0.9617704350185651,
+   "partial_auc_fpr10_standardized": 0.9233451661616376,
+   "pr_auc": 0.851696402255875,
+   "pr_auc_of_random_ranking": 0.0454,
+   "ndcg": 0.970329466307067,
+   "inspections_per_detected_anomaly": 1.171919770773639,
+   "top": {
+    "1%": {
+     "inspected": 100,
+     "found": 100,
+     "precision": 1.0,
+     "recall": 0.22026431718061673,
+     "lift": 22.026431718061673,
+     "inspections_per_anomaly": 1.0
+    },
+    "4%": {
+     "inspected": 400,
+     "found": 347,
+     "precision": 0.8675,
+     "recall": 0.76431718061674,
+     "lift": 19.1079295154185,
+     "inspections_per_anomaly": 1.1527377521613833
+    },
+    "5%": {
+     "inspected": 500,
+     "found": 362,
+     "precision": 0.724,
+     "recall": 0.7973568281938326,
+     "lift": 15.94713656387665,
+     "inspections_per_anomaly": 1.3812154696132597
+    },
+    "10%": {
+     "inspected": 1000,
+     "found": 400,
+     "precision": 0.4,
+     "recall": 0.8810572687224669,
+     "lift": 8.810572687224669,
+     "inspections_per_anomaly": 2.5
+    }
+   }
+  }
+ },
+ "jeong_missing": {
+  "train": {
+   "rows": 37385,
+   "zero_mass": 285,
+   "zero_price": 358,
+   "both": 285,
+   "either": 358
+  },
+  "valid": {
+   "rows": 8134,
+   "zero_mass": 55,
+   "zero_price": 79,
+   "both": 55,
+   "either": 79
+  }
+ },
+ "jeong_forest_indicators": {
+  "without": [
+   0.18956001310616083,
+   0.1933219968718325,
+   0.19278690360984518,
+   0.19188103354126956,
+   0.1924062435872851,
+   0.19125324239305755,
+   0.1920521197090157,
+   0.192123749576667,
+   0.1923385861381162,
+   0.19352184136051062
+  ],
+  "with_indicators": [
+   0.18701165849123083,
+   0.19041452571800033,
+   0.18903780907156406,
+   0.19443081038135027,
+   0.194814174574215,
+   0.18732517445030336,
+   0.18930779323754118,
+   0.1890221670636077,
+   0.1921188844393803,
+   0.18857668295100866
+  ],
+  "chosen": false
+ },
+ "jeong_validation": {
+  "Isolation Forest": {
+   "n": 8134,
+   "positives": 1704,
+   "tn": 48,
+   "fp": 6382,
+   "fn": 7,
+   "tp": 1697,
+   "threshold": 0.3476637254532561,
+   "accuracy": 0.21453159577083847,
+   "majority_class_accuracy": 0.790508974674207,
+   "balanced_accuracy": 0.5016785132776963,
+   "precision": 0.2100507488550563,
+   "recall": 0.9958920187793427,
+   "specificity": 0.007465007776049767,
+   "npv": 0.8727272727272727,
+   "fpr": 0.9925349922239503,
+   "fnr": 0.004107981220657253,
+   "fdr": 0.7899492511449437,
+   "f05": 0.24941211052322163,
+   "f1": 0.3469283450884187,
+   "f2": 0.5696542463914065,
+   "g_mean": 0.08622262849330038,
+   "mcc": 0.016669973504919892,
+   "kappa": 0.0014135590139365828,
+   "roc_auc": 0.4563805591454376,
+   "partial_auc_fpr10_standardized": 0.4953176536504778,
+   "pr_auc": 0.19138570261053173,
+   "pr_auc_of_random_ranking": 0.20949102532579297,
+   "ndcg": 0.7777672572590217,
+   "inspections_per_detected_anomaly": 4.760754272245139,
+   "top": {
+    "1%": {
+     "inspected": 81,
+     "found": 12,
+     "precision": 0.14814814814814814,
+     "recall": 0.007042253521126761,
+     "lift": 0.7071813597635194,
+     "inspections_per_anomaly": 6.75
+    },
+    "4%": {
+     "inspected": 325,
+     "found": 61,
+     "precision": 0.18769230769230769,
+     "recall": 0.0357981220657277,
+     "lift": 0.8959443842542434,
+     "inspections_per_anomaly": 5.327868852459017
+    },
+    "5%": {
+     "inspected": 407,
+     "found": 75,
+     "precision": 0.18427518427518427,
+     "recall": 0.04401408450704225,
+     "lift": 0.8796328338581859,
+     "inspections_per_anomaly": 5.426666666666667
+    },
+    "10%": {
+     "inspected": 813,
+     "found": 148,
+     "precision": 0.1820418204182042,
+     "recall": 0.08685446009389672,
+     "lift": 0.8689719291559113,
+     "inspections_per_anomaly": 5.493243243243243
+    }
+   }
+  },
+  "Robust z-score": {
+   "n": 8134,
+   "positives": 1704,
+   "tn": 0,
+   "fp": 6430,
+   "fn": 0,
+   "tp": 1704,
+   "threshold": 0.0,
+   "accuracy": 0.20949102532579297,
+   "majority_class_accuracy": 0.790508974674207,
+   "balanced_accuracy": 0.5,
+   "precision": 0.20949102532579297,
+   "recall": 1.0,
+   "specificity": 0.0,
+   "npv": null,
+   "fpr": 1.0,
+   "fnr": 0.0,
+   "fdr": 0.790508974674207,
+   "f05": 0.2488317757009346,
+   "f1": 0.34641187233177473,
+   "f2": 0.5698996655518395,
+   "g_mean": 0.0,
+   "mcc": null,
+   "kappa": 0.0,
+   "roc_auc": 0.46224686767572787,
+   "partial_auc_fpr10_standardized": 0.4975686154250542,
+   "pr_auc": 0.19625504546794376,
+   "pr_auc_of_random_ranking": 0.20949102532579297,
+   "ndcg": 0.7824602351530627,
+   "inspections_per_detected_anomaly": 4.773474178403756,
+   "top": {
+    "1%": {
+     "inspected": 81,
+     "found": 14,
+     "precision": 0.1728395061728395,
+     "recall": 0.008215962441314555,
+     "lift": 0.8250449197241059,
+     "inspections_per_anomaly": 5.785714285714286
+    },
+    "4%": {
+     "inspected": 325,
+     "found": 61,
+     "precision": 0.18769230769230769,
+     "recall": 0.0357981220657277,
+     "lift": 0.8959443842542434,
+     "inspections_per_anomaly": 5.327868852459017
+    },
+    "5%": {
+     "inspected": 407,
+     "found": 79,
+     "precision": 0.1941031941031941,
+     "recall": 0.04636150234741784,
+     "lift": 0.9265465849972891,
+     "inspections_per_anomaly": 5.151898734177215
+    },
+    "10%": {
+     "inspected": 813,
+     "found": 162,
+     "precision": 0.1992619926199262,
+     "recall": 0.09507042253521127,
+     "lift": 0.9511719765084974,
+     "inspections_per_anomaly": 5.018518518518518
+    }
+   }
+  },
+  "Gradient boosting": {
+   "n": 8134,
+   "positives": 1704,
+   "tn": 5869,
+   "fp": 561,
+   "fn": 565,
+   "tp": 1139,
+   "threshold": 0.32381959961558043,
+   "accuracy": 0.8615687238750922,
+   "majority_class_accuracy": 0.790508974674207,
+   "balanced_accuracy": 0.7905899758321834,
+   "precision": 0.67,
+   "recall": 0.6684272300469484,
+   "specificity": 0.9127527216174184,
+   "npv": 0.9121852657755672,
+   "fpr": 0.08724727838258162,
+   "fnr": 0.3315727699530516,
+   "fdr": 0.32999999999999996,
+   "f05": 0.6696848541862653,
+   "f1": 0.6692126909518213,
+   "f2": 0.6687411930483795,
+   "g_mean": 0.7810945995387142,
+   "mcc": 0.5816823915360948,
+   "kappa": 0.5816817492729693,
+   "roc_auc": 0.87776232303098,
+   "partial_auc_fpr10_standardized": 0.7533861459115117,
+   "pr_auc": 0.7349945618575249,
+   "pr_auc_of_random_ranking": 0.20949102532579297,
+   "ndcg": 0.9584939292062271,
+   "inspections_per_detected_anomaly": 1.492537313432836,
+   "top": {
+    "1%": {
+     "inspected": 81,
+     "found": 80,
+     "precision": 0.9876543209876543,
+     "recall": 0.046948356807511735,
+     "lift": 4.714542398423462,
+     "inspections_per_anomaly": 1.0125
+    },
+    "4%": {
+     "inspected": 325,
+     "found": 307,
+     "precision": 0.9446153846153846,
+     "recall": 0.18016431924882628,
+     "lift": 4.5090971469844705,
+     "inspections_per_anomaly": 1.0586319218241043
+    },
+    "5%": {
+     "inspected": 407,
+     "found": 384,
+     "precision": 0.9434889434889435,
+     "recall": 0.22535211267605634,
+     "lift": 4.503720109353912,
+     "inspections_per_anomaly": 1.0598958333333333
+    },
+    "10%": {
+     "inspected": 813,
+     "found": 712,
+     "precision": 0.8757687576875769,
+     "recall": 0.41784037558685444,
+     "lift": 4.180459551074384,
+     "inspections_per_anomaly": 1.1418539325842696
+    }
+   }
+  }
+ },
+ "choices": {
+  "boosting": {
+   "learning_rate": 0.1,
+   "max_leaf_nodes": 63,
+   "max_iter": 300,
+   "l2_regularization": 0.0,
+   "drop": [
+    "mass_missing",
+    "price_missing"
+   ]
+  },
+  "forest_indicators": false,
+  "thresholds": {
+   "Isolation Forest": 0.3476637254532561,
+   "Robust z-score": 0.0,
+   "Gradient boosting": 0.32381959961558043
+  }
+ }
+}
