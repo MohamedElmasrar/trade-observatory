@@ -1,16 +1,20 @@
 """Model quality on the project's synthetic data and on the Jeong et al. dataset.
 
-Usage: models.py {tune,test,speed} --out DIR
-`tune` uses training and validation data only and writes choices.json.
+Usage: models.py {tune,refine,test,speed} --out DIR
+`tune` and `refine` use training and validation data only and write choices.json.
+`refine` extends the boosting grid, then runs the ablation, seed and shuffled-label checks.
 `test` scores each test set once, and refuses to run again.
 """
 
 import argparse
+import functools
 import hashlib
 import json
+import multiprocessing
 import os
 import pickle
 import time
+from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 from pathlib import Path
 
@@ -66,11 +70,22 @@ def metrics(truth, score, threshold):
         roc_auc=roc_auc_score(truth, score), partial_auc_fpr10_standardized=roc_auc_score(truth, score, max_fpr=0.1),
         pr_auc=average_precision_score(truth, score), pr_auc_of_random_ranking=truth.mean(),
         ndcg=ndcg_score([truth.astype(int)], [score]), inspections_per_detected_anomaly=ratio(tp + fp, tp),
-        top={f"{round(100 * k)}%": top_k(truth, score, k) for k in (0.01, 0.04, 0.05, 0.10)},
+        top={f"{round(100 * k)}%": top_k(truth, score, k) for k in (0.05, 0.10, 0.01, 0.04)},
     )
 
 
 SHORT = ["precision", "recall", "f1", "f2", "specificity", "balanced_accuracy", "mcc", "roc_auc", "pr_auc"]
+
+
+TOP = ["precision_top5", "recall_top5", "precision_top10", "recall_top10"]
+
+
+def flag_everything(truth):
+    """Reference that inspects every declaration. It has no ranking, so a 5% or 10% inspection is a random draw."""
+    p = float(np.mean(truth))
+    top = {name: dict(precision=p, recall=share, lift=1.0) for name, share in (("5%", 0.05), ("10%", 0.10))}
+    return dict(n=len(truth), positives=int(np.sum(truth)), precision=p, recall=1.0, specificity=0.0, f1=2 * p / (1 + p), mcc=None,
+                roc_auc=0.5, pr_auc=p, top=top, top_is_expected_value_of_random_selection=True)
 
 
 def fast(truth, score, threshold):
@@ -85,19 +100,23 @@ def fast(truth, score, threshold):
     auc = below[ranked].sum() / (truth.sum() * (~truth).sum())
     down = ranked[::-1]
     ap = (np.cumsum(down)[down] / (np.flatnonzero(down) + 1)).mean()
+    top = []
+    for share in (0.05, 0.10):
+        k = round(len(truth) * share)
+        top += [down[:k].mean(), down[:k].sum() / truth.sum()]
     return [tp / max(tp + fp, 1), r, tp / (tp + (fp + fn) / 2), 5 * tp / (5 * tp + 4 * fn + fp), s, (r + s) / 2,
-            (tp * tn - fp * fn) / max(((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)) ** 0.5, 1e-9), auc, ap]
+            (tp * tn - fp * fn) / max(((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)) ** 0.5, 1e-9), auc, ap, *top]
 
 
 def bootstrap(truth, scores, thresholds, reference, n=2000):
     """Percentile intervals, plus paired differences of every model against `reference`."""
     rng, truth = np.random.default_rng(0), np.asarray(truth, bool)
-    draws = {name: np.empty((n, len(SHORT))) for name in scores}
+    draws = {name: np.empty((n, len(SHORT + TOP))) for name in scores}
     for i in range(n):
         pick = rng.integers(0, len(truth), len(truth))
         for name, score in scores.items():
             draws[name][i] = fast(truth[pick], score[pick], thresholds[name])
-    ci = lambda a: dict(zip(SHORT, np.percentile(a, [2.5, 97.5], axis=0).T.tolist()))  # noqa: E731
+    ci = lambda a: dict(zip(SHORT + TOP, np.percentile(a, [2.5, 97.5], axis=0).T.tolist()))  # noqa: E731
     return dict(intervals={k: ci(v) for k, v in draws.items()},
                 difference_from_reference={k: ci(v - draws[reference]) for k, v in draws.items() if k != reference}, reference=reference)
 
@@ -216,7 +235,8 @@ def synthetic(spec):
 
 
 def summary(m):
-    return {k: m[k] for k in [*SHORT, "tp", "fp", "fn"]} | {"precision_top4": m["top"]["4%"]["precision"]}
+    return {k: m[k] for k in [*SHORT, "tp", "fp", "fn"]} | {
+        f"{q}_top{k}": m["top"][f"{k}%"][q] for k in (5, 10, 4) for q in ("precision", "recall", "lift")}
 
 
 def tune(out):
@@ -304,7 +324,106 @@ def tune(out):
     (out / "choices.json").write_text(json.dumps(result["choices"], indent=1))
 
 
+IDENTITY_FREE = "Gradient boosting without trader identities"
+NOTES = [
+    "Precision, recall and lift at 5% and 10% inspection are the main Jeong metrics. Best-F1 thresholds are secondary.",
+    "On the Jeong data the unsupervised detectors rank below random on validation. Their scores are not inverted.",
+    "That result holds for this synthetic dataset. It says nothing about real customs data.",
+    "No claim of beating Jeong et al.: features, tuning and the portion of the split used may differ.",
+]
+
+
+@functools.cache
+def jeong_data():
+    (train, y), (valid, v) = load("train"), load("valid")
+    prices = Prices(train)
+    return prices.add(train), y, prices.add(valid), v
+
+
+def validation_scores(job):
+    """Fit one boosting model on the training months and score the validation months. Runs in a worker process."""
+    params, drop, seed, shuffle = job
+    train, y, valid, _ = jeong_data()
+    if shuffle is not None:
+        y = np.random.default_rng(shuffle).permutation(y)
+    return Boosting(train, y, seed=seed, drop=tuple(drop), **params).score(valid)
+
+
+def refine(out):
+    if (out / "test.json").exists():
+        raise SystemExit("The test set was already scored, so no choice may change.")
+    _, _, _, v = jeong_data()
+    result, choices = (json.loads((out / f"{f}.json").read_text()) for f in ("validation", "choices"))
+    axes = ["learning_rate", "max_leaf_nodes", "max_iter"]
+    drop = choices["boosting"].pop("drop")
+    grid = pd.read_csv(out / "jeong_boosting_grid.csv")
+    if "round" not in grid:
+        grid.insert(0, "round", 0)
+    first = grid[grid["round"] == 0]
+    log = first.to_dict("records")
+    seen = {(*(r[a] for a in axes), r["l2_regularization"]) for r in log}
+    best = max(log, key=lambda r: r["pr_auc"])
+    steps = []
+    with ProcessPoolExecutor(8, mp_context=multiprocessing.get_context("spawn")) as pool:
+        while True:
+            edge = [a for a in axes if best[a] == max(r[a] for r in log)]
+            if not edge:
+                reason = "the best setting is inside the grid"
+                break
+            if steps and steps[-1]["gain"] < 0.005:
+                reason = "the last extension gained less than 0.005 PR-AUC"
+                break
+            options = [[best[a], 2 * best[a]] if a in edge else [best[a]] for a in axes]
+            jobs = [dict(zip([*axes, "l2_regularization"], c)) for c in product(*options, [0.0, 10.0]) if c not in seen]
+            seen |= {tuple(j.values()) for j in jobs}
+            for job, s in zip(jobs, pool.map(validation_scores, [(j, drop, 0, None) for j in jobs])):
+                log.append(dict(job, round=len(steps) + 1, indicators=False, pr_auc=average_precision_score(v, s), roc_auc=roc_auc_score(v, s)))
+            new = max(log, key=lambda r: r["pr_auc"])
+            steps.append(dict(round=len(steps) + 1, extended=edge, fits=len(jobs), gain=new["pr_auc"] - best["pr_auc"], best={a: new[a] for a in [*axes, "l2_regularization", "pr_auc"]}))
+            print(steps[-1], flush=True)
+            best = new
+            pd.DataFrame(log).to_csv(out / "jeong_boosting_grid.csv", index=False)
+        params = {a: best[a] for a in [*axes, "l2_regularization"]}
+        params |= {a: int(params[a]) for a in axes[1:]}
+        jobs = {"chosen model": (params, drop, 0, None)}
+        jobs |= {f"without {g}": (params, [*drop, *c], 0, None) for g, c in GROUPS.items()}
+        jobs |= {f"seed {i}": (params, drop, i, None) for i in range(10)}
+        jobs |= {f"shuffled training labels {i}": (params, drop, 0, 100 + i) for i in range(5)}
+        scores = dict(zip(jobs, pool.map(validation_scores, jobs.values())))
+    # Results of the Isolation Forest seeds do not depend on the boosting grid and are kept.
+    kept = pd.read_csv(out / "jeong_ablation_and_seeds.csv")
+    train, _, valid, _ = jeong_data()
+    rows = [dict(study=k, model="Gradient boosting", **summary(metrics(v, s, best_f1(v, s)))) for k, s in scores.items()]
+    for i in range(10):
+        a, b = (price_inputs(f, choices["forest_indicators"]) for f in (train, valid))
+        s = -IsolationForest(n_estimators=32, random_state=i).fit(a).score_samples(b)
+        rows.append(dict(study=f"seed {i}", model=NAMES[0], **summary(metrics(v, s, best_f1(v, s)))))
+    before = kept[kept.model == NAMES[0]].set_index("study").pr_auc
+    assert all(abs(before[r["study"]] - r["pr_auc"]) < 1e-12 for r in rows if r["model"] == NAMES[0]), "Isolation Forest results changed"
+    pd.DataFrame(rows).to_csv(out / "jeong_ablation_and_seeds.csv", index=False)
+    shuffled = [(r["pr_auc"], r["roc_auc"]) for r in rows if r["study"].startswith("shuffled")]
+    pr, roc = np.mean(shuffled, axis=0)
+    # Limits were fixed before the run.
+    passed = bool(abs(pr - v.mean()) < 0.02 and abs(roc - 0.5) < 0.03)
+    result["jeong_shuffled_labels"] = dict(pr_auc=[a for a, _ in shuffled], roc_auc=[b for _, b in shuffled], mean_pr_auc=pr, mean_roc_auc=roc,
+                                           validation_fraud_rate=v.mean(), rule="|mean PR-AUC - fraud rate| < 0.02 and |mean ROC-AUC - 0.5| < 0.03", passed=passed)
+    result["jeong_grid_extension"] = dict(steps=steps, stopped_because=reason, combinations_logged=len(log))
+    final = {"Gradient boosting": scores["chosen model"], IDENTITY_FREE: scores["without trader identities"]}
+    a, b = (price_inputs(f, choices["forest_indicators"]) for f in (train, valid))
+    final = {NAMES[0]: -IsolationForest(n_estimators=32, random_state=TRAIN[0]).fit(a).score_samples(b),
+             NAMES[1]: Robust(price_inputs(train)).score(price_inputs(valid))} | final
+    thresholds = {n: best_f1(v, s) for n, s in final.items()}
+    result["jeong_validation"] = {n: metrics(v, s, thresholds[n]) for n, s in final.items()} | {"Flag everything": flag_everything(v)}
+    result["notes"] = NOTES
+    result["choices"] = dict(boosting=dict(params, drop=drop), forest_indicators=choices["forest_indicators"], thresholds=thresholds)
+    (out / "validation.json").write_text(json.dumps(result, indent=1))
+    (out / "choices.json").write_text(json.dumps(result["choices"], indent=1))
+    print("shuffled labels:", result["jeong_shuffled_labels"], "stopped:", reason)
+
+
 def test(out):
+    if not json.loads((out / "validation.json").read_text()).get("jeong_shuffled_labels", {}).get("passed"):
+        raise SystemExit("The shuffled-label check has not passed.")
     target = out / "test.json"
     if target.exists():
         raise SystemExit("The test sets were already scored once. Refusing to score them again.")
@@ -329,11 +448,13 @@ def test(out):
     train, frame = prices.add(train), prices.add(frame)
     s = {NAMES[0]: -IsolationForest(n_estimators=32, random_state=TRAIN[0]).fit(price_inputs(train, indicators)).score_samples(price_inputs(frame, indicators)),
          NAMES[1]: Robust(price_inputs(train)).score(price_inputs(frame)),
-         "Gradient boosting": Boosting(train, y, **choices["boosting"]).score(frame)}
+         "Gradient boosting": Boosting(train, y, **choices["boosting"]).score(frame),
+         IDENTITY_FREE: Boosting(train, y, **dict(choices["boosting"], drop=[*choices["boosting"]["drop"], *HIGH[:4]])).score(frame)}
     t = choices["thresholds"]
     recall = [dict(model=n, type=label, cases=int(m.sum()), detected=int((s[n][m] >= t[n]).sum()), recall=float((s[n][m] >= t[n]).mean()))
               for n in s for label, m in [("Fraud, not critical", critical == 1), ("Critical fraud", critical == 2)]]
-    result["jeong"] = dict(metrics={n: metrics(truth, s[n], t[n]) for n in s}, recall_by_type=recall,
+    result["notes"] = NOTES
+    result["jeong"] = dict(metrics={n: metrics(truth, s[n], t[n]) for n in s} | {"Flag everything": flag_everything(truth)}, recall_by_type=recall,
                            agreement=agreement({n: s[n] >= t[n] for n in NAMES}), bootstrap=bootstrap(truth, s, t, NAMES[1]))
     np.savez_compressed(out / "jeong_test_scores.npz", truth=truth, **{n.replace(" ", "_"): q for n, q in s.items()})
     target.write_text(json.dumps(result, indent=1))
@@ -374,11 +495,12 @@ def speed(out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["tune", "test", "speed"])
+    parser.add_argument("action", choices=["tune", "refine", "test", "speed"])
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.action == "speed" and Path("/sys/class/power_supply/ACAD/online").read_text().strip() != "1":
         raise SystemExit("Stopped: the laptop is on battery")
     args.out.mkdir(parents=True, exist_ok=True)
-    os.sched_setaffinity(0, [0])
+    # Quality does not depend on speed, so only the speed measurement is limited to one core.
+    os.sched_setaffinity(0, [0] if args.action == "speed" else range(0, 16, 2))
     globals()[args.action](args.out)
