@@ -1,0 +1,16 @@
+test_api_and_storage (test_project.TestCustoms.test_api_and_storage) ... ok
+test_atomic_batch_replacement (test_project.TestCustoms.test_atomic_batch_replacement) ... ok
+test_breakdown_matches_held_out_totals (test_project.TestCustoms.test_breakdown_matches_held_out_totals) ... ok
+test_csv_replaces_table_atomically (test_project.TestCustoms.test_csv_replaces_table_atomically) ... ok
+test_csv_source_matches_generated_rows (test_project.TestCustoms.test_csv_source_matches_generated_rows) ... ok
+test_evaluation (test_project.TestCustoms.test_evaluation) ... ok
+test_ingest_endpoint (test_project.TestCustoms.test_ingest_endpoint) ... ok
+test_injection_factors_match_generated_changes (test_project.TestCustoms.test_injection_factors_match_generated_changes) ... ok
+test_seed_and_injection (test_project.TestCustoms.test_seed_and_injection) ... ok
+test_validation_rejects_bad_rows (test_project.TestCustoms.test_validation_rejects_bad_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.617s
+
+OK
+exit 0

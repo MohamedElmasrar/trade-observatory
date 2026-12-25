@@ -1,0 +1,44 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Project data: confusion matrix and classification metrics on the test sample}\label{tab:syn-metrics}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrr}
+\toprule
+Metric & Isolation Forest & Robust z-score \\
+\midrule
+Test rows & \val{syn.if.n} & \val{syn.z.n} \\
+Positive rows & \val{syn.if.positives} & \val{syn.z.positives} \\
+True positives (TP) & \val{syn.if.tp} & \val{syn.z.tp} \\
+False positives (FP) & \val{syn.if.fp} & \val{syn.z.fp} \\
+False negatives (FN) & \val{syn.if.fn} & \val{syn.z.fn} \\
+True negatives (TN) & \val{syn.if.tn} & \val{syn.z.tn} \\
+Decision threshold & \val{syn.if.threshold} & \val{syn.z.threshold} \\
+\addlinespace
+Precision & \val{syn.if.precision} & \val{syn.z.precision} \\
+Recall (sensitivity) & \val{syn.if.recall} & \val{syn.z.recall} \\
+Specificity & \val{syn.if.specificity} & \val{syn.z.specificity} \\
+Negative predictive value & \val{syn.if.npv} & \val{syn.z.npv} \\
+False positive rate & \val{syn.if.fpr} & \val{syn.z.fpr} \\
+False negative rate & \val{syn.if.fnr} & \val{syn.z.fnr} \\
+False discovery rate & \val{syn.if.fdr} & \val{syn.z.fdr} \\
+\addlinespace
+F1 & \val{syn.if.f1} & \val{syn.z.f1} \\
+F0.5 & \val{syn.if.f05} & \val{syn.z.f05} \\
+F2 & \val{syn.if.f2} & \val{syn.z.f2} \\
+Accuracy & \val{syn.if.accuracy} & \val{syn.z.accuracy} \\
+Accuracy of the majority class & \val{syn.if.majority-class-accuracy} & \val{syn.z.majority-class-accuracy} \\
+Balanced accuracy & \val{syn.if.balanced-accuracy} & \val{syn.z.balanced-accuracy} \\
+Geometric mean & \val{syn.if.g-mean} & \val{syn.z.g-mean} \\
+Matthews correlation (MCC) & \val{syn.if.mcc} & \val{syn.z.mcc} \\
+Cohen's $\kappa$ & \val{syn.if.kappa} & \val{syn.z.kappa} \\
+\addlinespace
+ROC-AUC & \val{syn.if.roc-auc} & \val{syn.z.roc-auc} \\
+Partial AUC, FPR $\le$ 0.10 & \val{syn.if.partial-auc-fpr10-standardized} & \val{syn.z.partial-auc-fpr10-standardized} \\
+PR-AUC (average precision) & \val{syn.if.pr-auc} & \val{syn.z.pr-auc} \\
+PR-AUC of a random ranking & \val{syn.if.pr-auc-of-random-ranking} & \val{syn.z.pr-auc-of-random-ranking} \\
+NDCG & \val{syn.if.ndcg} & \val{syn.z.ndcg} \\
+Inspections per detected case & \val{syn.if.inspections-per-detected-anomaly} & \val{syn.z.inspections-per-detected-anomaly} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Thresholds are the 96th percentile of the training scores. ROC: receiver operating characteristic; AUC: area under the curve; PR: precision--recall; FPR: false positive rate; NDCG: normalized discounted cumulative gain.}
+\end{table}

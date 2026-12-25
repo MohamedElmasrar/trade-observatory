@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Pairwise comparison of the AWS scenarios at 500\,000 rows (execution time)}\label{tab:pairs-aws}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rr rrr l rr}
+\toprule
+Comparison (A / B) & A (s) & B (s) & A$-$B (s) & A$-$B (\%) & A/B & Lower & $p$ & $\delta$ \\
+\midrule
+\multicolumn{9}{l}{\textit{Docker inside a virtual machine against native in the same machine type}} \\
+B / A & \val{cmp.b-a.mean-a} & \val{cmp.b-a.mean-b} & \val{cmp.b-a.diff} & \val{cmp.b-a.pct} & \val{cmp.b-a.ratio} & \val{cmp.b-a.lower} & \val{cmp.b-a.mwu-p} & \val{cmp.b-a.cliff} \\
+\multicolumn{9}{l}{\textit{Queue against database polling}} \\
+C1 / B & \val{cmp.c1-b.mean-a} & \val{cmp.c1-b.mean-b} & \val{cmp.c1-b.diff} & \val{cmp.c1-b.pct} & \val{cmp.c1-b.ratio} & \val{cmp.c1-b.lower} & \val{cmp.c1-b.mwu-p} & \val{cmp.c1-b.cliff} \\
+\multicolumn{9}{l}{\textit{Number of workers}} \\
+C2 / C1 & \val{cmp.c2-c1.mean-a} & \val{cmp.c2-c1.mean-b} & \val{cmp.c2-c1.diff} & \val{cmp.c2-c1.pct} & \val{cmp.c2-c1.ratio} & \val{cmp.c2-c1.lower} & \val{cmp.c2-c1.mwu-p} & \val{cmp.c2-c1.cliff} \\
+C3 / C1 & \val{cmp.c3-c1.mean-a} & \val{cmp.c3-c1.mean-b} & \val{cmp.c3-c1.diff} & \val{cmp.c3-c1.pct} & \val{cmp.c3-c1.ratio} & \val{cmp.c3-c1.lower} & \val{cmp.c3-c1.mwu-p} & \val{cmp.c3-c1.cliff} \\
+C3 / C2 & \val{cmp.c3-c2.mean-a} & \val{cmp.c3-c2.mean-b} & \val{cmp.c3-c2.diff} & \val{cmp.c3-c2.pct} & \val{cmp.c3-c2.ratio} & \val{cmp.c3-c2.lower} & \val{cmp.c3-c2.mwu-p} & \val{cmp.c3-c2.cliff} \\
+\multicolumn{9}{l}{\textit{Automatic scaling against a fixed fleet}} \\
+D / C1 & \val{cmp.d-c1.mean-a} & \val{cmp.d-c1.mean-b} & \val{cmp.d-c1.diff} & \val{cmp.d-c1.pct} & \val{cmp.d-c1.ratio} & \val{cmp.d-c1.lower} & \val{cmp.d-c1.mwu-p} & \val{cmp.d-c1.cliff} \\
+D / C3 & \val{cmp.d-c3.mean-a} & \val{cmp.d-c3.mean-b} & \val{cmp.d-c3.diff} & \val{cmp.d-c3.pct} & \val{cmp.d-c3.ratio} & \val{cmp.d-c3.lower} & \val{cmp.d-c3.mwu-p} & \val{cmp.d-c3.cliff} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} $n=5$ per scenario, so the smallest possible two-sided $p$ is 0.0079. The scenarios ran one after the other and not in random order: differences can include changes of the cloud environment over time.}
+\end{table}

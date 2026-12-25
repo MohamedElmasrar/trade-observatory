@@ -1,0 +1,57 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,longtable,array,tabularx,makecell,adjustbox,placeins,enumitem,xcolor,caption,cite}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\crefname{figure}{Fig.}{Figs.}
+\hypersetup{pdftitle={Virtualized Cloud Infrastructure for AI-Driven Trade Data Analytics and Customs Decision Support}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\tabcolsep}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% \val{key} prints the measured value, or [ ] while it is not filled in.
+\makeatletter
+\newcommand{\setval}[2]{\expandafter\gdef\csname val@#1\endcsname{#2}}
+\DeclareRobustCommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\mbox{[\,\,\,]}\fi}
+\makeatother
+% \todo marks a conclusion that must wait for the values.
+\DeclareRobustCommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[To write:} #1\textbf{]}}}
+% \resultplot{file}{what it shows}{source files}: the plot, or a labelled empty frame.
+\newcommand{\resultplot}[3]{\IfFileExists{generated/plots/#1.pdf}{\includegraphics[width=\textwidth]{generated/plots/#1.pdf}}{%
+  \fbox{\parbox[c][3.6cm][c]{0.96\textwidth}{\centering\small\textbf{Plot not generated yet}\\[4pt]#2\\[4pt]\textit{Source:} \texttt{\detokenize{#3}}\\\textit{Script:} \texttt{make\_plots.py}}}}}
+\graphicspath{{../figures/screenshots/}}
+\input{figures/styles}
+\input{placeholders}
+\IfFileExists{generated/values.tex}{\input{generated/values}}{}
+
+\title{Virtualized Cloud Infrastructure for AI-Driven Trade Data Analytics and Customs Decision Support}
+\author{\reportauthors\\[4pt]\small Group 5, Module \emph{Virtualization and Cloud Infrastructure}, ENSIAS\\\small Supervisor: \reportsupervisor}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-related}
+\input{sections/03-problem}
+\input{sections/04-architecture}
+\input{sections/05-setup}
+\input{sections/06-results}
+\input{sections/07-discussion}
+\input{sections/08-conclusion}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\input{sections/09-appendix}
+\end{document}

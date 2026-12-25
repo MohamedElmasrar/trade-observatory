@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Speedup, parallel efficiency and Karp--Flatt serial fraction}\label{tab:scaling}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l r c rrr r}
+\toprule
+Comparison & Rows & $p$ & Speedup & Efficiency (\%) & Serial fraction & Ideal speedup \\
+\midrule
+\multicolumn{7}{l}{\textit{Fixed volume, 4 vCPU: 1 process (X1) against 4 worker processes}} \\
+X2 / X1 & 10\,000 & 4 & \val{scale.x2.10k.speedup} & \val{scale.x2.10k.efficiency-pct} & \val{scale.x2.10k.karp-flatt} & 4 \\
+X2 / X1 & 500\,000 & 4 & \val{scale.x2.500k.speedup} & \val{scale.x2.500k.efficiency-pct} & \val{scale.x2.500k.karp-flatt} & 4 \\
+X2 / X1 & 2\,000\,000 & 4 & \val{scale.x2.2m.speedup} & \val{scale.x2.2m.efficiency-pct} & \val{scale.x2.2m.karp-flatt} & 4 \\
+X3 / X1 & 10\,000 & 4 & \val{scale.x3.10k.speedup} & \val{scale.x3.10k.efficiency-pct} & \val{scale.x3.10k.karp-flatt} & 4 \\
+X3 / X1 & 500\,000 & 4 & \val{scale.x3.500k.speedup} & \val{scale.x3.500k.efficiency-pct} & \val{scale.x3.500k.karp-flatt} & 4 \\
+X3 / X1 & 2\,000\,000 & 4 & \val{scale.x3.2m.speedup} & \val{scale.x3.2m.efficiency-pct} & \val{scale.x3.2m.karp-flatt} & 4 \\
+\multicolumn{7}{l}{\textit{Growing volume, 500\,000 rows per worker (E3)}} \\
+W2 / W1 & 1\,000\,000 & 2 & \val{scale.w2.scaled-speedup} & \val{scale.w2.scaled-efficiency-pct} & \val{scale.w2.scaled-karp-flatt} & 2 \\
+W4 / W1 & 2\,000\,000 & 4 & \val{scale.w4.scaled-speedup} & \val{scale.w4.scaled-efficiency-pct} & \val{scale.w4.scaled-karp-flatt} & 4 \\
+\multicolumn{7}{l}{\textit{AWS, fixed volume, 1 to 4 instances}} \\
+C2 / C1 & 10\,000 & 2 & \val{scale.aws.c2.10k.speedup} & \val{scale.aws.c2.10k.efficiency-pct} & \val{scale.aws.c2.10k.karp-flatt} & 2 \\
+C2 / C1 & 50\,000 & 2 & \val{scale.aws.c2.50k.speedup} & \val{scale.aws.c2.50k.efficiency-pct} & \val{scale.aws.c2.50k.karp-flatt} & 2 \\
+C2 / C1 & 100\,000 & 2 & \val{scale.aws.c2.100k.speedup} & \val{scale.aws.c2.100k.efficiency-pct} & \val{scale.aws.c2.100k.karp-flatt} & 2 \\
+C2 / C1 & 500\,000 & 2 & \val{scale.aws.c2.500k.speedup} & \val{scale.aws.c2.500k.efficiency-pct} & \val{scale.aws.c2.500k.karp-flatt} & 2 \\
+C3 / C1 & 10\,000 & 4 & \val{scale.aws.c3.10k.speedup} & \val{scale.aws.c3.10k.efficiency-pct} & \val{scale.aws.c3.10k.karp-flatt} & 4 \\
+C3 / C1 & 50\,000 & 4 & \val{scale.aws.c3.50k.speedup} & \val{scale.aws.c3.50k.efficiency-pct} & \val{scale.aws.c3.50k.karp-flatt} & 4 \\
+C3 / C1 & 100\,000 & 4 & \val{scale.aws.c3.100k.speedup} & \val{scale.aws.c3.100k.efficiency-pct} & \val{scale.aws.c3.100k.karp-flatt} & 4 \\
+C3 / C1 & 500\,000 & 4 & \val{scale.aws.c3.500k.speedup} & \val{scale.aws.c3.500k.efficiency-pct} & \val{scale.aws.c3.500k.karp-flatt} & 4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Speedup uses mean times. For E3 the speedup is scaled: $p\,T_1/T_p$. X1 already runs its single process inside a 4-vCPU limit, so X2/X1 and X3/X1 measure the gain from using the allocated CPUs, not from adding CPUs. The AWS scenarios were run one after the other, not in random order.}
+\end{table}

@@ -1,0 +1,23 @@
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\node[box] (co) at (-1,0) {\textbf{Coordinator}\\releases chunks,\\records times};
+\node[yellow] (db) at (4.9,-2.6) {\textbf{Application host}\\m7i-flex.large\\PostgreSQL, API, dashboard};
+\node[orange] (q) at (4.9,1.8) {\textbf{Amazon SQS queue}\\visibility timeout 300\,s\\(C1, C2, C3, D)};
+\node[aqua] (w1) at (10.4,1.5) {Worker 1};
+\node[aqua] (w2) at (10.4,0.6) {Worker 2};
+\node[aqua] (w4) at (10.4,-0.55) {Worker 4};
+\node[lab] at (10.4,0.05) {$\vdots$};
+\node[box, dashed] (cw) at (10.4,3.45) {\textbf{Scaling policy (D only)}\\visible messages / workers, target 4};
+\node[box] (s3) at (-1,-2.6) {Amazon S3: code bundle\\Secrets Manager: password};
+\draw[flow] (co) -- node[lab, above, sloped, pos=0.45]{one message\\per chunk} (q);
+\draw[flow] (co) -- node[lab, above, sloped, pos=0.5]{chunk table} (db);
+\draw[flow] (q) -- (w1.west); \draw[flow] (q.east) -- (w4.west); \draw[flow] (q.east) -- (w2.west);
+\begin{scope}[on background layer]
+\node[zone, fit=(w1)(w2)(w4), label={[zlabel]right:\rotatebox{270}{Auto Scaling group}}] (asg) {};
+\end{scope}
+\draw[flow, <->] (asg.south) |- node[lab, pos=0.7, above]{scored rows} (db.east);
+\draw[flow] (cw) -- (asg); \draw[flow, dashed] (s3) -- (db);
+\node[lab] (note) at (9.4,-3.15) {A and B: workers also\\poll here for chunks};
+\begin{scope}[on background layer]
+\node[zone, fit=(co)(db)(q)(asg)(cw)(s3)(note), inner sep=6pt, label={[zlabel]above left:AWS, Region eu-north-1}] {};
+\end{scope}
+\end{tikzpicture}

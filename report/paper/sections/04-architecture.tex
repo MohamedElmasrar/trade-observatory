@@ -1,0 +1,100 @@
+\section{Proposed Architecture and Methodology}\label{sec:arch}
+
+\subsection{Application architecture}
+The application has three services, each in its own container (\cref{fig:architecture}). The \emph{dashboard} is a Streamlit application and holds no data. The \emph{backend} is a FastAPI service that validates files, computes features, scores declarations and answers queries through a REST (representational state transfer) interface. The \emph{database} is PostgreSQL~17. Only the dashboard and the backend publish a port, and both bind to the loopback address of the host. Compose starts the backend when the database accepts connections, and the dashboard when the backend answers its health check. On first start, the backend fills the database with 10\,000 simulated declarations.
+
+\begin{figure}[htbp]\centering\adjustbox{max width=\textwidth}{\input{figures/architecture}}
+\caption{Architecture of the application. Solid boxes inside the dashed zone run in containers on one host.}\label{fig:architecture}\end{figure}
+
+This division answers three needs. The model and the user interface can be replaced separately; each service can receive its own processor and memory limits; and the scoring code can run without the interface, which the batch workers of the experiments use. Those workers import the same feature, detector and storage functions as the backend.
+
+\subsection{Data pipeline and preprocessing}\label{sec:pipeline}
+\Cref{fig:pipeline} shows the path of a declaration. A file is read in batches. The validation step rejects a row if (1) a required field is missing or not numeric, (2) the mass, value or freight charge is not positive, (3) a day, product, origin or port code is unknown, or (4) its identifier repeats within the batch. The response reports the number of rejected rows for each rule. If an identifier repeats across batches, the primary key of the table rejects the whole file and the previous data remain in place, because a file is loaded in a single transaction.
+
+\begin{figure}[htbp]\centering\adjustbox{max width=\textwidth}{\input{figures/pipeline}}
+\caption{Data pipeline from the source file to the review queue. The Isolation Forest score is the column \texttt{risk} that orders the queue.}\label{fig:pipeline}\end{figure}
+
+Three features are computed from the mass $m$ (kg), the value $v$ (USD), the freight charge $f$ (USD) and the reference price $P$ of the product (USD/kg):
+\begin{equation}
+x_1=\ln\frac{v/m}{P},\qquad x_2=\ln\frac{f}{160+0.247\,m},\qquad x_3=\ln m .
+\end{equation}
+Logarithms make a price that is half the reference and one that is twice the reference equally distant from zero. The denominator of $x_2$ is the freight charge expected for the mass.
+
+\subsection{Detectors and AI workflow}\label{sec:ai}
+\paragraph{Isolation Forest.} The forest has 32 trees trained on 12\,000 simulated declarations. Its score is $s(x)=2^{-E[h(x)]/c(\psi)}$, where $h(x)$ is the path length of $x$ in a tree, $\psi=256$ the number of rows per tree and $c(\psi)$ a normalizing constant~\cite{liu2008}. A score close to 1 indicates an anomaly.
+
+\paragraph{Robust z-score.} The baseline is the largest distance from the training median in units of the scaled MAD:
+\begin{equation}
+z(x)=\max_j \frac{|x_j-\operatorname{med}_j|}{1.4826\,\mathrm{MAD}_j}.
+\end{equation}
+
+\paragraph{Gradient boosting.} A histogram-based gradient boosting classifier uses labels. It was evaluated on the public data of Jeong et al. and is \emph{not} part of the application, because the simulator has no trader identities, tax codes or inspection labels.
+
+Both unsupervised detectors flag a declaration whose score exceeds the 96th percentile of the training scores, since the simulator injects 4\,\% anomalies. Both scores are stored and displayed, but only one orders the queue: the query behind the review page sorts by the Isolation Forest score and shows, by default, the declarations flagged by it. \Cref{sec:res-model} compares both detectors on held-out data, and \cref{sec:discussion} returns to this choice.
+
+\Cref{fig:ai} shows how the models are trained and evaluated. The detectors are trained when a process starts, from a fixed seed. On AWS, each worker also computes a checksum over its trees and thresholds, and this checksum is stored with every chunk, so that a chunk scored by a different model would be visible.
+
+\begin{figure}[htbp]\centering\adjustbox{max width=\textwidth}{\input{figures/ai-workflow}}
+\caption{Training, selection and test of the models on the two data sets. PR-AUC: area under the precision--recall curve.}\label{fig:ai}\end{figure}
+
+\subsection{Parallel processing and consistency}\label{sec:consistency}
+For batch processing, the declarations are divided into chunks of 2\,500 rows listed in a table. A worker opens a transaction, locks one free chunk, processes it, writes the scored rows with \texttt{COPY}, marks the chunk as done and commits. Locally, workers claim chunks with \texttt{SELECT \ldots\ FOR UPDATE SKIP LOCKED}, which passes over rows locked by others~\cite{pg_select}. Because the rows and the mark belong to one transaction, a worker that stops before the commit leaves neither, and its chunk becomes free when the database closes the connection.
+
+On AWS, the scenarios with a queue send one message per chunk. Amazon Simple Queue Service (SQS) may deliver a message more than once, and a message that is not deleted becomes visible again after the visibility timeout~\cite{aws_visibility}. The worker therefore checks in the database that the chunk is still free before it processes it, and deletes the message only after the commit. A second delivery finds the chunk done and writes nothing.
+
+\subsection{Deployment types}\label{sec:deployments}
+\Cref{tab:deployments} and \cref{fig:local} compare the three local deployment types. All three run the same Python interpreter, packages and source files, and the same version of the C library. They differ in isolation and in the network path to the database. This second difference cannot be removed without changing how each type is normally used, so we measure computation and database time separately. \Cref{fig:cores} shows which processors each part may use, and the three ways X1, X2 and X3 of dividing the same resources.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Design differences between the native, container and virtual machine deployments in the local experiments}\label{tab:deployments}
+\begin{tabularx}{\textwidth}{L{2.7cm}YYY}
+\toprule
+Aspect & Native & Docker container & KVM virtual machine \\
+\midrule
+Kernel & Host kernel 7.0.0 & Host kernel 7.0.0 & Own guest kernel 6.8.0 \\
+Isolation & Control group only & Namespaces and control groups & Hardware virtualization \\
+Processor limit & Quota of 200\,\%, pinned to 0 and 2 & \texttt{-{}-cpus 2}~\cite{docker_limits}, pinned to 0 and 2 & 2 vCPUs, threads pinned to 0 and 2 \\
+Memory limit & 4\,GiB, no swap & 4\,GiB, no swap & 4\,GiB of guest memory \\
+Processors for I/O & Host kernel & Host kernel & Host kernel, plus QEMU and vhost-net threads on 14 and 15 \\
+File system & Host file system & Image layers, source file mounted read-only & Guest disk image (virtio, no host cache) \\
+Path to the database & DNAT, bridge & Virtual Ethernet pair, bridge & virtio-net, tap device, DNAT, bridge \\
+C library & Ubuntu 24.04 (2.39), loaded explicitly & Ubuntu 24.04 (2.39) & Ubuntu 24.04 (2.39) \\
+Unit of delivery & Files and packages & Image & Disk image \\
+Start & Process & Container and process & Boot of an operating system and process \\
+\bottomrule
+\end{tabularx}
+\par\smallskip DNAT: destination network address translation. QEMU: the emulator that runs the KVM guest. vCPU: virtual processor.
+\end{table}
+
+\begin{figure}[htbp]\centering\adjustbox{max width=\textwidth}{\input{figures/local-deployments}}
+\caption{Local deployment scenarios of experiment E2. The worker files are identical; the layers below them and the path to the database differ.}\label{fig:local}\end{figure}
+
+\begin{figure}[htbp]\centering\adjustbox{max width=\textwidth}{\input{figures/cores}}
+\caption{Top: assignment of the 16 hardware threads during the local benchmarks. Bottom: three divisions of 4 vCPU and 4\,GiB in experiment E1. A dot is a worker process.}\label{fig:cores}\end{figure}
+
+\subsection{Cloud deployment}\label{sec:cloud}
+\Cref{fig:aws} shows the deployment on AWS. Two CloudFormation templates in the repository describe it. The first defines the application host, which runs the three containers of \cref{fig:architecture}. The second defines a group of workers for one scenario. In scenario~A, the worker is a Python process on the instance; in all others it is a container on the instance. Since an instance is itself a VM, A against B measures Docker \emph{inside} a VM, and not containers against VMs. In A and B the worker polls the database for free chunks. In C1, C2, C3 and D it receives messages from a queue.
+
+Scenario~D adjusts the number of instances between 1 and 4. Its policy follows the pattern described by AWS~\cite{aws_backlog}: it tracks the number of visible messages divided by the number of instances in service, with a target of 4. A new instance installs its packages, builds the image and reports to the group only when its worker is ready. For the trials of this report, the same resources were created by direct calls to the AWS interface, because CloudFormation had failed during authentication (\cref{sec:protocol}).
+
+\begin{figure}[htbp]\centering\adjustbox{max width=\textwidth}{\input{figures/aws}}
+\caption{Deployment on AWS. Scenarios A and B have no queue and one worker; C1, C2 and C3 have 1, 2 and 4 workers; D has 1 to 4.}\label{fig:aws}\end{figure}
+
+The database port accepts connections only from the security group of the workers. The password is generated in AWS Secrets Manager, disks are encrypted, and each role may read only its own secret, code bundle and queue. The code bundle is identified by its SHA-256 checksum, which an instance verifies before it unpacks the bundle.
+
+\subsection{Reasons for the main choices}\label{sec:reasons}
+\Cref{tab:choices} separates what each component does in this design, which can be checked in the code, from the reasons of the group.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Main technical choices}\label{tab:choices}
+\begin{tabularx}{\textwidth}{L{2.4cm}YY}
+\toprule
+Choice & Role in the system & Reason of the group \\
+\midrule
+Isolation Forest & Scores without labels; orders the review queue & \reasonforest \\
+Amazon SQS & Distributes chunks among instances; supplies the scaling metric & \reasonsqs \\
+PostgreSQL & Stores declarations; coordinates chunks with row locks and transactions & \reasonpostgres \\
+m7i-flex.large & 2 vCPU, 8\,GiB; baseline of 40\,\% per vCPU with bursts above it~\cite{aws_m7i} & \reasoninstance \\
+\bottomrule
+\end{tabularx}
+\end{table}

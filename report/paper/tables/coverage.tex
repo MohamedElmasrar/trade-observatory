@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Statement and branch coverage of the backend code, without the test file}\label{tab:coverage}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{ll rrrr}
+\toprule
+Part & File & Statements & Missed & Branches & Coverage (\%) \\
+\midrule
+API service & \texttt{api.py} & \val{cov.api.stmts} & \val{cov.api.miss} & \val{cov.api.branch} & \val{cov.api.pct} \\
+CSV reading and validation & \texttt{ingest.py} & \val{cov.ingest.stmts} & \val{cov.ingest.miss} & \val{cov.ingest.branch} & \val{cov.ingest.pct} \\
+Simulator and detectors & \texttt{model.py} & \val{cov.model.stmts} & \val{cov.model.miss} & \val{cov.model.branch} & \val{cov.model.pct} \\
+Pipeline and storage & \texttt{pipeline.py} & \val{cov.pipeline.stmts} & \val{cov.pipeline.miss} & \val{cov.pipeline.branch} & \val{cov.pipeline.pct} \\
+Cloud worker & \texttt{cloud\_worker.py} & \val{cov.cloud-worker.stmts} & \val{cov.cloud-worker.miss} & \val{cov.cloud-worker.branch} & \val{cov.cloud-worker.pct} \\
+Cloud trial runner & \texttt{cloud\_run.py} & \val{cov.cloud-run.stmts} & \val{cov.cloud-run.miss} & \val{cov.cloud-run.branch} & \val{cov.cloud-run.pct} \\
+Result charts & \texttt{charts.py} & \val{cov.charts.stmts} & \val{cov.charts.miss} & \val{cov.charts.branch} & \val{cov.charts.pct} \\
+\midrule
+Total &  & \val{cov.total.stmts} & \val{cov.total.miss} & \val{cov.total.branch} & \val{cov.total.pct} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} The benchmark harness, the dashboard and the CloudFormation templates have no automated tests and are not part of this report.}
+\end{table}

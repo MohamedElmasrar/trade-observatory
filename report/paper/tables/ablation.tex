@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Jeong data: ablation of the boosting model on the validation months}\label{tab:ablation}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr rrrr}
+\toprule
+Inputs & P@5\% & R@5\% & P@10\% & R@10\% & Best F1 & MCC & ROC-AUC & PR-AUC \\
+\midrule
+All inputs (chosen model) & \val{abl.chosen-model.precision-top5} & \val{abl.chosen-model.recall-top5} & \val{abl.chosen-model.precision-top10} & \val{abl.chosen-model.recall-top10} & \val{abl.chosen-model.f1} & \val{abl.chosen-model.mcc} & \val{abl.chosen-model.roc-auc} & \val{abl.chosen-model.pr-auc} \\
+Without trader identities & \val{abl.without-trader-identities.precision-top5} & \val{abl.without-trader-identities.recall-top5} & \val{abl.without-trader-identities.precision-top10} & \val{abl.without-trader-identities.recall-top10} & \val{abl.without-trader-identities.f1} & \val{abl.without-trader-identities.mcc} & \val{abl.without-trader-identities.roc-auc} & \val{abl.without-trader-identities.pr-auc} \\
+Without product code & \val{abl.without-product-code.precision-top5} & \val{abl.without-product-code.recall-top5} & \val{abl.without-product-code.precision-top10} & \val{abl.without-product-code.recall-top10} & \val{abl.without-product-code.f1} & \val{abl.without-product-code.mcc} & \val{abl.without-product-code.roc-auc} & \val{abl.without-product-code.pr-auc} \\
+Without price ratio & \val{abl.without-reference-price.precision-top5} & \val{abl.without-reference-price.recall-top5} & \val{abl.without-reference-price.precision-top10} & \val{abl.without-reference-price.recall-top10} & \val{abl.without-reference-price.f1} & \val{abl.without-reference-price.mcc} & \val{abl.without-reference-price.roc-auc} & \val{abl.without-reference-price.pr-auc} \\
+Without price and mass & \val{abl.without-price-and-mass.precision-top5} & \val{abl.without-price-and-mass.recall-top5} & \val{abl.without-price-and-mass.precision-top10} & \val{abl.without-price-and-mass.recall-top10} & \val{abl.without-price-and-mass.f1} & \val{abl.without-price-and-mass.mcc} & \val{abl.without-price-and-mass.roc-auc} & \val{abl.without-price-and-mass.pr-auc} \\
+Without countries & \val{abl.without-countries.precision-top5} & \val{abl.without-countries.recall-top5} & \val{abl.without-countries.precision-top10} & \val{abl.without-countries.recall-top10} & \val{abl.without-countries.f1} & \val{abl.without-countries.mcc} & \val{abl.without-countries.roc-auc} & \val{abl.without-countries.pr-auc} \\
+Without tax & \val{abl.without-tax.precision-top5} & \val{abl.without-tax.recall-top5} & \val{abl.without-tax.precision-top10} & \val{abl.without-tax.recall-top10} & \val{abl.without-tax.f1} & \val{abl.without-tax.mcc} & \val{abl.without-tax.roc-auc} & \val{abl.without-tax.pr-auc} \\
+Without customs procedure & \val{abl.without-customs-procedure.precision-top5} & \val{abl.without-customs-procedure.recall-top5} & \val{abl.without-customs-procedure.precision-top10} & \val{abl.without-customs-procedure.recall-top10} & \val{abl.without-customs-procedure.f1} & \val{abl.without-customs-procedure.mcc} & \val{abl.without-customs-procedure.roc-auc} & \val{abl.without-customs-procedure.pr-auc} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} One fit per row, seed 0. P@$k$ and R@$k$: precision and recall when a share $k$ is inspected.}
+\end{table}

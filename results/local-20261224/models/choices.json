@@ -1,0 +1,19 @@
+{
+ "boosting": {
+  "learning_rate": 0.2,
+  "max_leaf_nodes": 126,
+  "max_iter": 1200,
+  "l2_regularization": 0.0,
+  "drop": [
+   "mass_missing",
+   "price_missing"
+  ]
+ },
+ "forest_indicators": false,
+ "thresholds": {
+  "Isolation Forest": 0.3476637254532561,
+  "Robust z-score": 0.0,
+  "Gradient boosting": 0.06164973637948305,
+  "Gradient boosting without trader identities": 0.23471557612051008
+ }
+}

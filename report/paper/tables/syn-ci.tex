@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Project data: 95\% bootstrap intervals and paired differences}\label{tab:syn-ci}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrr}
+\toprule
+Metric & Isolation Forest & Robust z-score & \makecell[r]{Isolation Forest\\minus z-score} \\
+\midrule
+Precision at 5\% & [\val{syn.ci.if.precision-top5.low}, \val{syn.ci.if.precision-top5.high}] & [\val{syn.ci.z.precision-top5.low}, \val{syn.ci.z.precision-top5.high}] & [\val{syn.dz.if.precision-top5.low}, \val{syn.dz.if.precision-top5.high}] \\
+Recall at 5\% & [\val{syn.ci.if.recall-top5.low}, \val{syn.ci.if.recall-top5.high}] & [\val{syn.ci.z.recall-top5.low}, \val{syn.ci.z.recall-top5.high}] & [\val{syn.dz.if.recall-top5.low}, \val{syn.dz.if.recall-top5.high}] \\
+Precision at 10\% & [\val{syn.ci.if.precision-top10.low}, \val{syn.ci.if.precision-top10.high}] & [\val{syn.ci.z.precision-top10.low}, \val{syn.ci.z.precision-top10.high}] & [\val{syn.dz.if.precision-top10.low}, \val{syn.dz.if.precision-top10.high}] \\
+Recall at 10\% & [\val{syn.ci.if.recall-top10.low}, \val{syn.ci.if.recall-top10.high}] & [\val{syn.ci.z.recall-top10.low}, \val{syn.ci.z.recall-top10.high}] & [\val{syn.dz.if.recall-top10.low}, \val{syn.dz.if.recall-top10.high}] \\
+Precision & [\val{syn.ci.if.precision.low}, \val{syn.ci.if.precision.high}] & [\val{syn.ci.z.precision.low}, \val{syn.ci.z.precision.high}] & [\val{syn.dz.if.precision.low}, \val{syn.dz.if.precision.high}] \\
+Recall & [\val{syn.ci.if.recall.low}, \val{syn.ci.if.recall.high}] & [\val{syn.ci.z.recall.low}, \val{syn.ci.z.recall.high}] & [\val{syn.dz.if.recall.low}, \val{syn.dz.if.recall.high}] \\
+F1 & [\val{syn.ci.if.f1.low}, \val{syn.ci.if.f1.high}] & [\val{syn.ci.z.f1.low}, \val{syn.ci.z.f1.high}] & [\val{syn.dz.if.f1.low}, \val{syn.dz.if.f1.high}] \\
+MCC & [\val{syn.ci.if.mcc.low}, \val{syn.ci.if.mcc.high}] & [\val{syn.ci.z.mcc.low}, \val{syn.ci.z.mcc.high}] & [\val{syn.dz.if.mcc.low}, \val{syn.dz.if.mcc.high}] \\
+ROC-AUC & [\val{syn.ci.if.roc-auc.low}, \val{syn.ci.if.roc-auc.high}] & [\val{syn.ci.z.roc-auc.low}, \val{syn.ci.z.roc-auc.high}] & [\val{syn.dz.if.roc-auc.low}, \val{syn.dz.if.roc-auc.high}] \\
+PR-AUC & [\val{syn.ci.if.pr-auc.low}, \val{syn.ci.if.pr-auc.high}] & [\val{syn.ci.z.pr-auc.low}, \val{syn.ci.z.pr-auc.high}] & [\val{syn.dz.if.pr-auc.low}, \val{syn.dz.if.pr-auc.high}] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Percentile intervals from 2\,000 resamples of the test rows. The same resample is used for all models, so the differences are paired. An interval that contains 0 gives no evidence of a difference.}
+\end{table}

@@ -1,0 +1,44 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Jeong data: confusion matrix and all classification metrics on the test months (secondary metrics)}\label{tab:jeong-metrics}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrr}
+\toprule
+Metric & Boosting & \makecell[r]{Boosting without\\identities (post hoc)} & Isolation Forest & Robust z-score & \makecell[r]{Flag\\everything} \\
+\midrule
+Test rows & \val{jeong.gb.n} & \val{jeong.free.n} & \val{jeong.if.n} & \val{jeong.z.n} & \val{jeong.all.n} \\
+Positive rows & \val{jeong.gb.positives} & \val{jeong.free.positives} & \val{jeong.if.positives} & \val{jeong.z.positives} & \val{jeong.all.positives} \\
+True positives (TP) & \val{jeong.gb.tp} & \val{jeong.free.tp} & \val{jeong.if.tp} & \val{jeong.z.tp} & -- \\
+False positives (FP) & \val{jeong.gb.fp} & \val{jeong.free.fp} & \val{jeong.if.fp} & \val{jeong.z.fp} & -- \\
+False negatives (FN) & \val{jeong.gb.fn} & \val{jeong.free.fn} & \val{jeong.if.fn} & \val{jeong.z.fn} & -- \\
+True negatives (TN) & \val{jeong.gb.tn} & \val{jeong.free.tn} & \val{jeong.if.tn} & \val{jeong.z.tn} & -- \\
+Decision threshold & \val{jeong.gb.threshold} & \val{jeong.free.threshold} & \val{jeong.if.threshold} & \val{jeong.z.threshold} & -- \\
+\addlinespace
+Precision & \val{jeong.gb.precision} & \val{jeong.free.precision} & \val{jeong.if.precision} & \val{jeong.z.precision} & \val{jeong.all.precision} \\
+Recall (sensitivity) & \val{jeong.gb.recall} & \val{jeong.free.recall} & \val{jeong.if.recall} & \val{jeong.z.recall} & \val{jeong.all.recall} \\
+Specificity & \val{jeong.gb.specificity} & \val{jeong.free.specificity} & \val{jeong.if.specificity} & \val{jeong.z.specificity} & \val{jeong.all.specificity} \\
+Negative predictive value & \val{jeong.gb.npv} & \val{jeong.free.npv} & \val{jeong.if.npv} & \val{jeong.z.npv} & -- \\
+False positive rate & \val{jeong.gb.fpr} & \val{jeong.free.fpr} & \val{jeong.if.fpr} & \val{jeong.z.fpr} & -- \\
+False negative rate & \val{jeong.gb.fnr} & \val{jeong.free.fnr} & \val{jeong.if.fnr} & \val{jeong.z.fnr} & -- \\
+False discovery rate & \val{jeong.gb.fdr} & \val{jeong.free.fdr} & \val{jeong.if.fdr} & \val{jeong.z.fdr} & -- \\
+\addlinespace
+F1 & \val{jeong.gb.f1} & \val{jeong.free.f1} & \val{jeong.if.f1} & \val{jeong.z.f1} & \val{jeong.all.f1} \\
+F0.5 & \val{jeong.gb.f05} & \val{jeong.free.f05} & \val{jeong.if.f05} & \val{jeong.z.f05} & -- \\
+F2 & \val{jeong.gb.f2} & \val{jeong.free.f2} & \val{jeong.if.f2} & \val{jeong.z.f2} & -- \\
+Accuracy & \val{jeong.gb.accuracy} & \val{jeong.free.accuracy} & \val{jeong.if.accuracy} & \val{jeong.z.accuracy} & -- \\
+Accuracy of the majority class & \val{jeong.gb.majority-class-accuracy} & \val{jeong.free.majority-class-accuracy} & \val{jeong.if.majority-class-accuracy} & \val{jeong.z.majority-class-accuracy} & -- \\
+Balanced accuracy & \val{jeong.gb.balanced-accuracy} & \val{jeong.free.balanced-accuracy} & \val{jeong.if.balanced-accuracy} & \val{jeong.z.balanced-accuracy} & -- \\
+Geometric mean & \val{jeong.gb.g-mean} & \val{jeong.free.g-mean} & \val{jeong.if.g-mean} & \val{jeong.z.g-mean} & -- \\
+Matthews correlation (MCC) & \val{jeong.gb.mcc} & \val{jeong.free.mcc} & \val{jeong.if.mcc} & \val{jeong.z.mcc} & -- \\
+Cohen's $\kappa$ & \val{jeong.gb.kappa} & \val{jeong.free.kappa} & \val{jeong.if.kappa} & \val{jeong.z.kappa} & -- \\
+\addlinespace
+ROC-AUC & \val{jeong.gb.roc-auc} & \val{jeong.free.roc-auc} & \val{jeong.if.roc-auc} & \val{jeong.z.roc-auc} & \val{jeong.all.roc-auc} \\
+Partial AUC, FPR $\le$ 0.10 & \val{jeong.gb.partial-auc-fpr10-standardized} & \val{jeong.free.partial-auc-fpr10-standardized} & \val{jeong.if.partial-auc-fpr10-standardized} & \val{jeong.z.partial-auc-fpr10-standardized} & -- \\
+PR-AUC (average precision) & \val{jeong.gb.pr-auc} & \val{jeong.free.pr-auc} & \val{jeong.if.pr-auc} & \val{jeong.z.pr-auc} & \val{jeong.all.pr-auc} \\
+PR-AUC of a random ranking & \val{jeong.gb.pr-auc-of-random-ranking} & \val{jeong.free.pr-auc-of-random-ranking} & \val{jeong.if.pr-auc-of-random-ranking} & \val{jeong.z.pr-auc-of-random-ranking} & -- \\
+NDCG & \val{jeong.gb.ndcg} & \val{jeong.free.ndcg} & \val{jeong.if.ndcg} & \val{jeong.z.ndcg} & -- \\
+Inspections per detected case & \val{jeong.gb.inspections-per-detected-anomaly} & \val{jeong.free.inspections-per-detected-anomaly} & \val{jeong.if.inspections-per-detected-anomaly} & \val{jeong.z.inspections-per-detected-anomaly} & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Thresholds maximize F1 on the validation months. --: undefined for a rule that flags every row, or not recorded by the harness.}
+\end{table}

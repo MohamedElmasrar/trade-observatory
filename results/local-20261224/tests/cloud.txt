@@ -1,0 +1,6 @@
+test_parallel_redelivery_matches_serial_execution (test_worker.ChunkDeliveryTest.test_parallel_redelivery_matches_serial_execution) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.116s
+
+OK

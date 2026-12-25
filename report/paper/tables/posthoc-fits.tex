@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Post hoc check: contribution of the price inputs (Jeong data, validation months)}\label{tab:posthoc-fits}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr rrrr}
+\toprule
+Inputs (number) & P@5\% & R@5\% & P@10\% & R@10\% & Best F1 & MCC & ROC-AUC & PR-AUC \\
+\midrule
+All 20 inputs (chosen model) & \val{post.fit.main.precision-top5} & \val{post.fit.main.recall-top5} & \val{post.fit.main.precision-top10} & \val{post.fit.main.recall-top10} & \val{post.fit.main.f1} & \val{post.fit.main.mcc} & \val{post.fit.main.roc-auc} & \val{post.fit.main.pr-auc} \\
+Raw price and mass, no derived price inputs (18) & \val{post.fit.raw.precision-top5} & \val{post.fit.raw.recall-top5} & \val{post.fit.raw.precision-top10} & \val{post.fit.raw.recall-top10} & \val{post.fit.raw.f1} & \val{post.fit.raw.mcc} & \val{post.fit.raw.roc-auc} & \val{post.fit.raw.pr-auc} \\
+Price and mass inputs only (4) & \val{post.fit.pm.precision-top5} & \val{post.fit.pm.recall-top5} & \val{post.fit.pm.precision-top10} & \val{post.fit.pm.recall-top10} & \val{post.fit.pm.f1} & \val{post.fit.pm.mcc} & \val{post.fit.pm.roc-auc} & \val{post.fit.pm.pr-auc} \\
+Raw price and mass only (2) & \val{post.fit.rawonly.precision-top5} & \val{post.fit.rawonly.recall-top5} & \val{post.fit.rawonly.precision-top10} & \val{post.fit.rawonly.recall-top10} & \val{post.fit.rawonly.f1} & \val{post.fit.rawonly.mcc} & \val{post.fit.rawonly.roc-auc} & \val{post.fit.rawonly.pr-auc} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{E2. Duration of the ten stages per 2\,500-row chunk at 500\,000 rows}\label{tab:stages}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rr rr rr}
+\toprule
+Stage & Native (ms) & (\%) & Docker (ms) & (\%) & KVM (ms) & (\%) \\
+\midrule
+Claim a chunk & \val{native.500k.stage-claim.mean} & \val{native.500k.share-claim.mean} & \val{docker.500k.stage-claim.mean} & \val{docker.500k.share-claim.mean} & \val{kvm.500k.stage-claim.mean} & \val{kvm.500k.share-claim.mean} \\
+Read and parse CSV & \val{native.500k.stage-read.mean} & \val{native.500k.share-read.mean} & \val{docker.500k.stage-read.mean} & \val{docker.500k.share-read.mean} & \val{kvm.500k.stage-read.mean} & \val{kvm.500k.share-read.mean} \\
+Validate & \val{native.500k.stage-validate.mean} & \val{native.500k.share-validate.mean} & \val{docker.500k.stage-validate.mean} & \val{docker.500k.share-validate.mean} & \val{kvm.500k.stage-validate.mean} & \val{kvm.500k.share-validate.mean} \\
+Compute features & \val{native.500k.stage-features.mean} & \val{native.500k.share-features.mean} & \val{docker.500k.stage-features.mean} & \val{docker.500k.share-features.mean} & \val{kvm.500k.stage-features.mean} & \val{kvm.500k.share-features.mean} \\
+Isolation Forest & \val{native.500k.stage-iforest.mean} & \val{native.500k.share-iforest.mean} & \val{docker.500k.stage-iforest.mean} & \val{docker.500k.share-iforest.mean} & \val{kvm.500k.stage-iforest.mean} & \val{kvm.500k.share-iforest.mean} \\
+Robust z-score & \val{native.500k.stage-zscore.mean} & \val{native.500k.share-zscore.mean} & \val{docker.500k.stage-zscore.mean} & \val{docker.500k.share-zscore.mean} & \val{kvm.500k.stage-zscore.mean} & \val{kvm.500k.share-zscore.mean} \\
+Serialize & \val{native.500k.stage-serialize.mean} & \val{native.500k.share-serialize.mean} & \val{docker.500k.stage-serialize.mean} & \val{docker.500k.share-serialize.mean} & \val{kvm.500k.stage-serialize.mean} & \val{kvm.500k.share-serialize.mean} \\
+COPY to PostgreSQL & \val{native.500k.stage-copy.mean} & \val{native.500k.share-copy.mean} & \val{docker.500k.stage-copy.mean} & \val{docker.500k.share-copy.mean} & \val{kvm.500k.stage-copy.mean} & \val{kvm.500k.share-copy.mean} \\
+Mark chunk done & \val{native.500k.stage-mark.mean} & \val{native.500k.share-mark.mean} & \val{docker.500k.stage-mark.mean} & \val{docker.500k.share-mark.mean} & \val{kvm.500k.stage-mark.mean} & \val{kvm.500k.share-mark.mean} \\
+Commit & \val{native.500k.stage-commit.mean} & \val{native.500k.share-commit.mean} & \val{docker.500k.stage-commit.mean} & \val{docker.500k.share-commit.mean} & \val{kvm.500k.stage-commit.mean} & \val{kvm.500k.share-commit.mean} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

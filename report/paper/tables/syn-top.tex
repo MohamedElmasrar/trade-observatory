@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Project data: precision, recall and lift when 5\% and 10\% of the test declarations are inspected}\label{tab:syn-top}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrr rrr}
+\toprule
+Model & \makecell[r]{5\%\\Precision} & \makecell[r]{5\%\\Recall} & \makecell[r]{5\%\\Lift} & \makecell[r]{10\%\\Precision} & \makecell[r]{10\%\\Recall} & \makecell[r]{10\%\\Lift} \\
+\midrule
+Isolation Forest & \val{syn.if.top-5-precision} & \val{syn.if.top-5-recall} & \val{syn.if.top-5-lift} & \val{syn.if.top-10-precision} & \val{syn.if.top-10-recall} & \val{syn.if.top-10-lift} \\
+Robust z-score & \val{syn.z.top-5-precision} & \val{syn.z.top-5-recall} & \val{syn.z.top-5-lift} & \val{syn.z.top-10-precision} & \val{syn.z.top-10-recall} & \val{syn.z.top-10-lift} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} The simulator injects anomalies with probability 4\%, so even a perfect ranking cannot reach a precision of 1 at these inspection rates.}
+\end{table}

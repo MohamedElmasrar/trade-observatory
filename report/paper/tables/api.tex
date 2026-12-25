@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{E5. API throughput and latency under closed-loop load (30\,s per level, 5 repetitions, 10\,000 stored declarations)}\label{tab:api}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{r r rrrrr r rrr}
+\toprule
+Users & Requests/s & p50 (ms) & p90 (ms) & p95 (ms) & p99 (ms) & Max (ms) & Errors (\%) & \makecell[r]{Backend\\CPU (\%)} & \makecell[r]{Database\\CPU (\%)} & \makecell[r]{Backend\\memory (MiB)} \\
+\midrule
+1 & \val{api.1.rps}\,$\pm$\,\val{api.1.rps-sd} & \val{api.1.p50} & \val{api.1.p90} & \val{api.1.p95} & \val{api.1.p99} & \val{api.1.max} & \val{api.1.err} & \val{api.1.cpu} & \val{api.1.dbcpu} & \val{api.1.mem} \\
+10 & \val{api.10.rps}\,$\pm$\,\val{api.10.rps-sd} & \val{api.10.p50} & \val{api.10.p90} & \val{api.10.p95} & \val{api.10.p99} & \val{api.10.max} & \val{api.10.err} & \val{api.10.cpu} & \val{api.10.dbcpu} & \val{api.10.mem} \\
+50 & \val{api.50.rps}\,$\pm$\,\val{api.50.rps-sd} & \val{api.50.p50} & \val{api.50.p90} & \val{api.50.p95} & \val{api.50.p99} & \val{api.50.max} & \val{api.50.err} & \val{api.50.cpu} & \val{api.50.dbcpu} & \val{api.50.mem} \\
+100 & \val{api.100.rps}\,$\pm$\,\val{api.100.rps-sd} & \val{api.100.p50} & \val{api.100.p90} & \val{api.100.p95} & \val{api.100.p99} & \val{api.100.max} & \val{api.100.err} & \val{api.100.cpu} & \val{api.100.dbcpu} & \val{api.100.mem} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Percentiles are computed by k6 within each run and averaged over runs; Max is the largest value of all runs. CPU: 100\% is one full core.}
+\end{table}

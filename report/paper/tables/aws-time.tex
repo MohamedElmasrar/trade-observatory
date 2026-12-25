@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{AWS execution time by data volume and scenario (seconds, 5 repetitions) and throughput at 500\,000 rows}\label{tab:aws-time}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr rr}
+\toprule
+Scenario & 10\,000 & 50\,000 & 100\,000 & 500\,000 & \makecell[r]{Throughput\\(rows/s)} & \makecell[r]{per instance\\(rows/s)} \\
+\midrule
+A & \val{aws.a.10k.time}\,$\pm$\,\val{aws.a.10k.time-sd} & \val{aws.a.50k.time}\,$\pm$\,\val{aws.a.50k.time-sd} & \val{aws.a.100k.time}\,$\pm$\,\val{aws.a.100k.time-sd} & \val{aws.a.500k.time}\,$\pm$\,\val{aws.a.500k.time-sd} & \val{aws.a.500k.thr} & \val{aws.a.500k.thr-inst} \\
+B & \val{aws.b.10k.time}\,$\pm$\,\val{aws.b.10k.time-sd} & \val{aws.b.50k.time}\,$\pm$\,\val{aws.b.50k.time-sd} & \val{aws.b.100k.time}\,$\pm$\,\val{aws.b.100k.time-sd} & \val{aws.b.500k.time}\,$\pm$\,\val{aws.b.500k.time-sd} & \val{aws.b.500k.thr} & \val{aws.b.500k.thr-inst} \\
+C1 & \val{aws.c1.10k.time}\,$\pm$\,\val{aws.c1.10k.time-sd} & \val{aws.c1.50k.time}\,$\pm$\,\val{aws.c1.50k.time-sd} & \val{aws.c1.100k.time}\,$\pm$\,\val{aws.c1.100k.time-sd} & \val{aws.c1.500k.time}\,$\pm$\,\val{aws.c1.500k.time-sd} & \val{aws.c1.500k.thr} & \val{aws.c1.500k.thr-inst} \\
+C2 & \val{aws.c2.10k.time}\,$\pm$\,\val{aws.c2.10k.time-sd} & \val{aws.c2.50k.time}\,$\pm$\,\val{aws.c2.50k.time-sd} & \val{aws.c2.100k.time}\,$\pm$\,\val{aws.c2.100k.time-sd} & \val{aws.c2.500k.time}\,$\pm$\,\val{aws.c2.500k.time-sd} & \val{aws.c2.500k.thr} & \val{aws.c2.500k.thr-inst} \\
+C3 & \val{aws.c3.10k.time}\,$\pm$\,\val{aws.c3.10k.time-sd} & \val{aws.c3.50k.time}\,$\pm$\,\val{aws.c3.50k.time-sd} & \val{aws.c3.100k.time}\,$\pm$\,\val{aws.c3.100k.time-sd} & \val{aws.c3.500k.time}\,$\pm$\,\val{aws.c3.500k.time-sd} & \val{aws.c3.500k.thr} & \val{aws.c3.500k.thr-inst} \\
+D & \val{aws.d.10k.time}\,$\pm$\,\val{aws.d.10k.time-sd} & \val{aws.d.50k.time}\,$\pm$\,\val{aws.d.50k.time-sd} & \val{aws.d.100k.time}\,$\pm$\,\val{aws.d.100k.time-sd} & \val{aws.d.500k.time}\,$\pm$\,\val{aws.d.500k.time-sd} & \val{aws.d.500k.thr} & \val{aws.d.500k.thr-inst} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

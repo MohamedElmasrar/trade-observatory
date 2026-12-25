@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{CPU and memory by configuration (means of 10 repetitions, volumes as in \cref{tab:throughput})}\label{tab:resources}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrr rr rr r}
+\toprule
+Config. & \makecell[r]{Worker CPU\\(s/M rows)} & \makecell[r]{CPU use\\(\% of limit)} & \makecell[r]{Database CPU\\(s/M rows)} & \makecell[r]{Peak RSS per\\process (MiB)} & \makecell[r]{Peak anon.\\memory (MiB)} & \makecell[r]{Vol. ctx\\switches} & \makecell[r]{Invol. ctx\\switches} & \makecell[r]{Core freq.\\(MHz)} \\
+\midrule
+X1 & \val{x1.500k.cpu-mrow.mean} & \val{x1.500k.cpu-util.mean} & \val{x1.500k.db-cpu-mrow.mean} & \val{x1.500k.rss.mean} & \val{x1.500k.anon.mean} & \val{x1.500k.vcs.mean} & \val{x1.500k.ics.mean} & \val{x1.500k.mhz.mean} \\
+X2 & \val{x2.500k.cpu-mrow.mean} & \val{x2.500k.cpu-util.mean} & \val{x2.500k.db-cpu-mrow.mean} & \val{x2.500k.rss.mean} & \val{x2.500k.anon.mean} & \val{x2.500k.vcs.mean} & \val{x2.500k.ics.mean} & \val{x2.500k.mhz.mean} \\
+X3 & \val{x3.500k.cpu-mrow.mean} & \val{x3.500k.cpu-util.mean} & \val{x3.500k.db-cpu-mrow.mean} & \val{x3.500k.rss.mean} & \val{x3.500k.anon.mean} & \val{x3.500k.vcs.mean} & \val{x3.500k.ics.mean} & \val{x3.500k.mhz.mean} \\
+\addlinespace
+Native & \val{native.500k.cpu-mrow.mean} & \val{native.500k.cpu-util.mean} & \val{native.500k.db-cpu-mrow.mean} & \val{native.500k.rss.mean} & \val{native.500k.anon.mean} & \val{native.500k.vcs.mean} & \val{native.500k.ics.mean} & \val{native.500k.mhz.mean} \\
+Docker & \val{docker.500k.cpu-mrow.mean} & \val{docker.500k.cpu-util.mean} & \val{docker.500k.db-cpu-mrow.mean} & \val{docker.500k.rss.mean} & \val{docker.500k.anon.mean} & \val{docker.500k.vcs.mean} & \val{docker.500k.ics.mean} & \val{docker.500k.mhz.mean} \\
+KVM & \val{kvm.500k.cpu-mrow.mean} & \val{kvm.500k.cpu-util.mean} & \val{kvm.500k.db-cpu-mrow.mean} & \val{kvm.500k.rss.mean} & n/a & \val{kvm.500k.vcs.mean} & \val{kvm.500k.ics.mean} & \val{kvm.500k.mhz.mean} \\
+\addlinespace
+W1 & \val{w1.500k.cpu-mrow.mean} & \val{w1.500k.cpu-util.mean} & \val{w1.500k.db-cpu-mrow.mean} & \val{w1.500k.rss.mean} & \val{w1.500k.anon.mean} & \val{w1.500k.vcs.mean} & \val{w1.500k.ics.mean} & \val{w1.500k.mhz.mean} \\
+W2 & \val{w2.1m.cpu-mrow.mean} & \val{w2.1m.cpu-util.mean} & \val{w2.1m.db-cpu-mrow.mean} & \val{w2.1m.rss.mean} & \val{w2.1m.anon.mean} & \val{w2.1m.vcs.mean} & \val{w2.1m.ics.mean} & \val{w2.1m.mhz.mean} \\
+W4 & \val{w4.2m.cpu-mrow.mean} & \val{w4.2m.cpu-util.mean} & \val{w4.2m.db-cpu-mrow.mean} & \val{w4.2m.rss.mean} & \val{w4.2m.anon.mean} & \val{w4.2m.vcs.mean} & \val{w4.2m.ics.mean} & \val{w4.2m.mhz.mean} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} KVM worker CPU is the CPU time of the whole QEMU process, so it includes the guest kernel and the I/O threads. Its control-group memory holds the complete guest and is not comparable; resident set size (RSS) is read inside the worker process and is comparable. Anon.: anonymous memory.}
+\end{table}

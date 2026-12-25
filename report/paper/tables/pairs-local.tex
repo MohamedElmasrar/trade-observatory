@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Pairwise comparison of the local configurations (completion time)}\label{tab:pairs-local}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rr rrr l rr}
+\toprule
+Comparison (A / B) & A (s) & B (s) & A$-$B (s) & A$-$B (\%) & A/B & Lower & $p$ & $\delta$ \\
+\midrule
+\multicolumn{9}{l}{\textit{Same resources, 2\,000\,000 rows (E1)}} \\
+X2 / X1 & \val{cmp.x2-x1-2m.mean-a} & \val{cmp.x2-x1-2m.mean-b} & \val{cmp.x2-x1-2m.diff} & \val{cmp.x2-x1-2m.pct} & \val{cmp.x2-x1-2m.ratio} & \val{cmp.x2-x1-2m.lower} & \val{cmp.x2-x1-2m.mwu-p} & \val{cmp.x2-x1-2m.cliff} \\
+X3 / X1 & \val{cmp.x3-x1-2m.mean-a} & \val{cmp.x3-x1-2m.mean-b} & \val{cmp.x3-x1-2m.diff} & \val{cmp.x3-x1-2m.pct} & \val{cmp.x3-x1-2m.ratio} & \val{cmp.x3-x1-2m.lower} & \val{cmp.x3-x1-2m.mwu-p} & \val{cmp.x3-x1-2m.cliff} \\
+X3 / X2 & \val{cmp.x3-x2-2m.mean-a} & \val{cmp.x3-x2-2m.mean-b} & \val{cmp.x3-x2-2m.diff} & \val{cmp.x3-x2-2m.pct} & \val{cmp.x3-x2-2m.ratio} & \val{cmp.x3-x2-2m.lower} & \val{cmp.x3-x2-2m.mwu-p} & \val{cmp.x3-x2-2m.cliff} \\
+\multicolumn{9}{l}{\textit{Deployment type, 500\,000 rows (E2)}} \\
+Docker / Native & \val{cmp.docker-native-500k.mean-a} & \val{cmp.docker-native-500k.mean-b} & \val{cmp.docker-native-500k.diff} & \val{cmp.docker-native-500k.pct} & \val{cmp.docker-native-500k.ratio} & \val{cmp.docker-native-500k.lower} & \val{cmp.docker-native-500k.mwu-p} & \val{cmp.docker-native-500k.cliff} \\
+KVM / Native & \val{cmp.kvm-native-500k.mean-a} & \val{cmp.kvm-native-500k.mean-b} & \val{cmp.kvm-native-500k.diff} & \val{cmp.kvm-native-500k.pct} & \val{cmp.kvm-native-500k.ratio} & \val{cmp.kvm-native-500k.lower} & \val{cmp.kvm-native-500k.mwu-p} & \val{cmp.kvm-native-500k.cliff} \\
+KVM / Docker & \val{cmp.kvm-docker-500k.mean-a} & \val{cmp.kvm-docker-500k.mean-b} & \val{cmp.kvm-docker-500k.diff} & \val{cmp.kvm-docker-500k.pct} & \val{cmp.kvm-docker-500k.ratio} & \val{cmp.kvm-docker-500k.lower} & \val{cmp.kvm-docker-500k.mwu-p} & \val{cmp.kvm-docker-500k.cliff} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} $n=10$ per configuration. $\delta$: Cliff's delta, from $-1$ (every A below every B) to $+1$. The $p$-values are two-sided and not corrected for multiple comparisons.}
+\end{table}

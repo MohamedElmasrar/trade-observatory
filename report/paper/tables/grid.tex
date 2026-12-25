@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Jeong data: search of the boosting settings on the validation months}\label{tab:grid}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{r rrrr r}
+\toprule
+Round & Combinations & Best PR-AUC & Lowest PR-AUC & Best ROC-AUC & Gain \\
+\midrule
+0 & \val{grid.0.fits} & \val{grid.0.best} & \val{grid.0.worst} & \val{grid.0.roc} & -- \\
+1 & \val{grid.1.fits} & \val{grid.1.best} & \val{grid.1.worst} & \val{grid.1.roc} & \val{grid.1.gain} \\
+2 & \val{grid.2.fits} & \val{grid.2.best} & \val{grid.2.worst} & \val{grid.2.roc} & \val{grid.2.gain} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Round 0 is the initial grid. Later rounds extend each setting whose best value was the largest tried. The search stops when a round gains less than 0.005.}
+\end{table}

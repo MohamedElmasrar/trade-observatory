@@ -1,0 +1,549 @@
+{
+ "synthetic_validation": {
+  "Isolation Forest": {
+   "n": 10000,
+   "positives": 454,
+   "tn": 9362,
+   "fp": 184,
+   "fn": 199,
+   "tp": 255,
+   "threshold": 0.5633996066080624,
+   "accuracy": 0.9617,
+   "majority_class_accuracy": 0.9546,
+   "balanced_accuracy": 0.7711994598840208,
+   "precision": 0.5808656036446469,
+   "recall": 0.5616740088105727,
+   "specificity": 0.980724910957469,
+   "npv": 0.9791862775860266,
+   "fpr": 0.019275089042530946,
+   "fnr": 0.4383259911894273,
+   "fdr": 0.4191343963553531,
+   "f05": 0.5769230769230769,
+   "f1": 0.5711086226203808,
+   "f2": 0.565410199556541,
+   "g_mean": 0.742191142683523,
+   "mcc": 0.5511547290857414,
+   "kappa": 0.5510695328825743,
+   "roc_auc": 0.9363719702696242,
+   "partial_auc_fpr10_standardized": 0.8359002055236803,
+   "pr_auc": 0.6132450658288303,
+   "pr_auc_of_random_ranking": 0.0454,
+   "ndcg": 0.9202157770525292,
+   "inspections_per_detected_anomaly": 1.7215686274509805,
+   "top": {
+    "1%": {
+     "inspected": 100,
+     "found": 89,
+     "precision": 0.89,
+     "recall": 0.1960352422907489,
+     "lift": 19.60352422907489,
+     "inspections_per_anomaly": 1.1235955056179776
+    },
+    "4%": {
+     "inspected": 400,
+     "found": 246,
+     "precision": 0.615,
+     "recall": 0.5418502202643172,
+     "lift": 13.54625550660793,
+     "inspections_per_anomaly": 1.6260162601626016
+    },
+    "5%": {
+     "inspected": 500,
+     "found": 278,
+     "precision": 0.556,
+     "recall": 0.6123348017621145,
+     "lift": 12.246696035242291,
+     "inspections_per_anomaly": 1.7985611510791366
+    },
+    "10%": {
+     "inspected": 1000,
+     "found": 356,
+     "precision": 0.356,
+     "recall": 0.7841409691629956,
+     "lift": 7.841409691629955,
+     "inspections_per_anomaly": 2.808988764044944
+    }
+   }
+  },
+  "Robust z-score": {
+   "n": 10000,
+   "positives": 454,
+   "tn": 9486,
+   "fp": 60,
+   "fn": 105,
+   "tp": 349,
+   "threshold": 3.1750100783462387,
+   "accuracy": 0.9835,
+   "majority_class_accuracy": 0.9546,
+   "balanced_accuracy": 0.881218555918894,
+   "precision": 0.8533007334963325,
+   "recall": 0.7687224669603524,
+   "specificity": 0.9937146448774355,
+   "npv": 0.9890522364716922,
+   "fpr": 0.006285355122564451,
+   "fnr": 0.2312775330396476,
+   "fdr": 0.1466992665036675,
+   "f05": 0.8349282296650717,
+   "f1": 0.8088064889918888,
+   "f2": 0.7842696629213484,
+   "g_mean": 0.87400845148363,
+   "mcc": 0.8013995043487385,
+   "kappa": 0.8002089451177605,
+   "roc_auc": 0.9617704350185651,
+   "partial_auc_fpr10_standardized": 0.9233451661616376,
+   "pr_auc": 0.851696402255875,
+   "pr_auc_of_random_ranking": 0.0454,
+   "ndcg": 0.970329466307067,
+   "inspections_per_detected_anomaly": 1.171919770773639,
+   "top": {
+    "1%": {
+     "inspected": 100,
+     "found": 100,
+     "precision": 1.0,
+     "recall": 0.22026431718061673,
+     "lift": 22.026431718061673,
+     "inspections_per_anomaly": 1.0
+    },
+    "4%": {
+     "inspected": 400,
+     "found": 347,
+     "precision": 0.8675,
+     "recall": 0.76431718061674,
+     "lift": 19.1079295154185,
+     "inspections_per_anomaly": 1.1527377521613833
+    },
+    "5%": {
+     "inspected": 500,
+     "found": 362,
+     "precision": 0.724,
+     "recall": 0.7973568281938326,
+     "lift": 15.94713656387665,
+     "inspections_per_anomaly": 1.3812154696132597
+    },
+    "10%": {
+     "inspected": 1000,
+     "found": 400,
+     "precision": 0.4,
+     "recall": 0.8810572687224669,
+     "lift": 8.810572687224669,
+     "inspections_per_anomaly": 2.5
+    }
+   }
+  }
+ },
+ "jeong_missing": {
+  "train": {
+   "rows": 37385,
+   "zero_mass": 285,
+   "zero_price": 358,
+   "both": 285,
+   "either": 358
+  },
+  "valid": {
+   "rows": 8134,
+   "zero_mass": 55,
+   "zero_price": 79,
+   "both": 55,
+   "either": 79
+  }
+ },
+ "jeong_forest_indicators": {
+  "without": [
+   0.18956001310616083,
+   0.1933219968718325,
+   0.19278690360984518,
+   0.19188103354126956,
+   0.1924062435872851,
+   0.19125324239305755,
+   0.1920521197090157,
+   0.192123749576667,
+   0.1923385861381162,
+   0.19352184136051062
+  ],
+  "with_indicators": [
+   0.18701165849123083,
+   0.19041452571800033,
+   0.18903780907156406,
+   0.19443081038135027,
+   0.194814174574215,
+   0.18732517445030336,
+   0.18930779323754118,
+   0.1890221670636077,
+   0.1921188844393803,
+   0.18857668295100866
+  ],
+  "chosen": false
+ },
+ "jeong_validation": {
+  "Isolation Forest": {
+   "n": 8134,
+   "positives": 1704,
+   "tn": 48,
+   "fp": 6382,
+   "fn": 7,
+   "tp": 1697,
+   "threshold": 0.3476637254532561,
+   "accuracy": 0.21453159577083847,
+   "majority_class_accuracy": 0.790508974674207,
+   "balanced_accuracy": 0.5016785132776963,
+   "precision": 0.2100507488550563,
+   "recall": 0.9958920187793427,
+   "specificity": 0.007465007776049767,
+   "npv": 0.8727272727272727,
+   "fpr": 0.9925349922239503,
+   "fnr": 0.004107981220657253,
+   "fdr": 0.7899492511449437,
+   "f05": 0.24941211052322163,
+   "f1": 0.3469283450884187,
+   "f2": 0.5696542463914065,
+   "g_mean": 0.08622262849330038,
+   "mcc": 0.016669973504919892,
+   "kappa": 0.0014135590139365828,
+   "roc_auc": 0.4563805591454376,
+   "partial_auc_fpr10_standardized": 0.4953176536504778,
+   "pr_auc": 0.19138570261053173,
+   "pr_auc_of_random_ranking": 0.20949102532579297,
+   "ndcg": 0.7777672572590217,
+   "inspections_per_detected_anomaly": 4.760754272245139,
+   "top": {
+    "5%": {
+     "inspected": 407,
+     "found": 75,
+     "precision": 0.18427518427518427,
+     "recall": 0.04401408450704225,
+     "lift": 0.8796328338581859,
+     "inspections_per_anomaly": 5.426666666666667
+    },
+    "10%": {
+     "inspected": 813,
+     "found": 148,
+     "precision": 0.1820418204182042,
+     "recall": 0.08685446009389672,
+     "lift": 0.8689719291559113,
+     "inspections_per_anomaly": 5.493243243243243
+    },
+    "1%": {
+     "inspected": 81,
+     "found": 12,
+     "precision": 0.14814814814814814,
+     "recall": 0.007042253521126761,
+     "lift": 0.7071813597635194,
+     "inspections_per_anomaly": 6.75
+    },
+    "4%": {
+     "inspected": 325,
+     "found": 61,
+     "precision": 0.18769230769230769,
+     "recall": 0.0357981220657277,
+     "lift": 0.8959443842542434,
+     "inspections_per_anomaly": 5.327868852459017
+    }
+   }
+  },
+  "Robust z-score": {
+   "n": 8134,
+   "positives": 1704,
+   "tn": 0,
+   "fp": 6430,
+   "fn": 0,
+   "tp": 1704,
+   "threshold": 0.0,
+   "accuracy": 0.20949102532579297,
+   "majority_class_accuracy": 0.790508974674207,
+   "balanced_accuracy": 0.5,
+   "precision": 0.20949102532579297,
+   "recall": 1.0,
+   "specificity": 0.0,
+   "npv": null,
+   "fpr": 1.0,
+   "fnr": 0.0,
+   "fdr": 0.790508974674207,
+   "f05": 0.2488317757009346,
+   "f1": 0.34641187233177473,
+   "f2": 0.5698996655518395,
+   "g_mean": 0.0,
+   "mcc": null,
+   "kappa": 0.0,
+   "roc_auc": 0.46224686767572787,
+   "partial_auc_fpr10_standardized": 0.4975686154250542,
+   "pr_auc": 0.19625504546794376,
+   "pr_auc_of_random_ranking": 0.20949102532579297,
+   "ndcg": 0.7824602351530627,
+   "inspections_per_detected_anomaly": 4.773474178403756,
+   "top": {
+    "5%": {
+     "inspected": 407,
+     "found": 79,
+     "precision": 0.1941031941031941,
+     "recall": 0.04636150234741784,
+     "lift": 0.9265465849972891,
+     "inspections_per_anomaly": 5.151898734177215
+    },
+    "10%": {
+     "inspected": 813,
+     "found": 162,
+     "precision": 0.1992619926199262,
+     "recall": 0.09507042253521127,
+     "lift": 0.9511719765084974,
+     "inspections_per_anomaly": 5.018518518518518
+    },
+    "1%": {
+     "inspected": 81,
+     "found": 14,
+     "precision": 0.1728395061728395,
+     "recall": 0.008215962441314555,
+     "lift": 0.8250449197241059,
+     "inspections_per_anomaly": 5.785714285714286
+    },
+    "4%": {
+     "inspected": 325,
+     "found": 61,
+     "precision": 0.18769230769230769,
+     "recall": 0.0357981220657277,
+     "lift": 0.8959443842542434,
+     "inspections_per_anomaly": 5.327868852459017
+    }
+   }
+  },
+  "Gradient boosting": {
+   "n": 8134,
+   "positives": 1704,
+   "tn": 6037,
+   "fp": 393,
+   "fn": 510,
+   "tp": 1194,
+   "threshold": 0.06164973637948305,
+   "accuracy": 0.8889845094664371,
+   "majority_class_accuracy": 0.790508974674207,
+   "balanced_accuracy": 0.8197922370928525,
+   "precision": 0.7523629489603024,
+   "recall": 0.7007042253521126,
+   "specificity": 0.9388802488335926,
+   "npv": 0.9221017259813655,
+   "fpr": 0.06111975116640744,
+   "fnr": 0.29929577464788737,
+   "fdr": 0.24763705103969758,
+   "f05": 0.7414307004470939,
+   "f1": 0.7256153144940748,
+   "f2": 0.7104605498036416,
+   "g_mean": 0.8110963922107787,
+   "mcc": 0.6567930682333663,
+   "kappa": 0.6561408821086475,
+   "roc_auc": 0.9017041596390161,
+   "partial_auc_fpr10_standardized": 0.8053725067932355,
+   "pr_auc": 0.7998290709473431,
+   "pr_auc_of_random_ranking": 0.20949102532579297,
+   "ndcg": 0.9695614768689704,
+   "inspections_per_detected_anomaly": 1.329145728643216,
+   "top": {
+    "5%": {
+     "inspected": 407,
+     "found": 397,
+     "precision": 0.9754299754299754,
+     "recall": 0.232981220657277,
+     "lift": 4.656189800555998,
+     "inspections_per_anomaly": 1.0251889168765742
+    },
+    "10%": {
+     "inspected": 813,
+     "found": 753,
+     "precision": 0.9261992619926199,
+     "recall": 0.44190140845070425,
+     "lift": 4.421188261178386,
+     "inspections_per_anomaly": 1.0796812749003983
+    },
+    "1%": {
+     "inspected": 81,
+     "found": 81,
+     "precision": 1.0,
+     "recall": 0.04753521126760563,
+     "lift": 4.773474178403756,
+     "inspections_per_anomaly": 1.0
+    },
+    "4%": {
+     "inspected": 325,
+     "found": 317,
+     "precision": 0.9753846153846154,
+     "recall": 0.18603286384976525,
+     "lift": 4.65597327555074,
+     "inspections_per_anomaly": 1.025236593059937
+    }
+   }
+  },
+  "Gradient boosting without trader identities": {
+   "n": 8134,
+   "positives": 1704,
+   "tn": 6193,
+   "fp": 237,
+   "fn": 486,
+   "tp": 1218,
+   "threshold": 0.23471557612051008,
+   "accuracy": 0.9111138431276125,
+   "majority_class_accuracy": 0.790508974674207,
+   "balanced_accuracy": 0.8389651282500603,
+   "precision": 0.8371134020618557,
+   "recall": 0.7147887323943662,
+   "specificity": 0.9631415241057543,
+   "npv": 0.9272346159604731,
+   "fpr": 0.036858475894245735,
+   "fnr": 0.28521126760563376,
+   "fdr": 0.1628865979381443,
+   "f05": 0.8094098883572568,
+   "f1": 0.7711301044634378,
+   "f2": 0.7363075807036634,
+   "g_mean": 0.8297244778430549,
+   "mcc": 0.7198434884842928,
+   "kappa": 0.71640175908702,
+   "roc_auc": 0.918311912689199,
+   "partial_auc_fpr10_standardized": 0.841653053295627,
+   "pr_auc": 0.8423978485728609,
+   "pr_auc_of_random_ranking": 0.20949102532579297,
+   "ndcg": 0.9762681189684964,
+   "inspections_per_detected_anomaly": 1.1945812807881773,
+   "top": {
+    "5%": {
+     "inspected": 407,
+     "found": 402,
+     "precision": 0.9877149877149877,
+     "recall": 0.23591549295774647,
+     "lift": 4.714831989479876,
+     "inspections_per_anomaly": 1.0124378109452736
+    },
+    "10%": {
+     "inspected": 813,
+     "found": 782,
+     "precision": 0.9618696186961869,
+     "recall": 0.45892018779342725,
+     "lift": 4.591459787837315,
+     "inspections_per_anomaly": 1.0396419437340154
+    },
+    "1%": {
+     "inspected": 81,
+     "found": 80,
+     "precision": 0.9876543209876543,
+     "recall": 0.046948356807511735,
+     "lift": 4.714542398423462,
+     "inspections_per_anomaly": 1.0125
+    },
+    "4%": {
+     "inspected": 325,
+     "found": 321,
+     "precision": 0.9876923076923076,
+     "recall": 0.18838028169014084,
+     "lift": 4.7147237269772475,
+     "inspections_per_anomaly": 1.0124610591900312
+    }
+   }
+  },
+  "Flag everything": {
+   "n": 8134,
+   "positives": 1704,
+   "precision": 0.20949102532579297,
+   "recall": 1.0,
+   "specificity": 0.0,
+   "f1": 0.3464118723317748,
+   "mcc": null,
+   "roc_auc": 0.5,
+   "pr_auc": 0.20949102532579297,
+   "top": {
+    "5%": {
+     "precision": 0.20949102532579297,
+     "recall": 0.05,
+     "lift": 1.0
+    },
+    "10%": {
+     "precision": 0.20949102532579297,
+     "recall": 0.1,
+     "lift": 1.0
+    }
+   },
+   "top_is_expected_value_of_random_selection": true
+  }
+ },
+ "choices": {
+  "boosting": {
+   "learning_rate": 0.2,
+   "max_leaf_nodes": 126,
+   "max_iter": 1200,
+   "l2_regularization": 0.0,
+   "drop": [
+    "mass_missing",
+    "price_missing"
+   ]
+  },
+  "forest_indicators": false,
+  "thresholds": {
+   "Isolation Forest": 0.3476637254532561,
+   "Robust z-score": 0.0,
+   "Gradient boosting": 0.06164973637948305,
+   "Gradient boosting without trader identities": 0.23471557612051008
+  }
+ },
+ "jeong_shuffled_labels": {
+  "pr_auc": [
+   0.19855746843422,
+   0.1950990598349149,
+   0.20896864075996133,
+   0.2054219753707707,
+   0.20890051112570507
+  ],
+  "roc_auc": [
+   0.48171113252871295,
+   0.47140741024686217,
+   0.49386066268007217,
+   0.4942606911557474,
+   0.49682103768281016
+  ],
+  "mean_pr_auc": 0.20338953110511443,
+  "mean_roc_auc": 0.48761218685884095,
+  "validation_fraud_rate": 0.20949102532579297,
+  "rule": "|mean PR-AUC - fraud rate| < 0.02 and |mean ROC-AUC - 0.5| < 0.03",
+  "passed": true
+ },
+ "jeong_grid_extension": {
+  "steps": [
+   {
+    "round": 1,
+    "extended": [
+     "learning_rate",
+     "max_leaf_nodes",
+     "max_iter"
+    ],
+    "fits": 14,
+    "gain": 0.060059827660918774,
+    "best": {
+     "learning_rate": 0.2,
+     "max_leaf_nodes": 126,
+     "max_iter": 600,
+     "l2_regularization": 0.0,
+     "pr_auc": 0.7950543895184436
+    }
+   },
+   {
+    "round": 2,
+    "extended": [
+     "learning_rate",
+     "max_leaf_nodes",
+     "max_iter"
+    ],
+    "fits": 14,
+    "gain": 0.004774681428899474,
+    "best": {
+     "learning_rate": 0.2,
+     "max_leaf_nodes": 126,
+     "max_iter": 1200,
+     "l2_regularization": 0.0,
+     "pr_auc": 0.7998290709473431
+    }
+   }
+  ],
+  "stopped_because": "the last extension gained less than 0.005 PR-AUC",
+  "combinations_logged": 76
+ },
+ "notes": [
+  "Precision, recall and lift at 5% and 10% inspection are the main Jeong metrics. Best-F1 thresholds are secondary.",
+  "On the Jeong data the unsupervised detectors rank below random on validation. Their scores are not inverted.",
+  "That result holds for this synthetic dataset. It says nothing about real customs data.",
+  "No claim of beating Jeong et al.: features, tuning and the portion of the split used may differ."
+ ]
+}

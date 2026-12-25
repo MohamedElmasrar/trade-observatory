@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Throughput and chunk latency percentiles by configuration}\label{tab:throughput}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l r rrrr rrr r}
+\toprule
+Config. & Rows & \makecell[r]{Throughput\\(rows/s)} & \makecell[r]{per vCPU\\(rows/s)} & \makecell[r]{per worker\\(rows/s)} & \makecell[r]{per GiB\\(rows/s)} & p50 (ms) & p95 (ms) & p99 (ms) & \makecell[r]{First chunk\\(ms)} \\
+\midrule
+X1 & 500\,000 & \val{x1.500k.throughput.mean} & \val{x1.500k.thr-vcpu.mean} & \val{x1.500k.thr-worker.mean} & \val{x1.500k.thr-gib.mean} & \val{x1.500k.chunk-p50.mean} & \val{x1.500k.chunk-p95.mean} & \val{x1.500k.chunk-p99.mean} & \val{x1.500k.first-chunk.mean} \\
+X2 & 500\,000 & \val{x2.500k.throughput.mean} & \val{x2.500k.thr-vcpu.mean} & \val{x2.500k.thr-worker.mean} & \val{x2.500k.thr-gib.mean} & \val{x2.500k.chunk-p50.mean} & \val{x2.500k.chunk-p95.mean} & \val{x2.500k.chunk-p99.mean} & \val{x2.500k.first-chunk.mean} \\
+X3 & 500\,000 & \val{x3.500k.throughput.mean} & \val{x3.500k.thr-vcpu.mean} & \val{x3.500k.thr-worker.mean} & \val{x3.500k.thr-gib.mean} & \val{x3.500k.chunk-p50.mean} & \val{x3.500k.chunk-p95.mean} & \val{x3.500k.chunk-p99.mean} & \val{x3.500k.first-chunk.mean} \\
+\addlinespace
+Native & 500\,000 & \val{native.500k.throughput.mean} & \val{native.500k.thr-vcpu.mean} & \val{native.500k.thr-worker.mean} & \val{native.500k.thr-gib.mean} & \val{native.500k.chunk-p50.mean} & \val{native.500k.chunk-p95.mean} & \val{native.500k.chunk-p99.mean} & \val{native.500k.first-chunk.mean} \\
+Docker & 500\,000 & \val{docker.500k.throughput.mean} & \val{docker.500k.thr-vcpu.mean} & \val{docker.500k.thr-worker.mean} & \val{docker.500k.thr-gib.mean} & \val{docker.500k.chunk-p50.mean} & \val{docker.500k.chunk-p95.mean} & \val{docker.500k.chunk-p99.mean} & \val{docker.500k.first-chunk.mean} \\
+KVM & 500\,000 & \val{kvm.500k.throughput.mean} & \val{kvm.500k.thr-vcpu.mean} & \val{kvm.500k.thr-worker.mean} & \val{kvm.500k.thr-gib.mean} & \val{kvm.500k.chunk-p50.mean} & \val{kvm.500k.chunk-p95.mean} & \val{kvm.500k.chunk-p99.mean} & \val{kvm.500k.first-chunk.mean} \\
+\addlinespace
+W1 & 500\,000 & \val{w1.500k.throughput.mean} & \val{w1.500k.thr-vcpu.mean} & \val{w1.500k.thr-worker.mean} & \val{w1.500k.thr-gib.mean} & \val{w1.500k.chunk-p50.mean} & \val{w1.500k.chunk-p95.mean} & \val{w1.500k.chunk-p99.mean} & \val{w1.500k.first-chunk.mean} \\
+W2 & 1\,000\,000 & \val{w2.1m.throughput.mean} & \val{w2.1m.thr-vcpu.mean} & \val{w2.1m.thr-worker.mean} & \val{w2.1m.thr-gib.mean} & \val{w2.1m.chunk-p50.mean} & \val{w2.1m.chunk-p95.mean} & \val{w2.1m.chunk-p99.mean} & \val{w2.1m.first-chunk.mean} \\
+W4 & 2\,000\,000 & \val{w4.2m.throughput.mean} & \val{w4.2m.thr-vcpu.mean} & \val{w4.2m.thr-worker.mean} & \val{w4.2m.thr-gib.mean} & \val{w4.2m.chunk-p50.mean} & \val{w4.2m.chunk-p95.mean} & \val{w4.2m.chunk-p99.mean} & \val{w4.2m.first-chunk.mean} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Chunk latency runs from the claim of a chunk to its commit. Percentiles are computed within each run and then averaged over 10 repetitions. W1, W2 and W4 process 500\,000 rows per worker.}
+\end{table}

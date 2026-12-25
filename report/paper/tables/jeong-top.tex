@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Jeong data, main metrics: precision, recall and lift when 5\% and 10\% of the test declarations are inspected}\label{tab:jeong-top}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrr rrr}
+\toprule
+Model & \makecell[r]{5\%\\Precision} & \makecell[r]{5\%\\Recall} & \makecell[r]{5\%\\Lift} & \makecell[r]{10\%\\Precision} & \makecell[r]{10\%\\Recall} & \makecell[r]{10\%\\Lift} \\
+\midrule
+Boosting & \val{jeong.gb.top-5-precision} & \val{jeong.gb.top-5-recall} & \val{jeong.gb.top-5-lift} & \val{jeong.gb.top-10-precision} & \val{jeong.gb.top-10-recall} & \val{jeong.gb.top-10-lift} \\
+Boosting without identities (post hoc) & \val{jeong.free.top-5-precision} & \val{jeong.free.top-5-recall} & \val{jeong.free.top-5-lift} & \val{jeong.free.top-10-precision} & \val{jeong.free.top-10-recall} & \val{jeong.free.top-10-lift} \\
+Isolation Forest & \val{jeong.if.top-5-precision} & \val{jeong.if.top-5-recall} & \val{jeong.if.top-5-lift} & \val{jeong.if.top-10-precision} & \val{jeong.if.top-10-recall} & \val{jeong.if.top-10-lift} \\
+Robust z-score & \val{jeong.z.top-5-precision} & \val{jeong.z.top-5-recall} & \val{jeong.z.top-5-lift} & \val{jeong.z.top-10-precision} & \val{jeong.z.top-10-recall} & \val{jeong.z.top-10-lift} \\
+Flag everything & \val{jeong.all.top-5-precision} & \val{jeong.all.top-5-recall} & \val{jeong.all.top-5-lift} & \val{jeong.all.top-10-precision} & \val{jeong.all.top-10-recall} & \val{jeong.all.top-10-lift} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} \emph{Flag everything} has no ranking. Its row gives the expected value of a random draw of the same size.}
+\end{table}

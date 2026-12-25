@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Jeong data: shuffled-label check (five fits, validation months)}\label{tab:shuffle}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l r}
+\toprule
+Quantity & Value \\
+\midrule
+Mean PR-AUC with shuffled training labels & \val{shuffle.pr} \\
+Fraud rate of the validation months (PR-AUC of a random ranking) & \val{shuffle.rate} \\
+Mean ROC-AUC with shuffled training labels & \val{shuffle.roc} \\
+Limits fixed before the run & $|\Delta|<0.02$ (PR-AUC), $<0.03$ (ROC-AUC) \\
+Within the limits & \val{shuffle.passed} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

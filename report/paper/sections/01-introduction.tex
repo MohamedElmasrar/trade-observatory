@@ -1,0 +1,32 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Context and motivation}
+An import declaration states what a shipment contains, its weight, its value, its origin and the port where it enters the country. Customs officers use these fields to decide whether duties are correct and whether the goods should be opened. They cannot open everything: governments ask customs administrations to keep inspection rates low so that trade is not delayed~\cite{alwanin2025}, and administrations therefore use data mining to direct limited resources to the most suspicious cases~\cite{vanhoeyveld2020}. A useful system must then do two things. It must rank declarations by risk, and it must do so quickly enough, on infrastructure that can be deployed, sized and paid for.
+
+The second part is an infrastructure question. The same scoring program can run directly on an operating system, inside a container or inside a virtual machine (VM). It can use one large worker or several small ones, and it can receive work by polling a database or from a message queue. Each choice changes isolation, start-up time, processor and memory use, and cost.
+
+\subsection{Problem and objectives}
+Research on customs fraud detection reports the quality of models but rarely describes how they are deployed or what they cost to run (\cref{sec:gap}). We address this by building one application and measuring it in several deployments. The objectives are:
+\begin{enumerate}[label=O\arabic*.]
+  \item to build a working application that ingests, validates, scores and stores trade declarations and presents them to a customs analyst;
+  \item to integrate artificial intelligence (AI) models in this application and to evaluate them on data not used for training;
+  \item to measure ingestion, processing and inference time, throughput, processor use and memory for growing data volumes;
+  \item to compare infrastructure configurations that receive equal resources, and to report what each one costs in time, processor use and money.
+\end{enumerate}
+
+\subsection{Research questions}
+The project brief sets three research questions (RQ), which \cref{sec:problem} divides into measurable parts:
+\begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=*]
+  \item How can virtualized infrastructure support the processing of trade-related data?
+  \item How can AI models be integrated into a cloud-based decision-support architecture?
+  \item How do infrastructure configurations affect processing performance and resource consumption?
+\end{enumerate}
+
+\subsection{Contributions}
+\begin{itemize}
+  \item A prototype of a customs review application, packaged in containers and run both on one computer and on Amazon Web Services (AWS).
+  \item A benchmark that runs byte-identical Python files as a native process, in a Docker container and in a Kernel-based Virtual Machine (KVM), times ten stages of the pipeline, and separates computation from the database path. Configurations are interleaved in random order.
+  \item An evaluation of an unsupervised detector, a statistical baseline and a supervised model on held-out data, together with checks of our own evaluation: ablation, ten random seeds, shuffled labels and a search for repeated records.
+  \item The raw record of every benchmark run, including warm-up runs and excluded runs with the reason for exclusion.
+\end{itemize}
+The remainder of the report follows the structure of the brief. \Cref{tab:brief} in the appendix lists each requirement of the brief and where it is answered.

@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Jeong data: size of the splits and rows with a zero mass or price}\label{tab:jeong-splits}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr r}
+\toprule
+Split & Rows & Zero mass & Zero price & Either & Fraud rate \\
+\midrule
+Training (12 months) & \val{data.jeong.train.rows} & \val{data.jeong.train.zero-mass} & \val{data.jeong.train.zero-price} & \val{data.jeong.train.either} & -- \\
+Validation (3 months) & \val{data.jeong.valid.rows} & \val{data.jeong.valid.zero-mass} & \val{data.jeong.valid.zero-price} & \val{data.jeong.valid.either} & \val{data.jeong.valid.rate} \\
+Test (3 months) & \val{data.jeong.test.rows} & \val{data.jeong.test.zero-mass} & \val{data.jeong.test.zero-price} & \val{data.jeong.test.either} & \val{data.jeong.test.rate} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} --: not recorded by the harness.}
+\end{table}

@@ -1,0 +1,245 @@
+{
+ "label": "post hoc: run after the test set had been scored; the main model is unchanged",
+ "input_columns": [
+  "Tax Rate",
+  "Net Mass",
+  "Item Price",
+  "log_unit_price",
+  "log_price_ratio",
+  "Declarant ID",
+  "Importer ID",
+  "Seller ID",
+  "Courier ID",
+  "HS6 Code",
+  "Office ID",
+  "Process Type",
+  "Import Type",
+  "Import Use",
+  "Payment Type",
+  "Mode of Transport",
+  "Country of Departure",
+  "Country of Origin",
+  "Tax Type",
+  "Country of Origin Indicator"
+ ],
+ "declaration_id_is_input": false,
+ "date_is_input": false,
+ "validation_fits": {
+  "main model": {
+   "inputs": [
+    "Tax Rate",
+    "Net Mass",
+    "Item Price",
+    "log_unit_price",
+    "log_price_ratio",
+    "Declarant ID",
+    "Importer ID",
+    "Seller ID",
+    "Courier ID",
+    "HS6 Code",
+    "Office ID",
+    "Process Type",
+    "Import Type",
+    "Import Use",
+    "Payment Type",
+    "Mode of Transport",
+    "Country of Departure",
+    "Country of Origin",
+    "Tax Type",
+    "Country of Origin Indicator"
+   ],
+   "precision": 0.7523629489603024,
+   "recall": 0.7007042253521126,
+   "f1": 0.7256153144940748,
+   "f2": 0.7104605498036416,
+   "specificity": 0.9388802488335926,
+   "balanced_accuracy": 0.8197922370928525,
+   "mcc": 0.6567930682333663,
+   "roc_auc": 0.9017041596390161,
+   "pr_auc": 0.7998290709473431,
+   "tp": 1194,
+   "fp": 393,
+   "fn": 510,
+   "precision_top5": 0.9754299754299754,
+   "recall_top5": 0.232981220657277,
+   "lift_top5": 4.656189800555998,
+   "precision_top10": 0.9261992619926199,
+   "recall_top10": 0.44190140845070425,
+   "lift_top10": 4.421188261178386,
+   "precision_top4": 0.9753846153846154,
+   "recall_top4": 0.18603286384976525,
+   "lift_top4": 4.65597327555074
+  },
+  "raw price and mass, no derived price features": {
+   "inputs": [
+    "Tax Rate",
+    "Net Mass",
+    "Item Price",
+    "Declarant ID",
+    "Importer ID",
+    "Seller ID",
+    "Courier ID",
+    "HS6 Code",
+    "Office ID",
+    "Process Type",
+    "Import Type",
+    "Import Use",
+    "Payment Type",
+    "Mode of Transport",
+    "Country of Departure",
+    "Country of Origin",
+    "Tax Type",
+    "Country of Origin Indicator"
+   ],
+   "precision": 0.6879018118059614,
+   "recall": 0.6907276995305164,
+   "f1": 0.689311859443631,
+   "f2": 0.6901606661193855,
+   "specificity": 0.9169517884914463,
+   "balanced_accuracy": 0.8038397440109813,
+   "mcc": 0.6067655191886911,
+   "roc_auc": 0.885183065735001,
+   "pr_auc": 0.7593436599724877,
+   "tp": 1177,
+   "fp": 534,
+   "fn": 527,
+   "precision_top5": 0.9508599508599509,
+   "recall_top5": 0.22711267605633803,
+   "lift_top5": 4.53890542270824,
+   "precision_top10": 0.8954489544895449,
+   "recall_top10": 0.4272300469483568,
+   "lift_top10": 4.274402462334482,
+   "precision_top4": 0.9569230769230769,
+   "recall_top4": 0.18251173708920188,
+   "lift_top4": 4.567847598410978
+  },
+  "price and mass features only": {
+   "inputs": [
+    "Net Mass",
+    "Item Price",
+    "log_unit_price",
+    "log_price_ratio"
+   ],
+   "precision": 0.8218497827436375,
+   "recall": 0.7769953051643192,
+   "f1": 0.7987933634992459,
+   "f2": 0.7855701910525691,
+   "specificity": 0.9553654743390357,
+   "balanced_accuracy": 0.8661803897516775,
+   "mcc": 0.7478145321360468,
+   "roc_auc": 0.9233440755992669,
+   "pr_auc": 0.8419730516821209,
+   "tp": 1324,
+   "fp": 287,
+   "fn": 380,
+   "precision_top5": 0.9434889434889435,
+   "recall_top5": 0.22535211267605634,
+   "lift_top5": 4.503720109353912,
+   "precision_top10": 0.940959409594096,
+   "recall_top10": 0.448943661971831,
+   "lift_top10": 4.49164544462346,
+   "precision_top4": 0.9569230769230769,
+   "recall_top4": 0.18251173708920188,
+   "lift_top4": 4.567847598410978
+  },
+  "raw price and mass only": {
+   "inputs": [
+    "Net Mass",
+    "Item Price"
+   ],
+   "precision": 0.6591148577449948,
+   "recall": 0.7341549295774648,
+   "f1": 0.6946141032759579,
+   "f2": 0.7178104200137709,
+   "specificity": 0.8993779160186626,
+   "balanced_accuracy": 0.8167664227980637,
+   "mcc": 0.6095484906744406,
+   "roc_auc": 0.8933281584269746,
+   "pr_auc": 0.750094216845939,
+   "tp": 1251,
+   "fp": 647,
+   "fn": 453,
+   "precision_top5": 0.9115479115479116,
+   "recall_top5": 0.2177230046948357,
+   "lift_top5": 4.351250418151826,
+   "precision_top10": 0.8671586715867159,
+   "recall_top10": 0.4137323943661972,
+   "lift_top10": 4.139359527398091,
+   "precision_top4": 0.9138461538461539,
+   "recall_top4": 0.1742957746478873,
+   "lift_top4": 4.362221018418201
+  }
+ },
+ "duplicate_validation_rows": {
+  "all columns except identifiers": {
+   "rows": 0,
+   "share": 0.0,
+   "fraud_rate": null,
+   "label_agreement_with_training": null,
+   "pr_auc_without_them": 0.7998290709473431
+  },
+  "all columns except identifiers and date": {
+   "rows": 584,
+   "share": 0.07179739365625769,
+   "fraud_rate": 0.16095890410958905,
+   "label_agreement_with_training": 0.9828767123287672,
+   "pr_auc_without_them": 0.7879276385424328
+  },
+  "HS6 code, net mass and item price": {
+   "rows": 6786,
+   "share": 0.8342758790263093,
+   "fraud_rate": 0.20999115826702033,
+   "label_agreement_with_training": 0.9720011788977306,
+   "pr_auc_without_them": 0.24753398648892241
+  },
+  "same, zero prices left out": {
+   "rows": 6717,
+   "share": 0.8257929677895255,
+   "fraud_rate": 0.21110614857823434,
+   "label_agreement_with_training": 0.9724579425338693,
+   "pr_auc_without_them": 0.25229260265751496
+  }
+ },
+ "indicators_at_matching_settings": {
+  "settings": 24,
+  "mean_pr_auc_with": 0.6086314267675313,
+  "mean_pr_auc_without": 0.6086314267675313,
+  "largest_absolute_difference": 0.0
+ },
+ "identity_free_against_full_on_test": {
+  "direction": "identity-free minus full",
+  "resamples": 2000,
+  "difference": {
+   "precision_top5": {
+    "value": 0.018867924528301883,
+    "low": 0.004658018867924477,
+    "high": 0.035377358490566
+   },
+   "recall_top5": {
+    "value": 0.00435967302452317,
+    "low": 0.0010358947449191787,
+    "high": 0.008148446626922056
+   },
+   "precision_top10": {
+    "value": 0.037735849056603765,
+    "low": 0.024764150943396124,
+    "high": 0.061320754716981174
+   },
+   "recall_top10": {
+    "value": 0.017438692098092623,
+    "low": 0.011128643201861833,
+    "high": 0.028953616508424783
+   },
+   "roc_auc": {
+    "value": 0.01738235942867039,
+    "low": 0.012251256423708015,
+    "high": 0.022382788727450982
+   },
+   "pr_auc": {
+    "value": 0.05436888713818444,
+    "low": 0.04494340986243951,
+    "high": 0.06435317551657362
+   }
+  }
+ }
+}

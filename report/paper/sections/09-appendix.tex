@@ -1,0 +1,76 @@
+\section{Requirements of the Brief}\label{app:brief}
+{\footnotesize
+\begin{longtable}{L{7.2cm}L{8.2cm}}
+\caption{Requirements of the project brief and where this report answers them}\label{tab:brief}\\
+\toprule Requirement & Answer \\ \midrule \endfirsthead
+\multicolumn{2}{l}{\textit{Table \thetable, continued}}\\ \toprule Requirement & Answer \\ \midrule \endhead
+\bottomrule \endfoot
+RQ1: virtualized infrastructure for trade data & \cref{sec:arch,sec:res-function,sec:res-recovery,sec:discussion} \\
+RQ2: integration of AI models & \cref{sec:ai,sec:res-model,sec:res-speed,sec:discussion} \\
+RQ3: effect of the configuration & \cref{sec:res-infra,sec:discussion} \\
+Customs risk-analysis problem and use case & \cref{sec:problem} \\
+Origin of the data and preprocessing & \cref{sec:pipeline,sec:data,tab:datasets,tab:jeong-splits} \\
+AI model and workflow & \cref{sec:ai,fig:ai} \\
+Virtualized architecture and deployment choices & \cref{sec:deployments,sec:cloud,tab:deployments,tab:choices,fig:architecture,fig:local,fig:aws} \\
+Experimental scenarios & \cref{sec:workloads,tab:workloads,fig:protocol} \\
+Data-ingestion, processing and model inference time & \cref{tab:phases,tab:stages,fig:stages} \\
+Increasing data volumes & \cref{tab:e1-time,tab:e2-time,tab:aws-time,fig:volumes} \\
+CPU use and memory consumption & \cref{tab:resources,tab:aws-resources} \\
+Throughput under increasing workload & \cref{tab:throughput,tab:api,fig:api} \\
+At least two configurations & \cref{tab:pairs-local,tab:pairs-aws,tab:overhead} \\
+Precision, recall, F1, ROC-AUC on held-out data & \cref{tab:syn-metrics,tab:jeong-metrics,tab:jeong-top} \\
+Model quality separate from infrastructure & \cref{sec:res-infra} and \cref{sec:res-model} \\
+Protocol and how each metric was measured & \cref{sec:protocol,tab:metrics} \\
+At least eight references, consistent citations & References, IEEE style \\
+Labelled architecture diagram & \cref{fig:architecture} \\
+Screenshots & \cref{fig:risk}, \cref{app:screens} \\
+Evidence of execution and testing & \cref{sec:res-function,tab:tests,tab:coverage}, \cref{app:screens} \\
+Contribution and limitations & \cref{sec:intro,sec:limits} \\
+Implemented work separate from future work & \cref{tab:future} \\
+No confidential or personal data & \cref{sec:data} \\
+Technical guide, demonstration video & Separate deliverables, not part of this report \\
+\end{longtable}}
+
+\section{Distribution of the Completion Times}\label{app:dist}
+\input{tables/distributions}
+
+\section{Reproduction}\label{app:repro}
+{\small
+\begin{tabularx}{\textwidth}{L{4.3cm}Y}
+\toprule
+Step & Command \\
+\midrule
+Start the application & \texttt{make up} \\
+Run the application tests & \texttt{make test} \\
+Prepare the local benchmarks & \texttt{experiments/run.py setup}, then \texttt{experiments/run.py guest} \\
+Run E1 to E4 & \texttt{experiments/run.py run -{}-out DIR -{}-reps 1-10} \\
+Run E5, E6, queries, deployment & \texttt{experiments/extras.py \{api,recovery,queries,deploy\} -{}-out DIR} \\
+Model evaluation & \texttt{experiments/models.py \{tune,refine,test,speed\} -{}-out DIR} \\
+Post hoc checks & \texttt{experiments/posthoc.py -{}-out DIR} \\
+Values of this report & \texttt{report/paper/fill\_values.py -{}-results . -{}-out report/paper/generated} \\
+Plots of this report & \texttt{report/paper/make\_plots.py -{}-results . -{}-out report/paper/generated/plots} \\
+\bottomrule
+\end{tabularx}}
+
+\section{Screenshots}\label{app:screens}
+The screenshots document the interface. The monitoring and results pages show runs of 10 and 21~December 2026 that were loaded at that time. The local runs of 10~December come from another computer, and their numbers are not results of this report.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{dashboard-overview.png}
+\caption{Overview page with the simulated declarations of the first start.}\label{fig:shot-overview}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth,trim=0 0 0 2550,clip]{dashboard-risk.png}
+\caption{Review queue. The column \texttt{risk} is the Isolation Forest score that orders the rows; \texttt{baseline} is the z-score.}\label{fig:shot-queue}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{dashboard-monitoring.png}
+\caption{Monitoring page: live processor and memory use of the backend, and an earlier benchmark run.}\label{fig:shot-monitoring}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.6\textwidth]{dashboard-experiments-tab2.png}
+\caption{Model evaluation page, computed by the running service on the project test sample.}\label{fig:shot-model}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{dashboard-experiments.png}\\[6pt]
+\includegraphics[width=0.62\textwidth]{dashboard-experiments-tab3.png}
+\caption{Results pages for local runs (top) and for the sustained AWS run (bottom).}\label{fig:shot-results}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.72\textwidth]{api-docs.png}
+\caption{Interactive documentation of the service interface with its eight routes.}\label{fig:shot-api}\end{figure}

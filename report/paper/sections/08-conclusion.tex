@@ -1,0 +1,26 @@
+\section{Conclusion and Future Work}\label{sec:conclusion}
+This report presented a customs decision-support prototype whose deployment is treated as an experimental variable. The application validates declarations, scores them with two detectors, stores the results in one transaction per chunk and shows a review queue with the values behind each score. The same runtime was measured as a native process, in Docker and in a KVM guest, with ten interleaved repetitions, and on AWS in six scenarios. Model quality was evaluated separately, on held-out data.
+
+\todo{three sentences that answer RQ1, RQ2 and RQ3 with the main values, from \cref{tab:overhead,tab:scaling,tab:jeong-top}}
+
+On the side of the models, two results lead to action. The z-score performed better than the Isolation Forest on the project data, so the ordering of the review queue should be reconsidered. The repeated records in the Jeong data mean that the boosting scores must not be presented as evidence of fraud detection on new cases. \Cref{tab:future} separates what exists from what remains to be done.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Implemented functions and future work}\label{tab:future}
+\begin{tabularx}{\textwidth}{L{2.4cm}YY}
+\toprule
+Area & Implemented and measured & Future work (not implemented) \\
+\midrule
+Data & Simulator, CSV upload, validation with counts & Real declarations under an agreement with an administration; streaming input \\
+Models & Isolation Forest and z-score in the application; boosting evaluated offline & Order the queue by the better detector or a combination; boosting in the service; split of the Jeong data that keeps repeated records together; more than 1\,200 rounds \\
+Operation of models & Fixed seeds, checksum of the model with each chunk (AWS) & Monitoring of drift, retraining with officer feedback, model registry \\
+Interface & Overview, review queue, monitoring, results & Recording of inspection results, user accounts, encryption \\
+Local infrastructure & Native, Docker, KVM; 1 to 4 workers; recovery of a killed worker & Orchestration with Kubernetes; several hosts; energy use \\
+Cloud & Six scenarios, queue, scaling policy & Repetition in random order with a published coordinator; run long enough for new instances to work; prepared machine image to shorten start-up; dead-letter queue; queue delay; managed database \\
+Quality & Tests of the pipeline, service and worker function & Tests of the cloud runner and dashboard; continuous integration \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Data and code availability}
+The repository contains the source code, the deployment templates, the benchmark harness, the raw results with excluded runs, and the scripts that fill the values and draw the plots of this report. The Jeong data are available from their authors~\cite{jeong2022}. \Cref{app:repro} lists the commands.

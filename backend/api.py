@@ -1,15 +1,19 @@
+import tempfile
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from pathlib import Path
 from time import monotonic
 
 import psycopg
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from model import ORIGINS, PORTS, PRICES, PRODUCTS, expected_freight
 from pipeline import DSN, detector, evaluate, migrate, run
 from psycopg.rows import dict_row
 
 TITLE = "Virtualized Cloud Infrastructure for AI-Driven Trade Data Analytics and Customs Decision Support"
+
+MAX_UPLOAD = 512 * 2**20
 
 
 @asynccontextmanager
@@ -42,6 +46,25 @@ def pipeline(
     benchmark: bool = False,
 ):
     return run(size, seed, rate, batch, benchmark)
+
+
+@app.post("/ingest")
+async def ingest(request: Request, batch: int = Query(25000, ge=1, le=50000)):
+    """Replace the declarations with the CSV sent as the request body."""
+    received = 0
+    with tempfile.NamedTemporaryFile(suffix=".csv") as file:
+        async for part in request.stream():
+            received += len(part)
+            if received > MAX_UPLOAD:
+                raise HTTPException(413, "The file exceeds 512 MiB")
+            file.write(part)
+        file.flush()
+        try:
+            return await run_in_threadpool(
+                run, None, None, batch=batch, source=file.name
+            )
+        except (ValueError, psycopg.errors.UniqueViolation) as error:
+            raise HTTPException(422, str(error)) from error
 
 
 @app.get("/evaluation")

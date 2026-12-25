@@ -1,8 +1,10 @@
 import os
+from collections import Counter
 from time import perf_counter
 
 import numpy as np
 import psycopg
+from ingest import read_batches, validate
 from model import Detector, features, generate
 from psycopg import sql
 
@@ -54,10 +56,19 @@ def copy_batch(conn, target, names, payload):
         copy.write(payload)
 
 
-def run(size, seed, rate=0.04, batch=25000, benchmark=False):
+def run(size, seed, rate=0.04, batch=25000, benchmark=False, source=None):
+    """Replace the target table with generated rows, or with the CSV file at `source`."""
     target = sql.Identifier("bench_declarations" if benchmark else "declarations")
-    rng = np.random.default_rng(seed)
-    ingest = prep = infer = serialization = writes = 0.0
+    if source is None:
+        rng = np.random.default_rng(seed)
+        frames = (
+            generate(min(size - offset, batch), rng, rate, offset)
+            for offset in range(0, size, batch)
+        )
+    else:
+        frames = read_batches(source, batch)
+    ingest = validation = prep = infer = serialization = writes = 0.0
+    stored, rejected = 0, Counter()
     start = perf_counter()
     with psycopg.connect(DSN) as conn:
         conn.execute(
@@ -65,9 +76,20 @@ def run(size, seed, rate=0.04, batch=25000, benchmark=False):
         )
         migrate(conn, target)
         conn.execute(sql.SQL("TRUNCATE {}").format(target))
-        for offset in range(0, size, batch):
+        while True:
             t = perf_counter()
-            frame = generate(min(size - offset, batch), rng, rate, offset)
+            frame = next(frames, None)
+            if frame is None:
+                break
+            ingest += perf_counter() - t
+            if source is not None:
+                t = perf_counter()
+                frame, counts = validate(frame)
+                rejected.update(counts)
+                validation += perf_counter() - t
+                if frame.empty:
+                    continue
+            stored += len(frame)
             u = perf_counter()
             x = features(frame)
             v = perf_counter()
@@ -76,17 +98,22 @@ def run(size, seed, rate=0.04, batch=25000, benchmark=False):
             payload = frame.to_csv(header=False, index=False, float_format="%.9g")
             serialized = perf_counter()
             copy_batch(conn, target, frame.columns, payload)
-            ingest += u - t
             prep += v - u
             infer += w - v
             serialization += serialized - w
             writes += perf_counter() - serialized
+        if source is not None and stored == 0:
+            raise ValueError("The file contains no valid declaration")
         start_commit = perf_counter()
         conn.commit()
         commit = perf_counter() - start_commit
     total = perf_counter() - start
     return {
+        "source": "generated" if source is None else "csv",
+        "rows": stored,
+        "rejected": dict(rejected),
         "ingestion_s": ingest,
+        "validation_s": validation,
         "preprocessing_s": prep,
         "inference_s": infer,
         "storage_s": serialization + writes,
@@ -94,5 +121,5 @@ def run(size, seed, rate=0.04, batch=25000, benchmark=False):
         "copy_s": writes,
         "commit_s": commit,
         "total_s": total,
-        "rows_per_s": size / total,
+        "rows_per_s": stored / total,
     }

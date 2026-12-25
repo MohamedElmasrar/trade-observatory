@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{AWS sustained run: 8\,000\,000 rows in 500-row chunks, one run per scenario}\label{tab:aws-sustained}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rr}
+\toprule
+Measurement & C3 (4 fixed) & D (1 to 4) \\
+\midrule
+Execution time (s) & \val{sus.c3.execution-s} & \val{sus.d.execution-s} \\
+Throughput (rows/s) & \val{sus.c3.throughput} & \val{sus.d.throughput} \\
+Worker CPU (s/M rows) & \val{sus.c3.cpu-s-per-mrow} & \val{sus.d.cpu-s-per-mrow} \\
+Peak worker RSS (MiB) & \val{sus.c3.max-worker-rss-mib} & \val{sus.d.max-worker-rss-mib} \\
+Workers that processed chunks & \val{sus.c3.workers-used} & \val{sus.d.workers-used} \\
+Largest group size & \val{sus.c3.peak-group-size} & \val{sus.d.peak-group-size} \\
+Worker instance-seconds & \val{sus.c3.worker-instance-seconds} & \val{sus.d.worker-instance-seconds} \\
+Estimated worker cost (USD) & \val{sus.c3.estimated-worker-usd} & \val{sus.d.estimated-worker-usd} \\
+Cost per million rows (USD) & \val{sus.c3.usd-per-mrow} & \val{sus.d.usd-per-mrow} \\
+First sample with more than one instance (s) & n/a & \val{sus.d.first-extra} \\
+Largest number of instances launched & \val{sus.c3.max-inst} & \val{sus.d.max-inst} \\
+Largest number of instances in service & \val{sus.c3.max-service} & \val{sus.d.max-service} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} One run per scenario gives no information on variability, so no test or interval is reported. Instances that are launched but not yet in service process no chunk.}
+\end{table}
