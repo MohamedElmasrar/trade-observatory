@@ -36,6 +36,7 @@ LAYOUT = dict(
     # Only KVM uses these: the QEMU main loop and vhost-net do disk and network I/O outside the two vCPUs.
     qemu_emulator_threads=[14, 15],
 )
+HEAVY = {"brave", "chrome", "firefox", "firefox-bin", "chromium"}
 VOLUMES = [10_000, 50_000, 100_000, 500_000]
 CONFIGS = {
     # name: (kind, containers, processes per container, cpus per container, GiB per container)
@@ -82,6 +83,28 @@ def read(path, default=None):
 
 def on_mains():
     return read("/sys/class/power_supply/ACAD/online") == "1"
+
+
+def disturbance():
+    """Reason why a measurement would not be valid now, or None."""
+    if not on_mains():
+        return "laptop on battery"
+    if any(read(p) in HEAVY for p in Path("/proc").glob("[0-9]*/comm")):
+        return "a browser was running"
+    if sh("powerprofilesctl", "get") != "performance":
+        return "power profile is not performance"
+
+
+def wait_until_undisturbed(log, limit=1800):
+    """Stop on battery. Wait for a browser to be closed, for at most `limit` seconds."""
+    begun = time.monotonic()
+    while cause := disturbance():
+        if cause != "a browser was running" or time.monotonic() - begun > limit:
+            log(dict(status="stopped", reason=cause, at=time.strftime("%F %T")))
+            sys.exit(f"Stopped: {cause}")
+        time.sleep(3)
+    if time.monotonic() - begun > 3:
+        time.sleep(15)  # let the system settle
 
 
 def temperature():
@@ -589,9 +612,9 @@ class Bench:
         for a, b in zip(before, after):
             for k in ("usage_usec", "user_usec", "system_usec", "nr_periods", "nr_throttled", "throttled_usec"):
                 cgroup[k] = cgroup.get(k, 0) + b.get(k, 0) - a.get(k, 0)
-        self.table("samples", ["run", "t_s", "w_cpu_us", "w_mem", "w_anon", "db_cpu_us", "db_mem", "db_anon", "mhz_mean", "temp_c"],
+        self.table("samples", ["run", "t_s", "w_cpu_us", "w_mem", "w_anon", "db_cpu_us", "db_mem", "db_anon", *(f"mhz_cpu{c}" for c in LAYOUT["workers"]), "temp_c"],
                    [[run, r["t"] - start, r["w_cpu_us"], r["w_mem"], r["w_anon"], r["db_cpu_us"], r["db_mem"], r["db_anon"],
-                     sum(r["mhz"]) / len(r["mhz"]) if "mhz" in r else None, r.get("temp_c")] for r in sampler.rows])
+                     *r.get("mhz", [None] * len(LAYOUT["workers"])), r.get("temp_c")] for r in sampler.rows])
         # Guest clocks drift, so chunk times are shifted by the offset measured against PostgreSQL's host clock.
         first = min((r[6] - self.offsets.get(r[2], 0) - released for r in chunk_rows), default=None)
         result = dict(
@@ -649,6 +672,44 @@ def environment():
     )
 
 
+def run_block(bench, smoke, base, work):
+    """Run one configuration. Returns True if a heavy program disturbed it, so that it must be repeated."""
+    if not smoke:
+        wait_until_undisturbed(lambda row: bench.log("runs.jsonl", dict(base, **row)))
+    base["at"] = time.strftime("%F %T")
+    env, disturbed = make(base["config"]), False
+    bench.conn.execute("DELETE FROM bench_workers")
+    try:
+        begun = time.perf_counter()
+        env.start()
+        info = bench.ready(env)
+        startup = time.perf_counter() - begun
+        bench.log("starts.jsonl", dict(base, startup_s=startup, workers=info, environment=env.describe()))
+        for number, (rows, source) in enumerate([(25_000, "csv"), *work]):
+            waited = cool()
+            row = dict(base, status="warmup" if number == 0 else "ok", temp_before_c=temperature(), cooldown_s=waited)
+            try:
+                row.update(bench.measure(env, rows, source))
+                if row["problems"]:
+                    row["status"], row["reason"] = "failed", "; ".join(row["problems"])
+            except Exception as error:
+                row.update(status="failed", rows=rows, source=source, reason=f"{type(error).__name__}: {error}")
+            if not smoke and (cause := disturbance()):
+                disturbed = True
+                row["status"], row["reason"] = "excluded", f"{cause}; the whole block is repeated"
+            row["temp_after_c"] = temperature()
+            bench.log("runs.jsonl", row)
+            print(base["rep"], base["experiment"], base["config"], rows, source, row["status"], round(row.get("total_s", -1), 3), row.get("reason", ""), flush=True)
+            if disturbed or (row["status"] == "failed" and "TimeoutError" in row.get("reason", "")):
+                break
+    except Exception as error:
+        bench.log("runs.jsonl", dict(base, status="failed", reason=f"start: {type(error).__name__}: {error}"))
+        print(base["rep"], base["experiment"], base["config"], "START FAILED", error, flush=True)
+    finally:
+        env.stop()
+    return disturbed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["setup", "guest", "update-guest", "run"])
@@ -677,39 +738,9 @@ def main():
             if args.smoke:
                 work = work[:1]
             order.shuffle(work)
-            base = dict(rep=rep, experiment=experiment, config=config, at=time.strftime("%F %T"))
-            if not args.smoke and not on_mains():
-                bench.log("runs.jsonl", dict(base, status="stopped", reason="laptop on battery"))
-                sys.exit("Stopped: the laptop is on battery")
-            env = make(config)
-            bench.conn.execute("DELETE FROM bench_workers")
-            try:
-                begun = time.perf_counter()
-                env.start()
-                info = bench.ready(env)
-                startup = time.perf_counter() - begun
-                bench.log("starts.jsonl", dict(base, startup_s=startup, workers=info, environment=env.describe()))
-                for number, (rows, source) in enumerate([(25_000, "csv"), *work]):
-                    waited = cool()
-                    row = dict(base, status="warmup" if number == 0 else "ok", temp_before_c=temperature(), cooldown_s=waited)
-                    try:
-                        row.update(bench.measure(env, rows, source))
-                        if row["problems"]:
-                            row["status"], row["reason"] = "failed", "; ".join(row["problems"])
-                        if not args.smoke and not on_mains():
-                            row["status"], row["reason"] = "failed", "power was lost during the run"
-                    except Exception as error:
-                        row.update(status="failed", rows=rows, source=source, reason=f"{type(error).__name__}: {error}")
-                    row["temp_after_c"] = temperature()
-                    bench.log("runs.jsonl", row)
-                    print(rep, experiment, config, rows, source, row["status"], round(row.get("total_s", -1), 3), row.get("reason", ""), flush=True)
-                    if row["status"] == "failed" and "TimeoutError" in row.get("reason", ""):
-                        break
-            except Exception as error:
-                bench.log("runs.jsonl", dict(base, status="failed", reason=f"start: {type(error).__name__}: {error}"))
-                print(rep, experiment, config, "START FAILED", error, flush=True)
-            finally:
-                env.stop()
+            attempt = 1
+            while run_block(bench, args.smoke, dict(rep=rep, experiment=experiment, config=config, attempt=attempt), work):
+                attempt += 1
 
 
 if __name__ == "__main__":

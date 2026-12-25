@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-from run import HERE, LAYOUT, ROOT, Bench, Sampler, cool, keep_awake, make, on_mains, sh, template, temperature
+from run import HERE, LAYOUT, ROOT, Bench, Sampler, cool, disturbance, keep_awake, make, sh, template, temperature, wait_until_undisturbed
 
 PROJECT = "trade-phase3"
 API = "http://127.0.0.1:8000"
@@ -46,9 +46,17 @@ def join(cpus):
 
 
 def guard(out, name, smoke):
-    if not smoke and not on_mains():
-        log(out, name, dict(status="stopped", reason="laptop on battery", at=time.strftime("%F %T")))
-        sys.exit("Stopped: the laptop is on battery")
+    if not smoke:
+        wait_until_undisturbed(lambda row: log(out, name, row))
+
+
+def log_checked(out, name, row, smoke):
+    """Log a row, marked as excluded if a heavy program appeared meanwhile. Returns True if the row is usable."""
+    cause = None if smoke else disturbance()
+    if cause:
+        row.update(status="excluded", reason=cause)
+    log(out, name, row)
+    return cause is None
 
 
 def pin_application():
@@ -77,7 +85,7 @@ def api(out, smoke):
     for rep in range(1, repetitions + 1):
         levels = [1, 10, 50, 100]
         random.Random(500 + rep).shuffle(levels)
-        for users in levels:
+        for users in levels:  # an excluded level is appended and measured again
             guard(out, "api.jsonl", smoke)
             row = dict(rep=rep, users=users, at=time.strftime("%F %T"), cooldown_s=cool(), temp_before_c=temperature())
             try:
@@ -95,7 +103,8 @@ def api(out, smoke):
                            backend_peak_mib=max(r["w_mem"] for r in rows) / 2**20, temp_after_c=temperature())
             except Exception as error:
                 row.update(status="failed", reason=f"{type(error).__name__}: {error}")
-            log(out, "api.jsonl", row)
+            if not log_checked(out, "api.jsonl", row, smoke):
+                levels.append(users)
 
 
 def recovery(out, smoke):
@@ -121,7 +130,8 @@ def recovery(out, smoke):
         threading.Thread(target=kill, daemon=True).start()
         return extra
 
-    for rep in range(1, repetitions + 1):
+    todo = list(range(1, repetitions + 1))
+    for rep in todo:
         guard(out, "recovery.jsonl", smoke)
         env = make("X3_4x1cpu_1proc")
         env.options = ["--trace"]
@@ -161,7 +171,8 @@ def recovery(out, smoke):
             row.update(status="failed", reason=f"{type(error).__name__}: {error}")
         finally:
             env.stop()
-        log(out, "recovery.jsonl", row)
+        if not log_checked(out, "recovery.jsonl", row, smoke):
+            todo.append(rep)
 
 
 def queries(out, smoke):
@@ -178,26 +189,32 @@ for name,f in [('overview',api.overview),('risk_all_ports',lambda: api.risk(None
     out[name]=t
 print(json.dumps(out))
 """
-    for size in (10_000, 100_000, 500_000):
+    sizes = [10_000, 100_000, 500_000]
+    for size in sizes:
         guard(out, "queries.jsonl", smoke)
         with urlopen(Request(f"{API}/pipeline?size={size}&seed=42", method="POST"), timeout=300) as r:
             r.read()
         text = compose("exec", "-T", "backend", "python", "-c", code, "3" if smoke else "50")
-        log(out, "queries.jsonl", dict(rows=size, seconds=json.loads(text), status="ok"))
+        if not log_checked(out, "queries.jsonl", dict(rows=size, seconds=json.loads(text), status="ok"), smoke):
+            sizes.append(size)
     with urlopen(Request(f"{API}/pipeline?size=10000&seed=42", method="POST")) as r:
         r.read()
 
 
 def deploy(out, smoke):
     for rep in range(1, 2 if smoke else 4):
-        for image, folder in [("backend", "backend"), ("dashboard", "dashboard")]:
+        images = [("backend", "backend"), ("dashboard", "dashboard")]
+        for image, folder in images:
             guard(out, "deploy.jsonl", smoke)
             tag, start = f"trade-bench-build:{image}", time.perf_counter()
             sh("docker", "build", "--no-cache", "-q", "-t", tag, ROOT / folder)
-            log(out, "deploy.jsonl", dict(kind="build", image=image, rep=rep, seconds=time.perf_counter() - start,
-                                          bytes=int(sh("docker", "image", "inspect", "-f", "{{.Size}}", tag))))
+            row = dict(kind="build", image=image, rep=rep, seconds=time.perf_counter() - start,
+                                          bytes=int(sh("docker", "image", "inspect", "-f", "{{.Size}}", tag)), status="ok")
+            if not log_checked(out, "deploy.jsonl", row, smoke):
+                images.append((image, folder))
     pin_application()
-    for rep in range(1, 3 if smoke else 11):
+    todo = list(range(1, 3 if smoke else 11))
+    for rep in todo:
         guard(out, "deploy.jsonl", smoke)
         compose("stop", "backend")
         start = time.perf_counter()
@@ -208,13 +225,18 @@ def deploy(out, smoke):
                 break
             except OSError:
                 time.sleep(0.01)
-        log(out, "deploy.jsonl", dict(kind="backend_start_to_first_healthy_response", rep=rep, seconds=time.perf_counter() - start, container=container_id))
-    for rep in range(1, 2 if smoke else 6):
+        row = dict(kind="backend_start_to_first_healthy_response", rep=rep, seconds=time.perf_counter() - start, container=container_id, status="ok")
+        if not log_checked(out, "deploy.jsonl", row, smoke):
+            todo.append(rep)
+    todo = list(range(1, 2 if smoke else 6))
+    for rep in todo:
         guard(out, "deploy.jsonl", smoke)
         compose("down")
         start = time.perf_counter()
         compose("up", "-d", "--wait")
-        log(out, "deploy.jsonl", dict(kind="stack_up_until_healthy", rep=rep, seconds=time.perf_counter() - start))
+        row = dict(kind="stack_up_until_healthy", rep=rep, seconds=time.perf_counter() - start, status="ok")
+        if not log_checked(out, "deploy.jsonl", row, smoke):
+            todo.append(rep)
 
 
 if __name__ == "__main__":
