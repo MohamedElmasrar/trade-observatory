@@ -112,7 +112,7 @@ def recovery(out, smoke):
     os.sched_setaffinity(0, LAYOUT["coordinator"])
     bench = Bench(out)
     template(bench)
-    rows, repetitions = (250_000, 1) if smoke else (2_000_000, 10)
+    rows, repetitions = (250_000, 1) if smoke else (2_000_000, 5)
 
     def disturb(bench, run, parts):
         import psycopg
