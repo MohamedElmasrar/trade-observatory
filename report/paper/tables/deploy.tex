@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Local deployment times of the application}\label{tab:deploy}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l r rrr r}
+\toprule
+Operation & $n$ & Time (s) & Min (s) & Max (s) & Image (MiB) \\
+\midrule
+Build backend image, no cache & 3 & \val{deploy.build-backend.mean}\,$\pm$\,\val{deploy.build-backend.sd} & \val{deploy.build-backend.min} & \val{deploy.build-backend.max} & \val{deploy.build-backend.size} \\
+Build dashboard image, no cache & 3 & \val{deploy.build-dashboard.mean}\,$\pm$\,\val{deploy.build-dashboard.sd} & \val{deploy.build-dashboard.min} & \val{deploy.build-dashboard.max} & \val{deploy.build-dashboard.size} \\
+Backend start to first healthy response & 10 & \val{deploy.backend-start.mean}\,$\pm$\,\val{deploy.backend-start.sd} & \val{deploy.backend-start.min} & \val{deploy.backend-start.max} & n/a \\
+Complete stack until healthy & 5 & \val{deploy.stack-up.mean}\,$\pm$\,\val{deploy.stack-up.sd} & \val{deploy.stack-up.min} & \val{deploy.stack-up.max} & n/a \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

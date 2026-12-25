@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{E2. Completion time and throughput by data volume for the three deployment types, with 2 vCPU and 4 GiB each (10 repetitions)}\label{tab:e2-time}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{r rrr rrr}
+\toprule
+Rows & Native time (s) & Docker time (s) & KVM time (s) & Native (rows/s) & Docker (rows/s) & KVM (rows/s) \\
+\midrule
+10\,000 & \val{native.10k.total.mean}\,$\pm$\,\val{native.10k.total.sd} & \val{docker.10k.total.mean}\,$\pm$\,\val{docker.10k.total.sd} & \val{kvm.10k.total.mean}\,$\pm$\,\val{kvm.10k.total.sd} & \val{native.10k.throughput.mean} & \val{docker.10k.throughput.mean} & \val{kvm.10k.throughput.mean} \\
+50\,000 & \val{native.50k.total.mean}\,$\pm$\,\val{native.50k.total.sd} & \val{docker.50k.total.mean}\,$\pm$\,\val{docker.50k.total.sd} & \val{kvm.50k.total.mean}\,$\pm$\,\val{kvm.50k.total.sd} & \val{native.50k.throughput.mean} & \val{docker.50k.throughput.mean} & \val{kvm.50k.throughput.mean} \\
+100\,000 & \val{native.100k.total.mean}\,$\pm$\,\val{native.100k.total.sd} & \val{docker.100k.total.mean}\,$\pm$\,\val{docker.100k.total.sd} & \val{kvm.100k.total.mean}\,$\pm$\,\val{kvm.100k.total.sd} & \val{native.100k.throughput.mean} & \val{docker.100k.throughput.mean} & \val{kvm.100k.throughput.mean} \\
+500\,000 & \val{native.500k.total.mean}\,$\pm$\,\val{native.500k.total.sd} & \val{docker.500k.total.mean}\,$\pm$\,\val{docker.500k.total.sd} & \val{kvm.500k.total.mean}\,$\pm$\,\val{kvm.500k.total.sd} & \val{native.500k.throughput.mean} & \val{docker.500k.throughput.mean} & \val{kvm.500k.throughput.mean} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

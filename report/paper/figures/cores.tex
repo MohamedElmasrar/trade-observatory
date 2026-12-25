@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=9.2mm,y=9mm]
+\foreach \c in {0,...,15} {
+  \pgfmathtruncatemacro\k{\c/2}
+  \def\col{black!4}
+  \ifnum\c=0 \def\col{caqua!35}\fi \ifnum\c=2 \def\col{caqua!35}\fi \ifnum\c=4 \def\col{caqua!35}\fi \ifnum\c=6 \def\col{caqua!35}\fi
+  \ifnum\c>7 \def\col{cyellow!35}\fi \ifnum\c>11 \def\col{cblue!25}\fi \ifnum\c>13 \def\col{corange!30}\fi
+  \draw[fill=\col, draw=black!50] (\c,0) rectangle ++(0.94,0.9); \node[font=\footnotesize] at (\c+0.47,0.45) {\c};
+}
+\foreach \k in {0,...,7} \node[lab] at (2*\k+0.97,1.15) {core \k};
+\node[lab] at (4,-0.45) {workers on 0, 2, 4, 6; second threads left free}; \node[lab] at (10,-0.45) {database}; \node[lab] at (13,-0.45) {coordinator}; \node[lab] at (15.2,-0.45) {QEMU I/O};
+\begin{scope}[yshift=-29mm, every node/.append style={font=\scriptsize}]
+\foreach \x/\n/\d in {0/X1/{1 container: 4 vCPU, 4\,GiB\\1 process},5.6/X2/{1 container: 4 vCPU, 4\,GiB\\4 processes},11.2/X3/{4 containers: 1 vCPU, 1\,GiB each\\1 process each}} { \node[font=\footnotesize\bfseries] at (\x+2.2,1.35) {\n}; \node[lab] at (\x+2.2,-0.62) {\d}; }
+\draw[draw=cblue!80!black, fill=cblue!8, rounded corners=2pt] (0,0) rectangle (4.4,1); \fill[caqua!70!black] (2.2,0.5) circle (1.4mm);
+\draw[draw=cblue!80!black, fill=cblue!8, rounded corners=2pt] (5.6,0) rectangle (10,1); \foreach \p in {6.2,7.3,8.4,9.5} \fill[caqua!70!black] (\p,0.5) circle (1.4mm);
+\foreach \p in {11.2,12.32,13.44,14.56} { \draw[draw=cblue!80!black, fill=cblue!8, rounded corners=2pt] (\p,0) rectangle ++(1.04,1); \fill[caqua!70!black] (\p+0.52,0.5) circle (1.4mm); }
+\end{scope}
+\end{tikzpicture}

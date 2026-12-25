@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Jeong data: paired differences on the test months (95\% bootstrap intervals)}\label{tab:jeong-diff}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrr r}
+\toprule
+Metric & \makecell[r]{Boosting\\minus z-score} & \makecell[r]{Identity-free\\minus z-score} & \makecell[r]{Isolation Forest\\minus z-score} & \makecell[r]{Identity-free minus full\\boosting (post hoc)} \\
+\midrule
+Precision at 5\% & [\val{jeong.dz.gb.precision-top5.low}, \val{jeong.dz.gb.precision-top5.high}] & [\val{jeong.dz.free.precision-top5.low}, \val{jeong.dz.free.precision-top5.high}] & [\val{jeong.dz.if.precision-top5.low}, \val{jeong.dz.if.precision-top5.high}] & \val{post.id.precision-top5.value} [\val{post.id.precision-top5.low}, \val{post.id.precision-top5.high}] \\
+Recall at 5\% & [\val{jeong.dz.gb.recall-top5.low}, \val{jeong.dz.gb.recall-top5.high}] & [\val{jeong.dz.free.recall-top5.low}, \val{jeong.dz.free.recall-top5.high}] & [\val{jeong.dz.if.recall-top5.low}, \val{jeong.dz.if.recall-top5.high}] & \val{post.id.recall-top5.value} [\val{post.id.recall-top5.low}, \val{post.id.recall-top5.high}] \\
+Precision at 10\% & [\val{jeong.dz.gb.precision-top10.low}, \val{jeong.dz.gb.precision-top10.high}] & [\val{jeong.dz.free.precision-top10.low}, \val{jeong.dz.free.precision-top10.high}] & [\val{jeong.dz.if.precision-top10.low}, \val{jeong.dz.if.precision-top10.high}] & \val{post.id.precision-top10.value} [\val{post.id.precision-top10.low}, \val{post.id.precision-top10.high}] \\
+Recall at 10\% & [\val{jeong.dz.gb.recall-top10.low}, \val{jeong.dz.gb.recall-top10.high}] & [\val{jeong.dz.free.recall-top10.low}, \val{jeong.dz.free.recall-top10.high}] & [\val{jeong.dz.if.recall-top10.low}, \val{jeong.dz.if.recall-top10.high}] & \val{post.id.recall-top10.value} [\val{post.id.recall-top10.low}, \val{post.id.recall-top10.high}] \\
+Precision & [\val{jeong.dz.gb.precision.low}, \val{jeong.dz.gb.precision.high}] & [\val{jeong.dz.free.precision.low}, \val{jeong.dz.free.precision.high}] & [\val{jeong.dz.if.precision.low}, \val{jeong.dz.if.precision.high}] & -- \\
+Recall & [\val{jeong.dz.gb.recall.low}, \val{jeong.dz.gb.recall.high}] & [\val{jeong.dz.free.recall.low}, \val{jeong.dz.free.recall.high}] & [\val{jeong.dz.if.recall.low}, \val{jeong.dz.if.recall.high}] & -- \\
+F1 & [\val{jeong.dz.gb.f1.low}, \val{jeong.dz.gb.f1.high}] & [\val{jeong.dz.free.f1.low}, \val{jeong.dz.free.f1.high}] & [\val{jeong.dz.if.f1.low}, \val{jeong.dz.if.f1.high}] & -- \\
+MCC & [\val{jeong.dz.gb.mcc.low}, \val{jeong.dz.gb.mcc.high}] & [\val{jeong.dz.free.mcc.low}, \val{jeong.dz.free.mcc.high}] & [\val{jeong.dz.if.mcc.low}, \val{jeong.dz.if.mcc.high}] & -- \\
+ROC-AUC & [\val{jeong.dz.gb.roc-auc.low}, \val{jeong.dz.gb.roc-auc.high}] & [\val{jeong.dz.free.roc-auc.low}, \val{jeong.dz.free.roc-auc.high}] & [\val{jeong.dz.if.roc-auc.low}, \val{jeong.dz.if.roc-auc.high}] & \val{post.id.roc-auc.value} [\val{post.id.roc-auc.low}, \val{post.id.roc-auc.high}] \\
+PR-AUC & [\val{jeong.dz.gb.pr-auc.low}, \val{jeong.dz.gb.pr-auc.high}] & [\val{jeong.dz.free.pr-auc.low}, \val{jeong.dz.free.pr-auc.high}] & [\val{jeong.dz.if.pr-auc.low}, \val{jeong.dz.if.pr-auc.high}] & \val{post.id.pr-auc.value} [\val{post.id.pr-auc.low}, \val{post.id.pr-auc.high}] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} --: not computed. The last column was computed after the test scores were known, from the saved scores.}
+\end{table}

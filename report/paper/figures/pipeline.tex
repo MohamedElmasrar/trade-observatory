@@ -1,0 +1,18 @@
+\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[box] (csv) {CSV rows\\or simulator};
+\node[blue, right=of csv] (read) {1. Read\\and parse};
+\node[blue, right=of read] (val) {2. Validate\\four rules};
+\node[orange, right=of val] (feat) {3. Features\\three log values};
+\node[aqua, right=of feat, yshift=7mm] (if) {4a. Isolation Forest\\32 trees};
+\node[aqua, right=of feat, yshift=-7mm] (z) {4b. Robust z-score\\median, MAD};
+\node[orange, right=48mm of feat] (thr) {5. Compare with\\thresholds};
+\node[orange, below=17mm of thr] (ser) {6. Serialize};
+\node[yellow, left=of ser] (copy) {7. COPY and\\commit};
+\node[box, left=of copy] (pg) {PostgreSQL};
+\node[box, left=of pg] (rank) {Review queue\\\texttt{ORDER BY risk DESC}};
+\node[box, left=of rank] (ana) {Analyst};
+\node[box, above=6mm of val, dashed] (rej) {Counts of rejected\\rows per rule};
+\draw[flow] (csv)--(read); \draw[flow] (read)--(val); \draw[flow] (val)--(feat); \draw[flow] (val)--(rej);
+\draw[flow] (feat.east) -- (if.west); \draw[flow] (feat.east) -- (z.west); \draw[flow] (if.east) -- (thr.west); \draw[flow] (z.east) -- (thr.west);
+\draw[flow] (thr)--(ser); \draw[flow] (ser)--(copy); \draw[flow] (copy)--(pg); \draw[flow] (pg)--(rank); \draw[flow] (rank)--(ana);
+\end{tikzpicture}

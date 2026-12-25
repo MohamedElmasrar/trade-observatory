@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{E6. Recovery after one of four workers is killed at 40\% progress (configuration X3, 2\,000\,000 rows, no replacement worker)}\label{tab:recovery}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr rrrr}
+\toprule
+Run & \makecell[r]{Completion time\\(s)} & \makecell[r]{Kill command\\(s)} & \makecell[r]{Reclaim delay\\(s)} & \makecell[r]{Recovery time\\(s)} & \makecell[r]{Chunks\\held} & \makecell[r]{Chunks done\\before stop} & \makecell[r]{Lost\\rows} & \makecell[r]{Duplicate\\rows} \\
+\midrule
+Run 1 & \val{rec.1.total-s} & \val{rec.1.kill-command-s} & \val{rec.1.reclaim-delay-s} & \val{rec.1.recovery-s} & \val{rec.1.held} & \val{rec.1.chunks-by-stopped-worker} & \val{rec.1.lost-rows} & \val{rec.1.duplicate-rows} \\
+Run 2 & \val{rec.2.total-s} & \val{rec.2.kill-command-s} & \val{rec.2.reclaim-delay-s} & \val{rec.2.recovery-s} & \val{rec.2.held} & \val{rec.2.chunks-by-stopped-worker} & \val{rec.2.lost-rows} & \val{rec.2.duplicate-rows} \\
+Run 3 & \val{rec.3.total-s} & \val{rec.3.kill-command-s} & \val{rec.3.reclaim-delay-s} & \val{rec.3.recovery-s} & \val{rec.3.held} & \val{rec.3.chunks-by-stopped-worker} & \val{rec.3.lost-rows} & \val{rec.3.duplicate-rows} \\
+Run 4 & \val{rec.4.total-s} & \val{rec.4.kill-command-s} & \val{rec.4.reclaim-delay-s} & \val{rec.4.recovery-s} & \val{rec.4.held} & \val{rec.4.chunks-by-stopped-worker} & \val{rec.4.lost-rows} & \val{rec.4.duplicate-rows} \\
+Run 5 & \val{rec.5.total-s} & \val{rec.5.kill-command-s} & \val{rec.5.reclaim-delay-s} & \val{rec.5.recovery-s} & \val{rec.5.held} & \val{rec.5.chunks-by-stopped-worker} & \val{rec.5.lost-rows} & \val{rec.5.duplicate-rows} \\
+\midrule
+Mean & \val{rec.mean.total-s} & \val{rec.mean.kill-command-s} & \val{rec.mean.reclaim-delay-s} & \val{rec.mean.recovery-s} & \val{rec.mean.held} & \val{rec.mean.chunks-by-stopped-worker} & \val{rec.mean.lost-rows} & \val{rec.mean.duplicate-rows} \\
+Maximum & \val{rec.max.total-s} & \val{rec.max.kill-command-s} & \val{rec.max.reclaim-delay-s} & \val{rec.max.recovery-s} & \val{rec.max.held} & \val{rec.max.chunks-by-stopped-worker} & \val{rec.max.lost-rows} & \val{rec.max.duplicate-rows} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Reclaim delay and recovery time both start when \texttt{docker kill} is called. They end when another worker claims the held chunk and when it commits that chunk.}
+\end{table}

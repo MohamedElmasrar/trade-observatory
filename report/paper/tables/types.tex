@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Recall by anomaly type (project data, upper part) and by fraud label (Jeong data, lower part)}\label{tab:types}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{ll rrr}
+\toprule
+Model & Type & Cases & Detected & Recall \\
+\midrule
+Isolation Forest & Undervaluation & \val{syn.type.if.undervaluation.injected} & \val{syn.type.if.undervaluation.detected} & \val{syn.type.if.undervaluation.recall} \\
+Isolation Forest & Overvaluation & \val{syn.type.if.overvaluation.injected} & \val{syn.type.if.overvaluation.detected} & \val{syn.type.if.overvaluation.recall} \\
+Isolation Forest & Inflated freight & \val{syn.type.if.inflated.injected} & \val{syn.type.if.inflated.detected} & \val{syn.type.if.inflated.recall} \\
+Robust z-score & Undervaluation & \val{syn.type.z.undervaluation.injected} & \val{syn.type.z.undervaluation.detected} & \val{syn.type.z.undervaluation.recall} \\
+Robust z-score & Overvaluation & \val{syn.type.z.overvaluation.injected} & \val{syn.type.z.overvaluation.detected} & \val{syn.type.z.overvaluation.recall} \\
+Robust z-score & Inflated freight & \val{syn.type.z.inflated.injected} & \val{syn.type.z.inflated.detected} & \val{syn.type.z.inflated.recall} \\
+\midrule
+Gradient boosting & Fraud, not critical & \val{jeong.type.gb.fraud.cases} & \val{jeong.type.gb.fraud.detected} & \val{jeong.type.gb.fraud.recall} \\
+Gradient boosting & Critical fraud & \val{jeong.type.gb.critical.cases} & \val{jeong.type.gb.critical.detected} & \val{jeong.type.gb.critical.recall} \\
+Gradient boosting without trader identities & Fraud, not critical & \val{jeong.type.free.fraud.cases} & \val{jeong.type.free.fraud.detected} & \val{jeong.type.free.fraud.recall} \\
+Gradient boosting without trader identities & Critical fraud & \val{jeong.type.free.critical.cases} & \val{jeong.type.free.critical.detected} & \val{jeong.type.free.critical.recall} \\
+Isolation Forest & Fraud, not critical & \val{jeong.type.if.fraud.cases} & \val{jeong.type.if.fraud.detected} & \val{jeong.type.if.fraud.recall} \\
+Isolation Forest & Critical fraud & \val{jeong.type.if.critical.cases} & \val{jeong.type.if.critical.detected} & \val{jeong.type.if.critical.recall} \\
+Robust z-score & Fraud, not critical & \val{jeong.type.z.fraud.cases} & \val{jeong.type.z.fraud.detected} & \val{jeong.type.z.fraud.recall} \\
+Robust z-score & Critical fraud & \val{jeong.type.z.critical.cases} & \val{jeong.type.z.critical.detected} & \val{jeong.type.z.critical.recall} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

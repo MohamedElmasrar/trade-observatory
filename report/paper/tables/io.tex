@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{E2. Storage, network and start-up measurements at 500\,000 rows (means)}\label{tab:io}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrr}
+\toprule
+Measurement & Native & Docker & KVM \\
+\midrule
+Write-ahead log (MiB) & \val{native.500k.wal.mean} & \val{docker.500k.wal.mean} & \val{kvm.500k.wal.mean} \\
+Table size (MiB) & \val{native.500k.table.mean} & \val{docker.500k.table.mean} & \val{kvm.500k.table.mean} \\
+Index size (MiB) & \val{native.500k.index.mean} & \val{docker.500k.index.mean} & \val{kvm.500k.index.mean} \\
+Database network, received (MiB) & \val{native.500k.net.mean} & \val{docker.500k.net.mean} & \val{kvm.500k.net.mean} \\
+Database block writes (MiB) & \val{native.500k.blk.mean} & \val{docker.500k.blk.mean} & \val{kvm.500k.blk.mean} \\
+Host drive writes (MiB) & \val{native.500k.hostw.mean} & \val{docker.500k.hostw.mean} & \val{kvm.500k.hostw.mean} \\
+Database round trip p50 (ms) & \val{native.rtt50} & \val{docker.rtt50} & \val{kvm.rtt50} \\
+Database round trip p99 (ms) & \val{native.rtt99} & \val{docker.rtt99} & \val{kvm.rtt99} \\
+Start until worker ready (s) & \val{native.start} & \val{docker.start} & \val{kvm.start} \\
+Detector training at start (s) & \val{native.train} & \val{docker.train} & \val{kvm.train} \\
+CPU of QEMU I/O threads (s) & n/a & n/a & \val{kvm.500k.qemuio.mean} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Host drive writes are counters of the whole drive, so they contain other processes. The round trip is the time of 200 \texttt{SELECT 1} statements measured by each worker at start.}
+\end{table}

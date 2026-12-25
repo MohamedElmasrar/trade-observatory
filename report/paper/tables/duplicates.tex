@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Post hoc check: validation rows of the Jeong data whose content already appears in the training months}\label{tab:duplicates}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr r}
+\toprule
+Columns compared & Rows & Share (\%) & Fraud rate & \makecell[r]{Same label as in\\training (\%)} & \makecell[r]{PR-AUC without\\these rows} \\
+\midrule
+Product code, net mass and item price & \val{dup.price.rows} & \val{dup.price.share} & \val{dup.price.fraud-rate} & \val{dup.price.label-agreement-with-training} & \val{dup.price.pr-auc-without-them} \\
+The same, zero prices left out & \val{dup.nonzero.rows} & \val{dup.nonzero.share} & \val{dup.nonzero.fraud-rate} & \val{dup.nonzero.label-agreement-with-training} & \val{dup.nonzero.pr-auc-without-them} \\
+All columns except identifiers and date & \val{dup.nodate.rows} & \val{dup.nodate.share} & \val{dup.nodate.fraud-rate} & \val{dup.nodate.label-agreement-with-training} & \val{dup.nodate.pr-auc-without-them} \\
+All columns except identifiers & \val{dup.full.rows} & \val{dup.full.share} & \val{dup.full.fraud-rate} & \val{dup.full.label-agreement-with-training} & \val{dup.full.pr-auc-without-them} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} PR-AUC is that of the chosen boosting model on the remaining validation rows. An empty value (--) means that no row matched. The check was run after the test set had been scored and does not cover the test months.}
+\end{table}

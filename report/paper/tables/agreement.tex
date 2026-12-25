@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Agreement of the two unsupervised detectors on the test rows}\label{tab:agreement}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr rr}
+\toprule
+Data & Both & Only forest & Only z-score & Neither & Cohen's $\kappa$ & Jaccard \\
+\midrule
+Project data & \val{syn.agree.both} & \val{syn.agree.only-first} & \val{syn.agree.only-second} & \val{syn.agree.neither} & \val{syn.agree.kappa} & \val{syn.agree.jaccard} \\
+Jeong data & \val{jeong.agree.both} & \val{jeong.agree.only-first} & \val{jeong.agree.only-second} & \val{jeong.agree.neither} & \val{jeong.agree.kappa} & \val{jeong.agree.jaccard} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

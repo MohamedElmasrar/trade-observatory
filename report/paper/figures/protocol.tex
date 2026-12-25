@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=6mm and 7mm, every node/.append style={font=\scriptsize}]
+\node[box] (a) {Shuffle the order of\\the ten blocks};
+\node[blue, right=of a] (b) {Start one environment,\\wait until ready};
+\node[blue, right=of b] (c) {Warm-up: 25\,000 rows,\\discarded};
+\node[orange, right=of c] (d) {Cool down below 65\,°C\\(at most 20\,s)};
+\node[aqua, below=9mm of d] (e) {Release the chunks,\\measure until the last commit};
+\node[aqua, left=of e] (f) {Check row count, identifiers\\and checksums};
+\node[yellow, left=of f] (g) {Browser, battery or\\power profile changed?};
+\node[box, left=of g] (h) {Log the runs,\\next block};
+\node[box, below=7mm of g, dashed] (x) {Mark the block as excluded,\\keep it, repeat it};
+\draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e); \draw[flow] (e)--(f); \draw[flow] (f)--(g); \draw[flow] (g)-- node[lab, above]{no} (h); \draw[flow] (g)-- node[lab, right]{yes} (x);
+\draw[flow] (h) -- node[lab, left]{10 repetitions} (a);
+\draw[flow] (e.east) -- ++(6mm,0) |- node[lab, pos=0.25, right]{next\\volume} (d.east);
+\end{tikzpicture}

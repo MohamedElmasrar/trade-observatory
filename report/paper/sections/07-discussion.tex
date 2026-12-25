@@ -1,0 +1,49 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Findings}
+\paragraph{RQ1: support for the processing of trade data.} The prototype shows one way in which virtualized infrastructure supports the processing: containers package the same scoring code for a laptop and for cloud instances, limits on processor and memory make configurations comparable, and work divided into chunks lets workers be added or lost without a change to the program. The database transaction, and not the virtualization layer, provides the consistency. \todo{evidence from recovery and deployment times, \cref{tab:recovery,tab:deploy}}
+
+\paragraph{RQ2: integration of AI models.} The detectors run in two places from the same source file: inside the service, for files loaded by a user, and inside the batch workers. Scores, flags and the reference values that explain them are stored with each declaration, so the interface needs no access to the model. Two results speak against a hasty reading of model scores. On the project data the simple baseline was better than the Isolation Forest that orders the queue. On the Jeong data the supervised model benefits from repeated records. \todo{one sentence on model quality at 5\,\% and 10\,\%, \cref{tab:jeong-top}, and on scoring cost, \cref{tab:speed}}
+
+\paragraph{RQ3: effect of the configuration.} \todo{answer to RQ3a to RQ3d in one paragraph: division of resources (\cref{tab:pairs-local}), overhead (\cref{tab:overhead,tab:overhead-parts}), scaling (\cref{tab:scaling}), queue and automatic scaling (\cref{tab:pairs-aws,tab:aws-sustained}); compare the overhead with Felter et al.~\cite{felter2015} and Li et al.~\cite{li2017}}
+
+\subsection{Trade-offs}
+\Cref{tab:tradeoffs} summarizes what each choice gives and what it costs. The entries follow from the design; their size is in the tables named in the last column.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Trade-offs between the design options}\label{tab:tradeoffs}
+\begin{tabularx}{\textwidth}{L{2.9cm}YYL{2.3cm}}
+\toprule
+Option & Gives & Costs & Size \\
+\midrule
+Container instead of native process & One image for all hosts; own file system; limits set at start & Image build; image layers; additional network layer & \cref{tab:overhead,tab:deploy} \\
+VM instead of container & Own kernel, stronger isolation & Boot of an operating system; reserved memory; emulator threads & \cref{tab:overhead,tab:io} \\
+Several containers instead of several processes & Separate limits and restart per worker & One runtime environment per container & \cref{tab:e1-time,tab:resources} \\
+Queue instead of polling & Workers need no query to find work; a metric for scaling & One more service; repeated deliveries must be handled & \cref{tab:pairs-aws} \\
+More fixed instances & Shorter run & Cost if efficiency falls or instances are idle & \cref{tab:aws-resources} \\
+Automatic scaling & Less idle capacity between runs & Delay before new instances work & \cref{tab:aws-sustained} \\
+Supervised model instead of detector & Learns from inspections & Needs labels; larger; may memorize repeated records & \cref{tab:speed,tab:duplicates} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Limitations}\label{sec:limits}
+\paragraph{Data.} Both data sets are synthetic. The simulator uses the same reference prices and freight formula as the features, and the detectors know its anomaly rate. In the Jeong data, many validation rows repeat training rows (\cref{tab:duplicates}). No result of this report predicts performance on real declarations.
+
+\paragraph{Model evaluation.} The shuffled-label check cannot detect a feature that reveals the label. With 1\,200 rounds, the chosen boosting setting lies at the largest value tried. Bootstrap intervals describe the sampling of test rows and leave out the variation between training runs, which \cref{tab:seeds} shows separately. Rows are resampled as if they were independent, which repeated records contradict, so the intervals on the Jeong data are probably too narrow. The ablation uses one seed.
+
+\paragraph{Local measurements.} There is one computer and one KVM configuration. The database ran on the same host as the workers, on separate cores but with shared memory bandwidth and one drive. The network paths differ between deployment types by design. KVM additionally used two processors for I/O threads, which the other types did not have. The volume in E2 ends at 500\,000 rows. The end of a run is detected with a resolution of 5\,ms, which matters for the smallest volume.
+
+\paragraph{AWS measurements.} The AWS results cannot be reproduced from the repository alone, because the program that created the resources and the coordinator is missing. Their scenarios were not run in random order, and later worker groups were prepared during some trials. There are five repetitions per scenario, and one in the sustained run. The instance type offers a baseline of 40\,\% per vCPU and bursts above it~\cite{aws_m7i}; we did not record whether bursts were available. The workers generated their input, stage times and queue behaviour were not recorded, and costs cover worker instances only.
+
+\paragraph{Prototype.} The service has no user accounts and no encryption of its own, and is therefore bound to the loopback address. The queue has no dead-letter queue: a message that always fails would return without end. The database is a single instance.
+
+\subsection{Lessons learned}
+\begin{itemize}
+  \item \emph{Measure computation and data path separately.} The three deployment types cannot share one network path, so a single total would mix two causes.
+  \item \emph{Interleave and check the machine.} The harness excluded blocks because a browser was opened and because the power profile changed during a run. Without the check, both would have entered the results as differences between configurations.
+  \item \emph{Correct the clocks.} The clock of the VM differed from that of the host, which affected the time to the first chunk until the harness measured and removed the offset.
+  \item \emph{Compare with simple rules.} The z-score and the rule \emph{flag everything} changed our reading of the results of the more complex models.
+  \item \emph{Look for repeated records before trusting a high score.} We made this check after the test. It belongs before the first model is trained.
+  \item \emph{Keep every program that produced a result.} One program missing from the repository was enough to make the AWS results impossible to reproduce.
+\end{itemize}

@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{AWS CPU, memory and estimated worker cost at 500\,000 rows (means of 5 repetitions)}\label{tab:aws-resources}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr rrr}
+\toprule
+Scenario & \makecell[r]{CPU\\(s/M rows)} & \makecell[r]{CPU\\(\% of one core)} & \makecell[r]{Peak RSS\\(MiB)} & \makecell[r]{Instance-\\seconds} & \makecell[r]{Cost per run\\(USD)} & \makecell[r]{Cost per\\M rows (USD)} & Rows per USD \\
+\midrule
+A & \val{aws.a.500k.cpu-mrow} & \val{aws.a.500k.cpu-pct} & \val{aws.a.500k.rss} & \val{aws.a.500k.inst-s} & \val{aws.a.500k.usd} & \val{aws.a.500k.usd-mrow} & \val{aws.a.500k.rows-usd} \\
+B & \val{aws.b.500k.cpu-mrow} & \val{aws.b.500k.cpu-pct} & \val{aws.b.500k.rss} & \val{aws.b.500k.inst-s} & \val{aws.b.500k.usd} & \val{aws.b.500k.usd-mrow} & \val{aws.b.500k.rows-usd} \\
+C1 & \val{aws.c1.500k.cpu-mrow} & \val{aws.c1.500k.cpu-pct} & \val{aws.c1.500k.rss} & \val{aws.c1.500k.inst-s} & \val{aws.c1.500k.usd} & \val{aws.c1.500k.usd-mrow} & \val{aws.c1.500k.rows-usd} \\
+C2 & \val{aws.c2.500k.cpu-mrow} & \val{aws.c2.500k.cpu-pct} & \val{aws.c2.500k.rss} & \val{aws.c2.500k.inst-s} & \val{aws.c2.500k.usd} & \val{aws.c2.500k.usd-mrow} & \val{aws.c2.500k.rows-usd} \\
+C3 & \val{aws.c3.500k.cpu-mrow} & \val{aws.c3.500k.cpu-pct} & \val{aws.c3.500k.rss} & \val{aws.c3.500k.inst-s} & \val{aws.c3.500k.usd} & \val{aws.c3.500k.usd-mrow} & \val{aws.c3.500k.rows-usd} \\
+D & \val{aws.d.500k.cpu-mrow} & \val{aws.d.500k.cpu-pct} & \val{aws.d.500k.rss} & \val{aws.d.500k.inst-s} & \val{aws.d.500k.usd} & \val{aws.d.500k.usd-mrow} & \val{aws.d.500k.rows-usd} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Cost = worker instance-seconds $\times$ 0.10175 USD per hour $/$ 3600. It leaves out the database host, the coordinator, storage, queue requests, network traffic and start-up time.}
+\end{table}

@@ -1,0 +1,30 @@
+\section{Problem Statement and Research Questions}\label{sec:problem}
+
+\subsection{Use case}
+The user is a customs analyst at a port of entry. Each day the analyst receives a file of declarations and has time to examine only some of them. The system must (i) reject records that cannot be processed and say why, (ii) assign a risk score to every valid declaration, (iii) order the declarations so that the analyst starts with the most unusual ones, and (iv) show the quantities behind the score, that is, the declared price per kilogram and the freight charge next to their reference values. The system supports the decision. It does not take it: a high score means that a declaration is unusual, not that it is fraudulent.
+
+Three anomaly patterns are considered: a declared value that is too low (undervaluation), one that is too high (overvaluation), and an inflated freight charge.
+
+\subsection{Formal statement}
+Let $x_1,\dots,x_n$ be the valid declarations and $s(x_i)\in\mathbb{R}$ a risk score. A \emph{threshold rule} flags $x_i$ if $s(x_i)\ge t$. A \emph{capacity rule} inspects the $k$ declarations with the highest scores, where $k/n$ is the inspection rate. We evaluate both rules, because the first describes the application and the second describes an administration with a fixed number of inspectors. For the infrastructure, let $T(c,n)$ be the time between the release of $n$ declarations to a configuration $c$ and the commit of the last scored record. We study $T$, its division into stages, and the processor time, memory and cost used to reach it.
+
+\subsection{Measurable research questions}
+\Cref{tab:questions} divides the questions of the brief into parts that an experiment or a description of the system can answer.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Research questions, evidence and place in the report}\label{tab:questions}
+\begin{tabularx}{\textwidth}{l Y Y l}
+\toprule
+ & Question & Evidence & Section \\
+\midrule
+RQ1 & How can virtualized infrastructure support the processing of trade-related data? & Working deployment, correctness of stored rows, recovery after a worker failure, deployment time & \ref{sec:arch}, \ref{sec:res-function}, \ref{sec:res-recovery} \\
+RQ2a & How can AI models be integrated into the decision-support architecture? & Architecture, scoring service, model speed and size & \ref{sec:arch}, \ref{sec:res-speed} \\
+RQ2b & How well do the integrated models rank anomalous declarations? & Held-out tests, ablation, seeds, sweeps & \ref{sec:res-model} \\
+RQ3a & How does the division of the same resources among workers affect time and resource use? & E1 & \ref{sec:res-volume} \\
+RQ3b & What overhead do Docker and KVM add to native execution, and where? & E2 & \ref{sec:res-overhead} \\
+RQ3c & How does throughput change with more workers? & E3, AWS scenarios C1--C3 & \ref{sec:res-scaling} \\
+RQ3d & What do queue-based dispatch and automatic scaling change on AWS? & AWS scenarios B, C1, C3, D & \ref{sec:res-aws} \\
+\bottomrule
+\end{tabularx}
+\end{table}

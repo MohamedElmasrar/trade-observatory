@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Overhead of Docker and KVM relative to native execution (completion time)}\label{tab:overhead}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l r rrrrrr}
+\toprule
+Config. & Rows & Difference (s) & Overhead (\%) & 95\% CI low & 95\% CI high & $p$ (Mann--Whitney) & Cliff's $\delta$ \\
+\midrule
+Docker & 10\,000 & \val{over.docker.10k.diff} & \val{over.docker.10k.paired-pct} & \val{over.docker.10k.paired-pct-low} & \val{over.docker.10k.paired-pct-high} & \val{over.docker.10k.mwu-p} & \val{over.docker.10k.cliff} \\
+Docker & 50\,000 & \val{over.docker.50k.diff} & \val{over.docker.50k.paired-pct} & \val{over.docker.50k.paired-pct-low} & \val{over.docker.50k.paired-pct-high} & \val{over.docker.50k.mwu-p} & \val{over.docker.50k.cliff} \\
+Docker & 100\,000 & \val{over.docker.100k.diff} & \val{over.docker.100k.paired-pct} & \val{over.docker.100k.paired-pct-low} & \val{over.docker.100k.paired-pct-high} & \val{over.docker.100k.mwu-p} & \val{over.docker.100k.cliff} \\
+Docker & 500\,000 & \val{over.docker.500k.diff} & \val{over.docker.500k.paired-pct} & \val{over.docker.500k.paired-pct-low} & \val{over.docker.500k.paired-pct-high} & \val{over.docker.500k.mwu-p} & \val{over.docker.500k.cliff} \\
+\addlinespace
+KVM & 10\,000 & \val{over.kvm.10k.diff} & \val{over.kvm.10k.paired-pct} & \val{over.kvm.10k.paired-pct-low} & \val{over.kvm.10k.paired-pct-high} & \val{over.kvm.10k.mwu-p} & \val{over.kvm.10k.cliff} \\
+KVM & 50\,000 & \val{over.kvm.50k.diff} & \val{over.kvm.50k.paired-pct} & \val{over.kvm.50k.paired-pct-low} & \val{over.kvm.50k.paired-pct-high} & \val{over.kvm.50k.mwu-p} & \val{over.kvm.50k.cliff} \\
+KVM & 100\,000 & \val{over.kvm.100k.diff} & \val{over.kvm.100k.paired-pct} & \val{over.kvm.100k.paired-pct-low} & \val{over.kvm.100k.paired-pct-high} & \val{over.kvm.100k.mwu-p} & \val{over.kvm.100k.cliff} \\
+KVM & 500\,000 & \val{over.kvm.500k.diff} & \val{over.kvm.500k.paired-pct} & \val{over.kvm.500k.paired-pct-low} & \val{over.kvm.500k.paired-pct-high} & \val{over.kvm.500k.mwu-p} & \val{over.kvm.500k.cliff} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Overhead is the geometric mean of the ten ratios formed within each repetition, minus one. The confidence interval (CI) uses the $t$ distribution on the logarithms of these ratios.}
+\end{table}

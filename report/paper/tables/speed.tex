@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Training time, scoring time and size of the models (one CPU core, 10 repetitions after one warm-up)}\label{tab:speed}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{ll r r rr r}
+\toprule
+Data & Model & \makecell[r]{Training\\rows} & Training (s) & \makecell[r]{Scoring, batch 1\,000\\(ms/1\,000 rows)} & \makecell[r]{Scoring, full batch\\(ms/1\,000 rows)} & Size (KiB) \\
+\midrule
+Project & Isolation Forest & \val{speed.syn.if.rows} & \val{speed.syn.if.train}\,$\pm$\,\val{speed.syn.if.train-sd} & \val{speed.syn.if.b1000} & \val{speed.syn.if.full} & \val{speed.syn.if.size} \\
+Project & Robust z-score & \val{speed.syn.z.rows} & \val{speed.syn.z.train}\,$\pm$\,\val{speed.syn.z.train-sd} & \val{speed.syn.z.b1000} & \val{speed.syn.z.full} & \val{speed.syn.z.size} \\
+Jeong & Isolation Forest & \val{speed.jeong.if.rows} & \val{speed.jeong.if.train}\,$\pm$\,\val{speed.jeong.if.train-sd} & \val{speed.jeong.if.b1000} & \val{speed.jeong.if.full} & \val{speed.jeong.if.size} \\
+Jeong & Robust z-score & \val{speed.jeong.z.rows} & \val{speed.jeong.z.train}\,$\pm$\,\val{speed.jeong.z.train-sd} & \val{speed.jeong.z.b1000} & \val{speed.jeong.z.full} & \val{speed.jeong.z.size} \\
+Jeong & Gradient boosting & \val{speed.jeong.gb.rows} & \val{speed.jeong.gb.train}\,$\pm$\,\val{speed.jeong.gb.train-sd} & \val{speed.jeong.gb.b1000} & \val{speed.jeong.gb.full} & \val{speed.jeong.gb.size} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

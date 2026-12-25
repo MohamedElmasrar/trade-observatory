@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Where the overhead arises: computation and database path at 500\,000 rows}\label{tab:overhead-parts}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rr rr}
+\toprule
+Quantity & Docker (\%) & 95\% CI & KVM (\%) & 95\% CI \\
+\midrule
+Completion time & \val{overpart.docker.total.paired-pct} & [\val{overpart.docker.total.paired-pct-low}, \val{overpart.docker.total.paired-pct-high}] & \val{overpart.kvm.total.paired-pct} & [\val{overpart.kvm.total.paired-pct-low}, \val{overpart.kvm.total.paired-pct-high}] \\
+Computation (read to serialize) & \val{overpart.docker.compute.paired-pct} & [\val{overpart.docker.compute.paired-pct-low}, \val{overpart.docker.compute.paired-pct-high}] & \val{overpart.kvm.compute.paired-pct} & [\val{overpart.kvm.compute.paired-pct-low}, \val{overpart.kvm.compute.paired-pct-high}] \\
+Database stages & \val{overpart.docker.database.paired-pct} & [\val{overpart.docker.database.paired-pct-low}, \val{overpart.docker.database.paired-pct-high}] & \val{overpart.kvm.database.paired-pct} & [\val{overpart.kvm.database.paired-pct-low}, \val{overpart.kvm.database.paired-pct-high}] \\
+Isolation Forest & \val{overpart.docker.iforest.paired-pct} & [\val{overpart.docker.iforest.paired-pct-low}, \val{overpart.docker.iforest.paired-pct-high}] & \val{overpart.kvm.iforest.paired-pct} & [\val{overpart.kvm.iforest.paired-pct-low}, \val{overpart.kvm.iforest.paired-pct-high}] \\
+COPY & \val{overpart.docker.copy.paired-pct} & [\val{overpart.docker.copy.paired-pct-low}, \val{overpart.docker.copy.paired-pct-high}] & \val{overpart.kvm.copy.paired-pct} & [\val{overpart.kvm.copy.paired-pct-low}, \val{overpart.kvm.copy.paired-pct-high}] \\
+Worker CPU & \val{overpart.docker.cpu.paired-pct} & [\val{overpart.docker.cpu.paired-pct-low}, \val{overpart.docker.cpu.paired-pct-high}] & \val{overpart.kvm.cpu.paired-pct} & [\val{overpart.kvm.cpu.paired-pct-low}, \val{overpart.kvm.cpu.paired-pct-high}] \\
+Database CPU & \val{overpart.docker.dbcpu.paired-pct} & [\val{overpart.docker.dbcpu.paired-pct-low}, \val{overpart.docker.dbcpu.paired-pct-high}] & \val{overpart.kvm.dbcpu.paired-pct} & [\val{overpart.kvm.dbcpu.paired-pct-low}, \val{overpart.kvm.dbcpu.paired-pct-high}] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} The three deployments reach the database through different network paths (\cref{tab:deployments}), so computation and database time are compared separately.}
+\end{table}

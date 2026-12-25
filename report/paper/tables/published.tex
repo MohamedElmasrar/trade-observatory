@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Precision on the synthetic Jeong data set: published values and this work, side by side}\label{tab:published}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rr l}
+\toprule
+Model & Precision at 5\% & Precision at 10\% & Source \\
+\midrule
+Logistic Regression & .2759 & .2606 & \cite{jeong2022}, their Table 3 \\
+Random Forest & .3608 & .3420 & \cite{jeong2022}, their Table 3 \\
+CatBoost & .6698 & .5342 & \cite{jeong2022}, their Table 3 \\
+XGBoost & .6745 & .6132 & \cite{jeong2022}, their Table 3 \\
+LightGBM & .7783 & .6462 & \cite{jeong2022}, their Table 3 \\
+\midrule
+Histogram gradient boosting & \val{jeong.gb.top-5-precision} & \val{jeong.gb.top-10-precision} & This work \\
+Without trader identities (post hoc) & \val{jeong.free.top-5-precision} & \val{jeong.free.top-10-precision} & This work \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} The rows are not a ranking. Inputs, encoding, tuning effort and possibly the exact rows differ between the two studies, and \cref{tab:duplicates} limits what our values mean.}
+\end{table}

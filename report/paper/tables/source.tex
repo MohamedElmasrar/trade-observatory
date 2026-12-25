@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{E4. Reading declarations from a CSV file against generating them in memory (one worker, 1 vCPU)}\label{tab:source}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{r rr rrrr}
+\toprule
+Rows & CSV (s) & Generated (s) & Difference (s) & Difference (\%) & $p$ & $\delta$ \\
+\midrule
+10\,000 & \val{e4.csv.10k.mean}\,$\pm$\,\val{e4.csv.10k.sd} & \val{e4.generate.10k.mean}\,$\pm$\,\val{e4.generate.10k.sd} & \val{e4.cmp.10k.diff} & \val{e4.cmp.10k.paired-pct} & \val{e4.cmp.10k.mwu-p} & \val{e4.cmp.10k.cliff} \\
+50\,000 & \val{e4.csv.50k.mean}\,$\pm$\,\val{e4.csv.50k.sd} & \val{e4.generate.50k.mean}\,$\pm$\,\val{e4.generate.50k.sd} & \val{e4.cmp.50k.diff} & \val{e4.cmp.50k.paired-pct} & \val{e4.cmp.50k.mwu-p} & \val{e4.cmp.50k.cliff} \\
+100\,000 & \val{e4.csv.100k.mean}\,$\pm$\,\val{e4.csv.100k.sd} & \val{e4.generate.100k.mean}\,$\pm$\,\val{e4.generate.100k.sd} & \val{e4.cmp.100k.diff} & \val{e4.cmp.100k.paired-pct} & \val{e4.cmp.100k.mwu-p} & \val{e4.cmp.100k.cliff} \\
+500\,000 & \val{e4.csv.500k.mean}\,$\pm$\,\val{e4.csv.500k.sd} & \val{e4.generate.500k.mean}\,$\pm$\,\val{e4.generate.500k.sd} & \val{e4.cmp.500k.diff} & \val{e4.cmp.500k.paired-pct} & \val{e4.cmp.500k.mwu-p} & \val{e4.cmp.500k.cliff} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} The AWS workers generate their rows in memory, so this experiment shows how much of a file-based run they do not contain.}
+\end{table}

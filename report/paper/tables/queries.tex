@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Duration of the dashboard queries by table size (milliseconds, 50 calls each)}\label{tab:queries}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rr rr rr}
+\toprule
+Query & \makecell[r]{10\,000\\median} & p95 & \makecell[r]{100\,000\\median} & p95 & \makecell[r]{500\,000\\median} & p95 \\
+\midrule
+Overview (3 aggregations) & \val{query.overview.10k.median} & \val{query.overview.10k.p95} & \val{query.overview.100k.median} & \val{query.overview.100k.p95} & \val{query.overview.500k.median} & \val{query.overview.500k.p95} \\
+Review queue, all ports & \val{query.risk-all-ports.10k.median} & \val{query.risk-all-ports.10k.p95} & \val{query.risk-all-ports.100k.median} & \val{query.risk-all-ports.100k.p95} & \val{query.risk-all-ports.500k.median} & \val{query.risk-all-ports.500k.p95} \\
+Review queue, one port & \val{query.risk-one-port.10k.median} & \val{query.risk-one-port.10k.p95} & \val{query.risk-one-port.100k.median} & \val{query.risk-one-port.100k.p95} & \val{query.risk-one-port.500k.median} & \val{query.risk-one-port.500k.p95} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{E1. Completion time and throughput by data volume, with the same 4 vCPU and 4 GiB in total (10 repetitions)}\label{tab:e1-time}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{r rrr rrr}
+\toprule
+Rows & X1 time (s) & X2 time (s) & X3 time (s) & X1 (rows/s) & X2 (rows/s) & X3 (rows/s) \\
+\midrule
+10\,000 & \val{x1.10k.total.mean}\,$\pm$\,\val{x1.10k.total.sd} & \val{x2.10k.total.mean}\,$\pm$\,\val{x2.10k.total.sd} & \val{x3.10k.total.mean}\,$\pm$\,\val{x3.10k.total.sd} & \val{x1.10k.throughput.mean} & \val{x2.10k.throughput.mean} & \val{x3.10k.throughput.mean} \\
+50\,000 & \val{x1.50k.total.mean}\,$\pm$\,\val{x1.50k.total.sd} & \val{x2.50k.total.mean}\,$\pm$\,\val{x2.50k.total.sd} & \val{x3.50k.total.mean}\,$\pm$\,\val{x3.50k.total.sd} & \val{x1.50k.throughput.mean} & \val{x2.50k.throughput.mean} & \val{x3.50k.throughput.mean} \\
+100\,000 & \val{x1.100k.total.mean}\,$\pm$\,\val{x1.100k.total.sd} & \val{x2.100k.total.mean}\,$\pm$\,\val{x2.100k.total.sd} & \val{x3.100k.total.mean}\,$\pm$\,\val{x3.100k.total.sd} & \val{x1.100k.throughput.mean} & \val{x2.100k.throughput.mean} & \val{x3.100k.throughput.mean} \\
+500\,000 & \val{x1.500k.total.mean}\,$\pm$\,\val{x1.500k.total.sd} & \val{x2.500k.total.mean}\,$\pm$\,\val{x2.500k.total.sd} & \val{x3.500k.total.mean}\,$\pm$\,\val{x3.500k.total.sd} & \val{x1.500k.throughput.mean} & \val{x2.500k.throughput.mean} & \val{x3.500k.throughput.mean} \\
+2\,000\,000 & \val{x1.2m.total.mean}\,$\pm$\,\val{x1.2m.total.sd} & \val{x2.2m.total.mean}\,$\pm$\,\val{x2.2m.total.sd} & \val{x3.2m.total.mean}\,$\pm$\,\val{x3.2m.total.sd} & \val{x1.2m.throughput.mean} & \val{x2.2m.throughput.mean} & \val{x3.2m.throughput.mean} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Times are mean $\pm$ sample standard deviation. Throughput is the mean over repetitions of rows divided by completion time.}
+\end{table}

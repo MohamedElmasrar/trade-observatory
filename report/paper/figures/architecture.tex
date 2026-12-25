@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=8mm]
+\node[box, minimum width=22mm] (user) {Customs analyst\\(web browser)};
+\node[blue, right=24mm of user, minimum width=33mm] (dash) {\textbf{Dashboard}\\Streamlit\\overview, review queue,\\monitoring, results};
+\node[orange, right=20mm of dash, minimum width=40mm] (api) {\textbf{Backend}\\FastAPI, 2 CPUs, 2\,GiB\\validation, features,\\detectors, SQL queries};
+\node[aqua, below=17mm of api, minimum width=40mm] (db) {\textbf{Database}\\PostgreSQL 17\\table \texttt{declarations}};
+\node[box, below=17mm of dash, minimum width=33mm] (vol) {Named volume\\\texttt{declarations}};
+\node[box, below=17mm of user, minimum width=22mm] (file) {CSV file of\\declarations};
+\draw[flow] (user) -- node[lab, above]{HTTP\\127.0.0.1:8501} (dash);
+\draw[flow] (dash) -- node[lab, above]{REST, JSON\\port 8000} (api);
+\draw[flow, <->] (api) -- node[lab, right]{SQL, COPY\\port 5432} (db);
+\draw[flow, <->] (db) -- (vol);
+\draw[flow] (file.south) -- ++(0,-13mm) -| node[lab, pos=0.25, below]{POST /ingest (127.0.0.1:8000)} ($(api.east)+(6mm,0)$) -- (api.east);
+\begin{scope}[on background layer]\node[zone, fit=(dash)(api)(db)(vol), label={[zlabel]above:Docker Compose project on one host (private bridge network)}] {};\end{scope}
+\end{tikzpicture}

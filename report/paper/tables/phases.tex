@@ -1,0 +1,44 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Ingestion, processing, inference and database time by volume and configuration (worker-seconds, mean $\pm$ standard deviation of 10 repetitions)}\label{tab:phases}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l r rrrr}
+\toprule
+Config. & Rows & Ingestion (s) & Processing (s) & Inference (s) & Database (s) \\
+\midrule
+X1 & 10\,000 & \val{x1.10k.ingestion.mean}\,$\pm$\,\val{x1.10k.ingestion.sd} & \val{x1.10k.processing.mean}\,$\pm$\,\val{x1.10k.processing.sd} & \val{x1.10k.inference.mean}\,$\pm$\,\val{x1.10k.inference.sd} & \val{x1.10k.database.mean}\,$\pm$\,\val{x1.10k.database.sd} \\
+ & 50\,000 & \val{x1.50k.ingestion.mean}\,$\pm$\,\val{x1.50k.ingestion.sd} & \val{x1.50k.processing.mean}\,$\pm$\,\val{x1.50k.processing.sd} & \val{x1.50k.inference.mean}\,$\pm$\,\val{x1.50k.inference.sd} & \val{x1.50k.database.mean}\,$\pm$\,\val{x1.50k.database.sd} \\
+ & 100\,000 & \val{x1.100k.ingestion.mean}\,$\pm$\,\val{x1.100k.ingestion.sd} & \val{x1.100k.processing.mean}\,$\pm$\,\val{x1.100k.processing.sd} & \val{x1.100k.inference.mean}\,$\pm$\,\val{x1.100k.inference.sd} & \val{x1.100k.database.mean}\,$\pm$\,\val{x1.100k.database.sd} \\
+ & 500\,000 & \val{x1.500k.ingestion.mean}\,$\pm$\,\val{x1.500k.ingestion.sd} & \val{x1.500k.processing.mean}\,$\pm$\,\val{x1.500k.processing.sd} & \val{x1.500k.inference.mean}\,$\pm$\,\val{x1.500k.inference.sd} & \val{x1.500k.database.mean}\,$\pm$\,\val{x1.500k.database.sd} \\
+ & 2\,000\,000 & \val{x1.2m.ingestion.mean}\,$\pm$\,\val{x1.2m.ingestion.sd} & \val{x1.2m.processing.mean}\,$\pm$\,\val{x1.2m.processing.sd} & \val{x1.2m.inference.mean}\,$\pm$\,\val{x1.2m.inference.sd} & \val{x1.2m.database.mean}\,$\pm$\,\val{x1.2m.database.sd} \\
+\addlinespace
+X2 & 10\,000 & \val{x2.10k.ingestion.mean}\,$\pm$\,\val{x2.10k.ingestion.sd} & \val{x2.10k.processing.mean}\,$\pm$\,\val{x2.10k.processing.sd} & \val{x2.10k.inference.mean}\,$\pm$\,\val{x2.10k.inference.sd} & \val{x2.10k.database.mean}\,$\pm$\,\val{x2.10k.database.sd} \\
+ & 50\,000 & \val{x2.50k.ingestion.mean}\,$\pm$\,\val{x2.50k.ingestion.sd} & \val{x2.50k.processing.mean}\,$\pm$\,\val{x2.50k.processing.sd} & \val{x2.50k.inference.mean}\,$\pm$\,\val{x2.50k.inference.sd} & \val{x2.50k.database.mean}\,$\pm$\,\val{x2.50k.database.sd} \\
+ & 100\,000 & \val{x2.100k.ingestion.mean}\,$\pm$\,\val{x2.100k.ingestion.sd} & \val{x2.100k.processing.mean}\,$\pm$\,\val{x2.100k.processing.sd} & \val{x2.100k.inference.mean}\,$\pm$\,\val{x2.100k.inference.sd} & \val{x2.100k.database.mean}\,$\pm$\,\val{x2.100k.database.sd} \\
+ & 500\,000 & \val{x2.500k.ingestion.mean}\,$\pm$\,\val{x2.500k.ingestion.sd} & \val{x2.500k.processing.mean}\,$\pm$\,\val{x2.500k.processing.sd} & \val{x2.500k.inference.mean}\,$\pm$\,\val{x2.500k.inference.sd} & \val{x2.500k.database.mean}\,$\pm$\,\val{x2.500k.database.sd} \\
+ & 2\,000\,000 & \val{x2.2m.ingestion.mean}\,$\pm$\,\val{x2.2m.ingestion.sd} & \val{x2.2m.processing.mean}\,$\pm$\,\val{x2.2m.processing.sd} & \val{x2.2m.inference.mean}\,$\pm$\,\val{x2.2m.inference.sd} & \val{x2.2m.database.mean}\,$\pm$\,\val{x2.2m.database.sd} \\
+\addlinespace
+X3 & 10\,000 & \val{x3.10k.ingestion.mean}\,$\pm$\,\val{x3.10k.ingestion.sd} & \val{x3.10k.processing.mean}\,$\pm$\,\val{x3.10k.processing.sd} & \val{x3.10k.inference.mean}\,$\pm$\,\val{x3.10k.inference.sd} & \val{x3.10k.database.mean}\,$\pm$\,\val{x3.10k.database.sd} \\
+ & 50\,000 & \val{x3.50k.ingestion.mean}\,$\pm$\,\val{x3.50k.ingestion.sd} & \val{x3.50k.processing.mean}\,$\pm$\,\val{x3.50k.processing.sd} & \val{x3.50k.inference.mean}\,$\pm$\,\val{x3.50k.inference.sd} & \val{x3.50k.database.mean}\,$\pm$\,\val{x3.50k.database.sd} \\
+ & 100\,000 & \val{x3.100k.ingestion.mean}\,$\pm$\,\val{x3.100k.ingestion.sd} & \val{x3.100k.processing.mean}\,$\pm$\,\val{x3.100k.processing.sd} & \val{x3.100k.inference.mean}\,$\pm$\,\val{x3.100k.inference.sd} & \val{x3.100k.database.mean}\,$\pm$\,\val{x3.100k.database.sd} \\
+ & 500\,000 & \val{x3.500k.ingestion.mean}\,$\pm$\,\val{x3.500k.ingestion.sd} & \val{x3.500k.processing.mean}\,$\pm$\,\val{x3.500k.processing.sd} & \val{x3.500k.inference.mean}\,$\pm$\,\val{x3.500k.inference.sd} & \val{x3.500k.database.mean}\,$\pm$\,\val{x3.500k.database.sd} \\
+ & 2\,000\,000 & \val{x3.2m.ingestion.mean}\,$\pm$\,\val{x3.2m.ingestion.sd} & \val{x3.2m.processing.mean}\,$\pm$\,\val{x3.2m.processing.sd} & \val{x3.2m.inference.mean}\,$\pm$\,\val{x3.2m.inference.sd} & \val{x3.2m.database.mean}\,$\pm$\,\val{x3.2m.database.sd} \\
+\addlinespace
+Native & 10\,000 & \val{native.10k.ingestion.mean}\,$\pm$\,\val{native.10k.ingestion.sd} & \val{native.10k.processing.mean}\,$\pm$\,\val{native.10k.processing.sd} & \val{native.10k.inference.mean}\,$\pm$\,\val{native.10k.inference.sd} & \val{native.10k.database.mean}\,$\pm$\,\val{native.10k.database.sd} \\
+ & 50\,000 & \val{native.50k.ingestion.mean}\,$\pm$\,\val{native.50k.ingestion.sd} & \val{native.50k.processing.mean}\,$\pm$\,\val{native.50k.processing.sd} & \val{native.50k.inference.mean}\,$\pm$\,\val{native.50k.inference.sd} & \val{native.50k.database.mean}\,$\pm$\,\val{native.50k.database.sd} \\
+ & 100\,000 & \val{native.100k.ingestion.mean}\,$\pm$\,\val{native.100k.ingestion.sd} & \val{native.100k.processing.mean}\,$\pm$\,\val{native.100k.processing.sd} & \val{native.100k.inference.mean}\,$\pm$\,\val{native.100k.inference.sd} & \val{native.100k.database.mean}\,$\pm$\,\val{native.100k.database.sd} \\
+ & 500\,000 & \val{native.500k.ingestion.mean}\,$\pm$\,\val{native.500k.ingestion.sd} & \val{native.500k.processing.mean}\,$\pm$\,\val{native.500k.processing.sd} & \val{native.500k.inference.mean}\,$\pm$\,\val{native.500k.inference.sd} & \val{native.500k.database.mean}\,$\pm$\,\val{native.500k.database.sd} \\
+\addlinespace
+Docker & 10\,000 & \val{docker.10k.ingestion.mean}\,$\pm$\,\val{docker.10k.ingestion.sd} & \val{docker.10k.processing.mean}\,$\pm$\,\val{docker.10k.processing.sd} & \val{docker.10k.inference.mean}\,$\pm$\,\val{docker.10k.inference.sd} & \val{docker.10k.database.mean}\,$\pm$\,\val{docker.10k.database.sd} \\
+ & 50\,000 & \val{docker.50k.ingestion.mean}\,$\pm$\,\val{docker.50k.ingestion.sd} & \val{docker.50k.processing.mean}\,$\pm$\,\val{docker.50k.processing.sd} & \val{docker.50k.inference.mean}\,$\pm$\,\val{docker.50k.inference.sd} & \val{docker.50k.database.mean}\,$\pm$\,\val{docker.50k.database.sd} \\
+ & 100\,000 & \val{docker.100k.ingestion.mean}\,$\pm$\,\val{docker.100k.ingestion.sd} & \val{docker.100k.processing.mean}\,$\pm$\,\val{docker.100k.processing.sd} & \val{docker.100k.inference.mean}\,$\pm$\,\val{docker.100k.inference.sd} & \val{docker.100k.database.mean}\,$\pm$\,\val{docker.100k.database.sd} \\
+ & 500\,000 & \val{docker.500k.ingestion.mean}\,$\pm$\,\val{docker.500k.ingestion.sd} & \val{docker.500k.processing.mean}\,$\pm$\,\val{docker.500k.processing.sd} & \val{docker.500k.inference.mean}\,$\pm$\,\val{docker.500k.inference.sd} & \val{docker.500k.database.mean}\,$\pm$\,\val{docker.500k.database.sd} \\
+\addlinespace
+KVM & 10\,000 & \val{kvm.10k.ingestion.mean}\,$\pm$\,\val{kvm.10k.ingestion.sd} & \val{kvm.10k.processing.mean}\,$\pm$\,\val{kvm.10k.processing.sd} & \val{kvm.10k.inference.mean}\,$\pm$\,\val{kvm.10k.inference.sd} & \val{kvm.10k.database.mean}\,$\pm$\,\val{kvm.10k.database.sd} \\
+ & 50\,000 & \val{kvm.50k.ingestion.mean}\,$\pm$\,\val{kvm.50k.ingestion.sd} & \val{kvm.50k.processing.mean}\,$\pm$\,\val{kvm.50k.processing.sd} & \val{kvm.50k.inference.mean}\,$\pm$\,\val{kvm.50k.inference.sd} & \val{kvm.50k.database.mean}\,$\pm$\,\val{kvm.50k.database.sd} \\
+ & 100\,000 & \val{kvm.100k.ingestion.mean}\,$\pm$\,\val{kvm.100k.ingestion.sd} & \val{kvm.100k.processing.mean}\,$\pm$\,\val{kvm.100k.processing.sd} & \val{kvm.100k.inference.mean}\,$\pm$\,\val{kvm.100k.inference.sd} & \val{kvm.100k.database.mean}\,$\pm$\,\val{kvm.100k.database.sd} \\
+ & 500\,000 & \val{kvm.500k.ingestion.mean}\,$\pm$\,\val{kvm.500k.ingestion.sd} & \val{kvm.500k.processing.mean}\,$\pm$\,\val{kvm.500k.processing.sd} & \val{kvm.500k.inference.mean}\,$\pm$\,\val{kvm.500k.inference.sd} & \val{kvm.500k.database.mean}\,$\pm$\,\val{kvm.500k.database.sd} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Each value sums the stage over all chunks of a run. With several workers the sum is worker-seconds, not elapsed time. Ingestion = read + validate; processing = features + serialize; inference = Isolation Forest + z-score; database = claim + copy + mark + commit.}
+\end{table}

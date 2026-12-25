@@ -1,0 +1,18 @@
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\foreach \x/\t in {0/Native,5.6/Docker,11.2/KVM} \node[font=\footnotesize\bfseries] at (\x,5.1) {\t};
+\foreach \x in {0,5.6,11.2} {
+  \node[aqua, minimum width=42mm] at (\x,4.35) {Worker process (Python 3.12.13)};
+  \node[box, minimum width=42mm, fill=black!5] at (\x,0.55) {Host kernel 7.0.0};
+  \node[box, minimum width=42mm, fill=black!12] at (\x,-0.4) {Processors 0 and 2};
+}
+\node[box, minimum width=42mm, minimum height=22mm] at (0,2.55) {systemd scope\\CPU quota 200\,\%, 4\,GiB\\\\Ubuntu 24.04 C library\\loaded explicitly};
+\node[blue, minimum width=42mm, minimum height=22mm] at (5.6,2.55) {Container (Ubuntu 24.04)\\\texttt{-{}-cpus 2 -{}-memory 4g}\\\\namespaces and\\control groups};
+\node[orange, minimum width=42mm, minimum height=22mm] at (11.2,2.55) {Guest: Ubuntu 24.04,\\kernel 6.8.0, 2 vCPUs, 4\,GiB\\\\QEMU 10.2.1 with KVM,\\I/O threads on processors 14, 15};
+\foreach \x/\p in {0/{Host address, destination\\address translation (DNAT) $\rightarrow$ bridge},5.6/{Virtual Ethernet pair\\$\rightarrow$ bridge},11.2/{virtio-net $\rightarrow$ tap0 (vhost-net)\\$\rightarrow$ DNAT $\rightarrow$ bridge}} {
+  \node[box, dashed, minimum width=42mm] (p\x) at (\x,-2.2) {\p};
+  \draw[flow] (\x,-0.82) -- (\x,-1.72);
+}
+\node[yellow, minimum width=158mm] (db) at (5.6,-3.7) {The same PostgreSQL 17 container on processors 8--11};
+\foreach \x in {0,5.6,11.2} \draw[flow] (\x,-2.65) -- (\x,-3.28);
+\node[lab, anchor=east] at (-2.8,-2.2) {Path to the\\database};
+\end{tikzpicture}

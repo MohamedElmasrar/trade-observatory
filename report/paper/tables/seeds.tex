@@ -1,0 +1,33 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Variation over ten random seeds (validation data)}\label{tab:seeds}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lll rrrr}
+\toprule
+Data & Model & Metric & Mean & SD & Min & Max \\
+\midrule
+Project & Isolation Forest & F1 & \val{seeds.project.if.f1.mean} & \val{seeds.project.if.f1.sd} & \val{seeds.project.if.f1.min} & \val{seeds.project.if.f1.max} \\
+Project & Isolation Forest & ROC-AUC & \val{seeds.project.if.roc-auc.mean} & \val{seeds.project.if.roc-auc.sd} & \val{seeds.project.if.roc-auc.min} & \val{seeds.project.if.roc-auc.max} \\
+Project & Isolation Forest & PR-AUC & \val{seeds.project.if.pr-auc.mean} & \val{seeds.project.if.pr-auc.sd} & \val{seeds.project.if.pr-auc.min} & \val{seeds.project.if.pr-auc.max} \\
+Project & Isolation Forest & P@4\% & \val{seeds.project.if.precision-top4.mean} & \val{seeds.project.if.precision-top4.sd} & \val{seeds.project.if.precision-top4.min} & \val{seeds.project.if.precision-top4.max} \\
+\addlinespace
+Project & Robust z-score & F1 & \val{seeds.project.z.f1.mean} & \val{seeds.project.z.f1.sd} & \val{seeds.project.z.f1.min} & \val{seeds.project.z.f1.max} \\
+Project & Robust z-score & ROC-AUC & \val{seeds.project.z.roc-auc.mean} & \val{seeds.project.z.roc-auc.sd} & \val{seeds.project.z.roc-auc.min} & \val{seeds.project.z.roc-auc.max} \\
+Project & Robust z-score & PR-AUC & \val{seeds.project.z.pr-auc.mean} & \val{seeds.project.z.pr-auc.sd} & \val{seeds.project.z.pr-auc.min} & \val{seeds.project.z.pr-auc.max} \\
+Project & Robust z-score & P@4\% & \val{seeds.project.z.precision-top4.mean} & \val{seeds.project.z.precision-top4.sd} & \val{seeds.project.z.precision-top4.min} & \val{seeds.project.z.precision-top4.max} \\
+\addlinespace
+Jeong & Gradient boosting & F1 & \val{seeds.jeong.gb.f1.mean} & \val{seeds.jeong.gb.f1.sd} & \val{seeds.jeong.gb.f1.min} & \val{seeds.jeong.gb.f1.max} \\
+Jeong & Gradient boosting & ROC-AUC & \val{seeds.jeong.gb.roc-auc.mean} & \val{seeds.jeong.gb.roc-auc.sd} & \val{seeds.jeong.gb.roc-auc.min} & \val{seeds.jeong.gb.roc-auc.max} \\
+Jeong & Gradient boosting & PR-AUC & \val{seeds.jeong.gb.pr-auc.mean} & \val{seeds.jeong.gb.pr-auc.sd} & \val{seeds.jeong.gb.pr-auc.min} & \val{seeds.jeong.gb.pr-auc.max} \\
+Jeong & Gradient boosting & P@5\% & \val{seeds.jeong.gb.precision-top5.mean} & \val{seeds.jeong.gb.precision-top5.sd} & \val{seeds.jeong.gb.precision-top5.min} & \val{seeds.jeong.gb.precision-top5.max} \\
+Jeong & Gradient boosting & P@10\% & \val{seeds.jeong.gb.precision-top10.mean} & \val{seeds.jeong.gb.precision-top10.sd} & \val{seeds.jeong.gb.precision-top10.min} & \val{seeds.jeong.gb.precision-top10.max} \\
+\addlinespace
+Jeong & Isolation Forest & F1 & \val{seeds.jeong.if.f1.mean} & \val{seeds.jeong.if.f1.sd} & \val{seeds.jeong.if.f1.min} & \val{seeds.jeong.if.f1.max} \\
+Jeong & Isolation Forest & ROC-AUC & \val{seeds.jeong.if.roc-auc.mean} & \val{seeds.jeong.if.roc-auc.sd} & \val{seeds.jeong.if.roc-auc.min} & \val{seeds.jeong.if.roc-auc.max} \\
+Jeong & Isolation Forest & PR-AUC & \val{seeds.jeong.if.pr-auc.mean} & \val{seeds.jeong.if.pr-auc.sd} & \val{seeds.jeong.if.pr-auc.min} & \val{seeds.jeong.if.pr-auc.max} \\
+Jeong & Isolation Forest & P@5\% & \val{seeds.jeong.if.precision-top5.mean} & \val{seeds.jeong.if.precision-top5.sd} & \val{seeds.jeong.if.precision-top5.min} & \val{seeds.jeong.if.precision-top5.max} \\
+Jeong & Isolation Forest & P@10\% & \val{seeds.jeong.if.precision-top10.mean} & \val{seeds.jeong.if.precision-top10.sd} & \val{seeds.jeong.if.precision-top10.min} & \val{seeds.jeong.if.precision-top10.max} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Project data: each seed changes both the training and the evaluation sample; the harness recorded precision at 4\% inspection there. Jeong data: the data are fixed and only the model seed changes. F1 on the Jeong data uses the best threshold of each fit.}
+\end{table}
