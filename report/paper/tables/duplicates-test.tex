@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Post hoc check: test rows of the Jeong data whose content already appears in the training months, and the scores of boosting on the remaining rows}\label{tab:duplicates-test}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l rrrr rrrrr}
+\toprule
+Columns compared & \makecell[r]{Repeated\\rows} & \makecell[r]{Share\\(\%)} & \makecell[r]{Fraud\\rate} & \makecell[r]{Same\\label (\%)} & \makecell[r]{Remaining\\rows} & \makecell[r]{Fraud\\rate} & PR-AUC & P@5\% & P@10\% \\
+\midrule
+Product code, net mass and item price & \val{dupt.price.rows} & \val{dupt.price.share} & \val{dupt.price.fraud-rate} & \val{dupt.price.label-agreement-with-training} & \val{dupt.price.remaining-rows} & \val{dupt.price.remaining-fraud-rate} & \val{dupt.price.pr-auc-without-them} & \val{dupt.price.remaining-precision-top5} & \val{dupt.price.remaining-precision-top10} \\
+The same, zero prices left out & \val{dupt.nonzero.rows} & \val{dupt.nonzero.share} & \val{dupt.nonzero.fraud-rate} & \val{dupt.nonzero.label-agreement-with-training} & \val{dupt.nonzero.remaining-rows} & \val{dupt.nonzero.remaining-fraud-rate} & \val{dupt.nonzero.pr-auc-without-them} & \val{dupt.nonzero.remaining-precision-top5} & \val{dupt.nonzero.remaining-precision-top10} \\
+All columns except identifiers and date & \val{dupt.nodate.rows} & \val{dupt.nodate.share} & \val{dupt.nodate.fraud-rate} & \val{dupt.nodate.label-agreement-with-training} & \val{dupt.nodate.remaining-rows} & \val{dupt.nodate.remaining-fraud-rate} & \val{dupt.nodate.pr-auc-without-them} & \val{dupt.nodate.remaining-precision-top5} & \val{dupt.nodate.remaining-precision-top10} \\
+All columns except identifiers & \val{dupt.full.rows} & \val{dupt.full.share} & \val{dupt.full.fraud-rate} & \val{dupt.full.label-agreement-with-training} & \val{dupt.full.remaining-rows} & \val{dupt.full.remaining-fraud-rate} & \val{dupt.full.pr-auc-without-them} & \val{dupt.full.remaining-precision-top5} & \val{dupt.full.remaining-precision-top10} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} The last five columns describe the remaining rows. The check reads the saved test scores of the chosen model; nothing was trained or scored again. P@$k$: precision when a share $k$ of the remaining rows is inspected. An empty value (--) means that no row matched.}
+\end{table}

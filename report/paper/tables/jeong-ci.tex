@@ -13,10 +13,10 @@ Recall at 10\% & [\val{jeong.ci.gb.recall-top10.low}, \val{jeong.ci.gb.recall-to
 Precision & [\val{jeong.ci.gb.precision.low}, \val{jeong.ci.gb.precision.high}] & [\val{jeong.ci.free.precision.low}, \val{jeong.ci.free.precision.high}] & [\val{jeong.ci.if.precision.low}, \val{jeong.ci.if.precision.high}] & [\val{jeong.ci.z.precision.low}, \val{jeong.ci.z.precision.high}] \\
 Recall & [\val{jeong.ci.gb.recall.low}, \val{jeong.ci.gb.recall.high}] & [\val{jeong.ci.free.recall.low}, \val{jeong.ci.free.recall.high}] & [\val{jeong.ci.if.recall.low}, \val{jeong.ci.if.recall.high}] & [\val{jeong.ci.z.recall.low}, \val{jeong.ci.z.recall.high}] \\
 F1 & [\val{jeong.ci.gb.f1.low}, \val{jeong.ci.gb.f1.high}] & [\val{jeong.ci.free.f1.low}, \val{jeong.ci.free.f1.high}] & [\val{jeong.ci.if.f1.low}, \val{jeong.ci.if.f1.high}] & [\val{jeong.ci.z.f1.low}, \val{jeong.ci.z.f1.high}] \\
-MCC & [\val{jeong.ci.gb.mcc.low}, \val{jeong.ci.gb.mcc.high}] & [\val{jeong.ci.free.mcc.low}, \val{jeong.ci.free.mcc.high}] & [\val{jeong.ci.if.mcc.low}, \val{jeong.ci.if.mcc.high}] & [\val{jeong.ci.z.mcc.low}, \val{jeong.ci.z.mcc.high}] \\
+MCC & [\val{jeong.ci.gb.mcc.low}, \val{jeong.ci.gb.mcc.high}] & [\val{jeong.ci.free.mcc.low}, \val{jeong.ci.free.mcc.high}] & [\val{jeong.ci.if.mcc.low}, \val{jeong.ci.if.mcc.high}] & -- \\
 ROC-AUC & [\val{jeong.ci.gb.roc-auc.low}, \val{jeong.ci.gb.roc-auc.high}] & [\val{jeong.ci.free.roc-auc.low}, \val{jeong.ci.free.roc-auc.high}] & [\val{jeong.ci.if.roc-auc.low}, \val{jeong.ci.if.roc-auc.high}] & [\val{jeong.ci.z.roc-auc.low}, \val{jeong.ci.z.roc-auc.high}] \\
 PR-AUC & [\val{jeong.ci.gb.pr-auc.low}, \val{jeong.ci.gb.pr-auc.high}] & [\val{jeong.ci.free.pr-auc.low}, \val{jeong.ci.free.pr-auc.high}] & [\val{jeong.ci.if.pr-auc.low}, \val{jeong.ci.if.pr-auc.high}] & [\val{jeong.ci.z.pr-auc.low}, \val{jeong.ci.z.pr-auc.high}] \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} 2\,000 resamples of the test rows. The intervals describe sampling error of the test months only, not the variation between training runs. The z-score flags every row at its threshold, so its MCC is undefined; the program recorded 0.}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} 2\,000 resamples of the test rows. The intervals describe sampling error of the test months only, not the variation between training runs. --: undefined, because the z-score flags every row at its threshold.}
 \end{table}

@@ -1,6 +1,7 @@
 """Post hoc checks requested after the test set had been scored. No model or threshold changes.
 
-Usage: posthoc.py --out DIR
+Usage: posthoc.py --out DIR                  fits on training and validation data, repeated validation rows
+       posthoc.py --out DIR --test-repeats   repeated test rows; writes posthoc_test_repeats.json only
 Fits use training and validation data only. The bootstrap reads the saved test scores; nothing is scored again.
 """
 
@@ -13,15 +14,15 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from models import DATA, HIGH, IDENTITY_FREE, LOW, NUMBERS, best_f1, jeong_data, metrics, summary, validation_scores
+from models import DATA, HIGH, IDENTITY_FREE, LOW, NUMBERS, best_f1, jeong_data, load, metrics, summary, top_k, validation_scores
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 DERIVED = ["log_unit_price", "log_price_ratio"]
 
 
-def duplicates(scores, truth):
-    """Validation rows whose content already appears in the training months."""
-    train, valid = (pd.read_csv(DATA / f"{s}.csv", dtype={"HS6 Code": str}) for s in ("train", "valid"))
+def duplicates(scores, truth, split="valid"):
+    """Rows of a later split whose content already appears in the training months."""
+    train, valid = (pd.read_csv(DATA / f"{s}.csv", dtype={"HS6 Code": str}) for s in ("train", split))
     labels, ids = ["Fraud", "Critical Fraud"], ["Declaration ID", *HIGH[:4]]
     content = [c for c in train.columns if c not in [*ids, *labels, "Date"]]
     out = {}
@@ -40,7 +41,20 @@ def duplicates(scores, truth):
         out[name] = dict(rows=int(hit.sum()), share=float(hit.mean()), fraud_rate=float(truth[hit].mean()) if hit.any() else None,
                          label_agreement_with_training=None if agree is None else float(agree),
                          pr_auc_without_them=average_precision_score(truth[~hit], scores[~hit]))
+        if split == "test":
+            out[name].update(remaining_rows=int((~hit).sum()), remaining_fraud_rate=float(truth[~hit].mean()),
+                             **{f"remaining_precision_top{100 * s:.0f}": top_k(truth[~hit], scores[~hit], s)["precision"] for s in (0.05, 0.10)})
     return out
+
+
+def test_repeats(out):
+    """Same check on the test months. Reads the saved test scores; no model is fitted and nothing is scored."""
+    saved, (_, truth) = np.load(out / "jeong_test_scores.npz"), load("test")
+    assert np.array_equal(saved["truth"], truth), "the saved scores are not in the order of the test file"
+    result = dict(label="post hoc: run after the test set had been scored, on the saved test scores; no model or threshold changed",
+                  model="Gradient boosting (chosen model)", reference="training months (1-12)",
+                  duplicate_test_rows=duplicates(saved["Gradient_boosting"], truth, "test"))
+    (out / "posthoc_test_repeats.json").write_text(json.dumps(result, indent=1))
 
 
 def paired_bootstrap(out, n=2000):
@@ -104,5 +118,7 @@ def main(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--test-repeats", action="store_true")
+    args = parser.parse_args()
     os.sched_setaffinity(0, range(0, 16, 2))
-    main(parser.parse_args().out)
+    (test_repeats if args.test_repeats else main)(args.out)

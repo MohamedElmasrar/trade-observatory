@@ -1,0 +1,51 @@
+{
+ "label": "post hoc: run after the test set had been scored, on the saved test scores; no model or threshold changed",
+ "model": "Gradient boosting (chosen model)",
+ "reference": "training months (1-12)",
+ "duplicate_test_rows": {
+  "all columns except identifiers": {
+   "rows": 0,
+   "share": 0.0,
+   "fraud_rate": null,
+   "label_agreement_with_training": null,
+   "pr_auc_without_them": 0.7834452348318625,
+   "remaining_rows": 8481,
+   "remaining_fraud_rate": 0.2163659945761113,
+   "remaining_precision_top5": 0.964622641509434,
+   "remaining_precision_top10": 0.9033018867924528
+  },
+  "all columns except identifiers and date": {
+   "rows": 561,
+   "share": 0.06614785992217899,
+   "fraud_rate": 0.16042780748663102,
+   "label_agreement_with_training": 0.9750445632798574,
+   "pr_auc_without_them": 0.7755441774788608,
+   "remaining_rows": 7920,
+   "remaining_fraud_rate": 0.22032828282828282,
+   "remaining_precision_top5": 0.9621212121212122,
+   "remaining_precision_top10": 0.8977272727272727
+  },
+  "HS6 code, net mass and item price": {
+   "rows": 7035,
+   "share": 0.8295012380615493,
+   "fraud_rate": 0.2187633262260128,
+   "label_agreement_with_training": 0.9678749111584932,
+   "pr_auc_without_them": 0.24441157422745335,
+   "remaining_rows": 1446,
+   "remaining_fraud_rate": 0.20470262793914246,
+   "remaining_precision_top5": 0.25,
+   "remaining_precision_top10": 0.2689655172413793
+  },
+  "same, zero prices left out": {
+   "rows": 6970,
+   "share": 0.8218370475179814,
+   "fraud_rate": 0.2187948350071736,
+   "label_agreement_with_training": 0.9682926829268292,
+   "pr_auc_without_them": 0.2699896411739863,
+   "remaining_rows": 1511,
+   "remaining_fraud_rate": 0.20516214427531437,
+   "remaining_precision_top5": 0.3026315789473684,
+   "remaining_precision_top10": 0.2980132450331126
+  }
+ }
+}

@@ -115,6 +115,8 @@ for key, label in STAGES:
         cells += [local(c, "500k", "stage-" + key, "ms", f"{key}_ms_per_chunk", "mean", f"{label}, mean per chunk", CHUNKS),
                   local(c, "500k", "share-" + key, "%", f"{key}_share_pct", "mean", f"{label}, share of the ten stages", CHUNKS)]
     rows.append([label, *cells])
+for key, label in (("features", "Compute features"), ("serialize", "Serialize")):  # used in the text of E1
+    local("x1", "500k", "stage-" + key, "ms", f"{key}_ms_per_chunk", "mean", f"{label}, mean per chunk", CHUNKS)
 table("stages", "E2. Duration of the ten stages per 2\\,500-row chunk at 500\\,000 rows", "l rr rr rr",
       ["Stage", "Native (ms)", "(\\%)", "Docker (ms)", "(\\%)", "KVM (ms)", "(\\%)"], rows)
 
@@ -209,7 +211,7 @@ for label, name, unit, field, src in [
             cells.append(local(c, "500k", name, unit, field, "mean", label, src))
     rows.append([label, *cells])
 table("io", "E2. Storage, network and start-up measurements at 500\\,000 rows (means)", "l rrr", ["Measurement", "Native", "Docker", "KVM"], rows,
-      "Host drive writes are counters of the whole drive, so they contain other processes. The round trip is the time of 200 \\texttt{SELECT 1} statements measured by each worker at start. \\emph{Start until worker ready} runs from the command that starts the environment to the moment when the coordinator, which checks every 20\\,ms, finds the worker registered in the database. \\emph{Loading of libraries and detector} is the part of it between the import of the project modules and the trained detector. Both are doubtful as a comparison with native execution: the native copy held compiled Python files of the packages and the Docker image did not, so the Docker worker compiled them at every start. The files of the guest were not inspected.")
+      "Host drive writes are counters of the whole drive, so they contain other processes. The round trip is the time of 200 \\texttt{SELECT 1} statements measured by each worker at start. \\emph{Start until worker ready} runs from the command that starts the environment to the moment when the coordinator, which checks every 20\\,ms, finds the worker registered in the database. \\emph{Loading of libraries and detector} is the part of it between the import of the project modules and the trained detector. Both are doubtful as a comparison with native execution: the native copy held compiled Python files of the packages and the Docker image did not, which probably lengthened the loading in Docker. The size of this effect was not recorded, and the files of the guest were not inspected.")
 
 # ---- overhead
 rows = []
@@ -367,6 +369,7 @@ table("aws-sustained", "AWS sustained run: 8\\,000\\,000 rows in 500-row chunks,
 
 # ------------------------------------------------------------ model quality
 TEST, VALID, POST = MODELS + "test.json", MODELS + "validation.json", MODELS + "posthoc.json"
+REPEATS = MODELS + "posthoc_test_repeats.json"
 IF, Z, GB, FREE, ALL = "Isolation Forest", "Robust z-score", "Gradient boosting", "Gradient boosting without trader identities", "Flag everything"
 SHORT = {IF: "if", Z: "z", GB: "gb", FREE: "free", ALL: "all"}
 HEAD = {IF: "Isolation Forest", Z: "Robust z-score", GB: "Boosting", FREE: "\\makecell[r]{Boosting without\\\\identities (post hoc)}", ALL: "\\makecell[r]{Flag\\\\everything}"}
@@ -447,6 +450,8 @@ BOOT = [("precision_top5", "Precision at 5\\%"), ("recall_top5", "Recall at 5\\%
 
 
 def ci(data, part, m, f, label):
+    if data == "jeong" and f == "mcc" and (m == Z or part == "difference_from_reference"):
+        return "--"  # the z-score flags every row at its threshold, so its MCC is undefined; the saved bootstrap holds 0 instead
     s = "syn" if data == "synthetic" else "jeong"
     return "[" + ", ".join(V(f"{s}.{'ci' if part == 'intervals' else 'dz'}.{SHORT[m]}.{f.replace('_', '-')}.{e}", f"{data} test, {m}: {'95% interval' if part == 'intervals' else '95% interval of the difference from the z-score'} of {label.replace(chr(92), '')}, {e}", "score", TEST,
                              f"{data}/bootstrap/{part}/{m}/{f}/{i}") for i, e in enumerate(("low", "high"))) + "]"
@@ -456,7 +461,7 @@ rows = [[t, ci("synthetic", "intervals", IF, f, t), ci("synthetic", "intervals",
 table("syn-ci", "Project data: 95\\% bootstrap intervals and paired differences", "l rrr", ["Metric", "Isolation Forest", "Robust z-score", "\\makecell[r]{Isolation Forest\\\\minus z-score}"], rows,
       "Percentile intervals from 2\\,000 resamples of the test rows. The same resample is used for all models, so the differences are paired. An interval that contains 0 gives no evidence of a difference.")
 rows = [[t, *(ci("jeong", "intervals", m, f, t) for m in (GB, FREE, IF, Z))] for f, t in BOOT]
-table("jeong-ci", "Jeong data: 95\\% bootstrap intervals", "l rrrr", ["Metric", *(HEAD[m] for m in (GB, FREE, IF, Z))], rows, "2\\,000 resamples of the test rows. The intervals describe sampling error of the test months only, not the variation between training runs. The z-score flags every row at its threshold, so its MCC is undefined; the program recorded 0.")
+table("jeong-ci", "Jeong data: 95\\% bootstrap intervals", "l rrrr", ["Metric", *(HEAD[m] for m in (GB, FREE, IF, Z))], rows, "2\\,000 resamples of the test rows. The intervals describe sampling error of the test months only, not the variation between training runs. --: undefined, because the z-score flags every row at its threshold.")
 rows = []
 for f, t in BOOT:
     post = "--"
@@ -466,7 +471,7 @@ for f, t in BOOT:
     rows.append([t, *(ci("jeong", "difference_from_reference", m, f, t) for m in (GB, FREE, IF)), post])
 table("jeong-diff", "Jeong data: paired differences on the test months (95\\% bootstrap intervals)", "l rrr r",
       ["Metric", "\\makecell[r]{Boosting\\\\minus z-score}", "\\makecell[r]{Identity-free\\\\minus z-score}", "\\makecell[r]{Isolation Forest\\\\minus z-score}", "\\makecell[r]{Identity-free minus full\\\\boosting (post hoc)}"], rows,
-      "--: not computed. The last column was computed after the test scores were known, from the saved scores.")
+      "--: not computed, or undefined. The MCC of the z-score is undefined, so no difference from it exists. The last column was computed after the test scores were known, from the saved scores.")
 
 rows = []
 for d, n in (("synthetic", "Project data"), ("jeong", "Jeong data")):
@@ -537,7 +542,17 @@ for name, key, label in (("HS6 code, net mass and item price", "price", "Product
                           for f, u in (("rows", "count"), ("share", "share%"), ("fraud_rate", "score"), ("label_agreement_with_training", "share%"), ("pr_auc_without_them", "score")))])
 table("duplicates", "Post hoc check: validation rows of the Jeong data whose content already appears in the training months", "l rrrr r",
       ["Columns compared", "Rows", "Share (\\%)", "Fraud rate", "\\makecell[r]{Same label as in\\\\training (\\%)}", "\\makecell[r]{PR-AUC without\\\\these rows}"], rows,
-      "PR-AUC is that of the chosen boosting model on the remaining validation rows. An empty value (--) means that no row matched. The check was run after the test set had been scored and does not cover the test months.")
+      "PR-AUC is that of the chosen boosting model on the remaining validation rows. An empty value (--) means that no row matched. The check was run after the test set had been scored. \\Cref{tab:duplicates-test} repeats it for the test months.")
+
+rows = []
+for name, key, label in (("HS6 code, net mass and item price", "price", "Product code, net mass and item price"), ("same, zero prices left out", "nonzero", "The same, zero prices left out"),
+                         ("all columns except identifiers and date", "nodate", "All columns except identifiers and date"), ("all columns except identifiers", "full", "All columns except identifiers")):
+    rows.append([label, *(V(f"dupt.{key}.{f.replace('_', '-')}", f"Post hoc, Jeong test rows that repeat a training row on {name}: {f}", u, REPEATS, f"duplicate_test_rows/{name}/{f}")
+                          for f, u in (("rows", "count"), ("share", "share%"), ("fraud_rate", "score"), ("label_agreement_with_training", "share%"), ("remaining_rows", "count"), ("remaining_fraud_rate", "score"),
+                                       ("pr_auc_without_them", "score"), ("remaining_precision_top5", "score"), ("remaining_precision_top10", "score")))])
+table("duplicates-test", "Post hoc check: test rows of the Jeong data whose content already appears in the training months, and the scores of boosting on the remaining rows", "l rrrr rrrrr",
+      ["Columns compared", "\\makecell[r]{Repeated\\\\rows}", "\\makecell[r]{Share\\\\(\\%)}", "\\makecell[r]{Fraud\\\\rate}", "\\makecell[r]{Same\\\\label (\\%)}", "\\makecell[r]{Remaining\\\\rows}", "\\makecell[r]{Fraud\\\\rate}", "PR-AUC", "P@5\\%", "P@10\\%"], rows,
+      "The last five columns describe the remaining rows. The check reads the saved test scores of the chosen model; nothing was trained or scored again. P@$k$: precision when a share $k$ of the remaining rows is inspected. An empty value (--) means that no row matched.")
 
 rows = []
 for name, key, label in (("main model", "main", "All 20 inputs (chosen model)"), ("raw price and mass, no derived price features", "raw", "Raw price and mass, no derived price inputs (18)"),
@@ -563,7 +578,7 @@ rows = [["Logistic Regression", ".2759", ".2606", "\\cite{jeong2022}, their Tabl
         ["Histogram gradient boosting", q("jeong", GB, "top/5%/precision", "score", "Precision at 5% inspection"), q("jeong", GB, "top/10%/precision", "score", "Precision at 10% inspection"), "This work"],
         ["Without trader identities (post hoc)", q("jeong", FREE, "top/5%/precision", "score", "Precision at 5% inspection"), q("jeong", FREE, "top/10%/precision", "score", "Precision at 10% inspection"), "This work"]]
 table("published", "Precision on the synthetic Jeong data set: published values and this work, side by side", "l rr l", ["Model", "Precision at 5\\%", "Precision at 10\\%", "Source"], rows,
-      "The rows are not a ranking. Inputs, encoding, tuning effort and possibly the exact rows differ between the two studies, and \\cref{tab:duplicates} limits what our values mean.")
+      "The rows are not a ranking. Inputs, encoding, tuning effort and possibly the exact rows differ between the two studies, and \\cref{tab:duplicates-test} limits what our values mean.")
 
 # ------------------------------------------------------------ data and tests
 for s, src, p in (("train", VALID, "jeong_missing/train"), ("valid", VALID, "jeong_missing/valid"), ("test", TEST, "jeong_missing/test")):
@@ -595,7 +610,7 @@ for f, label in (("api.py", "API service"), ("ingest.py", "CSV reading and valid
         rows.append("\\midrule")
     rows.append([label, f"\\texttt{{{f}}}".replace("_", "\\_") if f != "TOTAL" else "", *cells])
 table("coverage", "Statement and branch coverage of the backend code, without the test file", "ll rrrr", ["Part", "File", "Statements", "Missed", "Branches", "Coverage (\\%)"], rows,
-      "The benchmark harness, the dashboard and the CloudFormation templates have no automated tests and are not part of this report.")
+      "The benchmark harness, the dashboard and the CloudFormation templates have no automated tests and are not included in this coverage figure.")
 
 with (HERE / "values.csv").open("w", newline="") as f:
     w = csv.writer(f)

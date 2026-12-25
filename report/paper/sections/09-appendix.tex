@@ -125,13 +125,14 @@ Run E1 to E4 & \texttt{experiments/run.py run -{}-out DIR -{}-reps 1-10} \\
 Run E5, E6, queries, deployment & \texttt{experiments/extras.py \{api,recovery,queries,deploy\} -{}-out DIR} \\
 Model evaluation & \texttt{experiments/models.py \{tune,refine,test,speed\} -{}-out DIR} \\
 Post hoc checks & \texttt{experiments/posthoc.py -{}-out DIR} \\
+Repeated test rows & \texttt{experiments/posthoc.py --test-repeats --out DIR} \\
 Values of this report & \texttt{report/paper/fill\_values.py -{}-results . -{}-out report/paper/generated} \\
 Plots of this report & \texttt{report/paper/make\_plots.py -{}-results . -{}-out report/paper/generated/plots} \\
 \bottomrule
 \end{tabularx}}
 
 \section{Screenshots}\label{app:screens}
-The screenshots were taken for this report on the local host of \cref{tab:environment}. They show the interface and are not a source of results. The monitoring page also lists stored benchmark runs. The local runs among them come from another computer, so this part of the page and the results page, which reads the same files, are left out.
+The screenshots were taken for this report on the local host of \cref{tab:environment}. They show the interface and are not a source of results. The results page and the lower part of the monitoring page are left out, because they show runs that are not used in this report.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.85\textwidth]{api-routes.png}
