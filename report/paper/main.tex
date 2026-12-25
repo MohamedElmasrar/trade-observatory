@@ -28,7 +28,19 @@
 % \resultplot{file}{what it shows}{source files}: the plot, or a labelled empty frame.
 \newcommand{\resultplot}[3]{\IfFileExists{generated/plots/#1.pdf}{\includegraphics[width=\textwidth]{generated/plots/#1.pdf}}{%
   \fbox{\parbox[c][3.6cm][c]{0.96\textwidth}{\centering\small\textbf{Plot not generated yet}\\[4pt]#2\\[4pt]\textit{Source:} \texttt{\detokenize{#3}}\\\textit{Script:} \texttt{make\_plots.py}}}}}
-\graphicspath{{../figures/screenshots/}}
+\graphicspath{{figures/screenshots/}}
+% Let LaTeX fill pages with floats and text before it starts a page of floats only.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{18pt plus 6pt}
+\makeatother
 \input{figures/styles}
 \input{placeholders}
 \IfFileExists{generated/values.tex}{\input{generated/values}}{}
@@ -40,6 +52,8 @@
 \begin{document}
 \maketitle
 \input{sections/00-abstract}
+\setcounter{tocdepth}{2}
+\tableofcontents
 \input{sections/01-introduction}
 \input{sections/02-related}
 \input{sections/03-problem}
@@ -50,7 +64,7 @@
 \input{sections/08-conclusion}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
-\clearpage
+\FloatBarrier
 \appendix
 \crefalias{section}{appendix}
 \input{sections/09-appendix}

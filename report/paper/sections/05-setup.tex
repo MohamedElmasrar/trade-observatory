@@ -4,8 +4,8 @@
 The system is written in Python. The backend contains the simulator and detectors, the reading and validation of files, the storage pipeline and the service interface with eight routes. The cloud worker, the trial runner and the two AWS templates are separate files. A benchmark harness of its own starts the environments, collects the measurements and writes one record per run. \Cref{fig:risk} shows the review page; further screenshots are in \cref{app:screens}.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.72\textwidth,trim=0 1500 0 0,clip]{dashboard-risk.png}
-\caption{Review page of the dashboard: filters, declared value against cargo weight for the declarations flagged, and the detail of one declaration with its reference values. All records are simulated.}\label{fig:risk}\end{figure}
+\includegraphics[width=\textwidth]{review-chart.png}
+\caption{Review page of the dashboard: filters, and declared value against cargo weight for the 200 flagged declarations with the highest scores. All records are simulated.}\label{fig:risk}\end{figure}
 
 \subsection{Hardware and software}
 \Cref{tab:environment} lists the environments. The local host is a laptop connected to mains power, with the processor governor, the energy preference and the platform profile set to performance. Results of earlier runs made on a different computer are not used in this report.
@@ -99,69 +99,8 @@ AWS sustained & C3 and D & 8\,000\,000 rows in 500-row chunks & 1 \\
 \paragraph{Model evaluation.} All settings and thresholds were chosen on validation data, and each test set was scored once. For boosting, a grid of learning rate (0.03, 0.1), leaves (15, 31, 63), rounds (100, 300), L2 penalty (0, 10) and missing-value indicators was extended for as long as the best setting lay on its edge and the gain in PR-AUC reached 0.005 (\cref{tab:grid}). Analyses requested after the test scores were known are labelled \emph{post hoc} everywhere. They changed no model and no threshold.
 
 \subsection{Metrics}\label{sec:metrics}
-\Cref{tab:metrics} defines every metric. For the Jeong data, precision, recall and lift at 5\,\% inspection are the main metrics, followed by those at 10\,\%, as in the original publication. F1 at the best validation threshold is secondary. We keep the rule \emph{flag everything} as a reference, because with a high fraud rate it already obtains a high F1.
+\Cref{tab:metrics} in \cref{app:metrics} defines every metric with its unit, formula and method of measurement. Times are measured by the coordinator of a run and by the worker itself, resource use comes from the control groups of Linux, and model metrics are computed with scikit-learn and NumPy. For the Jeong data, precision, recall and lift at 5\,\% inspection are the main metrics, followed by those at 10\,\%, as in the original publication. F1 at the best validation threshold is secondary. We keep the rule \emph{flag everything} as a reference, because with a high fraud rate it already obtains a high F1.
 
-{\footnotesize
-\begin{longtable}{L{2.7cm}L{1.2cm}L{5.6cm}L{5.2cm}}
-\caption{Definition, unit, formula and measurement of every metric}\label{tab:metrics}\\
-\toprule Metric & Unit & Definition or formula & Tool and method \\ \midrule \endfirsthead
-\multicolumn{4}{l}{\textit{Table \thetable, continued}}\\ \toprule Metric & Unit & Definition or formula & Tool and method \\ \midrule \endhead
-\bottomrule \endfoot
-\multicolumn{4}{l}{\textit{Time and throughput}}\\
-Completion time $T$ & s & Release of the chunks to the commit of the last one & Clock of the coordinator, which checks for the end every 5\,ms \\
-Execution time & s & Release of the first chunk to the last commit; includes sending the queue messages & Trial runner on AWS, checks every 0.1\,s \\
-Stage time & s & Duration of each of ten stages, summed over chunks & \texttt{time.perf\_counter} in the worker \\
-Ingestion time & s & Read + validate & Sum of stage times \\
-Processing time & s & Features + serialize & Sum of stage times \\
-Inference time & s & Isolation Forest + z-score & Sum of stage times \\
-Database time & s & Claim + COPY + mark + commit & Sum of stage times \\
-Throughput $R$ & rows/s & $R=n/T$; also divided by vCPU, worker, GiB & Computed per run \\
-Chunk latency & ms & Claim to commit of a chunk; percentiles p50, p95, p99 & \texttt{time.time} in the worker \\
-Time to first chunk & ms & Release to the first commit & As above; guest clock corrected by its measured offset \\
-\multicolumn{4}{l}{\textit{Scaling and overhead}}\\
-Speedup $S_p$ & -- & $T_1/T_p$; scaled volume: $p\,T_1/T_p$ & From mean times \\
-Parallel efficiency & \% & $100\,S_p/p$ & From $S_p$ \\
-Serial fraction $e$ & -- & $\left(1/S_p-1/p\right)/\left(1-1/p\right)$~\cite{karp1990} & From $S_p$ \\
-Amdahl fit & -- & Least squares of $T(p)=T_1\left(\sigma+(1-\sigma)/p\right)$~\cite{amdahl1967} & C1, C2, C3; $\sigma$ is the serial fraction \\
-Overhead & \% & $100\left(\exp\left(\overline{\ln(T_c/T_{\text{native}})}\right)-1\right)$, ratios within a repetition & From paired runs \\
-\multicolumn{4}{l}{\textit{Resources and cost}}\\
-Worker CPU & s & Processor time of the worker control groups; for KVM, of the whole QEMU process & \texttt{cpu.stat} before and after a run; AWS: \texttt{process\_time} per chunk \\
-CPU use & \% & $100\cdot\text{CPU}/(T\cdot\text{vCPU})$ & Computed per run \\
-Database CPU & s & Processor time of the database container during the run & \texttt{cpu.stat}, sampled every 100\,ms \\
-Peak RSS & MiB & Largest resident set size of a worker process & \texttt{getrusage} \\
-Peak anonymous memory & MiB & Largest sum over the worker control groups & \texttt{memory.stat}, sampled every 100\,ms \\
-Context switches & count & Voluntary and involuntary & \texttt{getrusage} \\
-Write-ahead log & MiB & Bytes written between two log positions & PostgreSQL \\
-Drive, network & MiB & Counters of the host drive and the database container & \texttt{/proc/diskstats}, Docker API \\
-Worker cost & USD & Instance-seconds $\times$ hourly price $/3600$ & AWS trials; workers only \\
-\multicolumn{4}{l}{\textit{Service and recovery}}\\
-Requests per second & 1/s & Completed requests $/$ duration & k6, closed model: a user sends the next request when the last one ends~\cite{k6_closed} \\
-Request latency & ms & Percentiles of the response time & k6 \\
-Error rate & \% & Failed requests $/$ all requests & k6 \\
-Query time & ms & Duration of the query function of the service & 50 calls inside the backend container \\
-Reclaim delay & s & Kill command to the next claim of the held chunk & Worker log and database \\
-Recovery time & s & Kill command to the commit of the held chunk & Worker log and database \\
-Lost, duplicate rows & count & Expected minus distinct identifiers; stored minus distinct & SQL after the run \\
-Deployment time & s & Build, start until healthy & Harness clock \\
-\multicolumn{4}{l}{\textit{Model quality}}\\
-Precision, recall & -- & $TP/(TP+FP)$; $TP/(TP+FN)$ & scikit-learn and NumPy \\
-$P@k$, $R@k$, lift & -- & Precision and recall among the share $k$ with the highest scores; lift $=P@k\,/$ positive rate & NumPy \\
-$F_\beta$ & -- & $(1+\beta^2)PR/(\beta^2P+R)$ for $\beta=0.5,1,2$ & From the confusion matrix \\
-Specificity, NPV & -- & $TN/(TN+FP)$; $TN/(TN+FN)$ & From the confusion matrix \\
-Balanced accuracy, G-mean & -- & Mean and geometric mean of recall and specificity & From the confusion matrix \\
-MCC & -- & $(TP\cdot TN-FP\cdot FN)\,/\,\sqrt{D}$ with $D=(TP+FP)(TP+FN)\cdot$ $(TN+FP)(TN+FN)$~\cite{chicco2020} & From the confusion matrix \\
-Cohen's $\kappa$, Jaccard & -- & Agreement beyond chance; intersection over union of flags & scikit-learn, NumPy \\
-ROC-AUC & -- & Probability that a positive scores above a negative; partial up to a false positive rate of 0.10 & scikit-learn \\
-PR-AUC & -- & $\sum_i (R_i-R_{i-1})P_i$ (average precision) & scikit-learn \\
-NDCG & -- & Normalized discounted cumulative gain of the ranking & scikit-learn \\
-Scoring and training time & ms, s & Duration of one call; time per 1\,000 rows & One core, 10 repetitions \\
-\multicolumn{4}{l}{\textit{Statistics}}\\
-95\,\% CI of a mean & as metric & $\bar x \pm t_{0.975,n-1}\,s/\sqrt n$ & SciPy \\
-95\,\% CI of a score & -- & 2.5th and 97.5th percentiles of 2\,000 bootstrap resamples of the test rows & NumPy \\
-Mann--Whitney $U$ & $p$ & Two-sided rank test~\cite{mann1947} & SciPy \\
-Cliff's $\delta$ & -- & $\Pr(A>B)-\Pr(A<B)$~\cite{cliff1993} & NumPy \\
-Coefficient of variation & \% & $100\,s/\bar x$ & Computed per group \\
-\end{longtable}}
 
 \subsection{Statistical analysis}
 Local times are reported as means of ten repetitions with their standard deviation; \cref{tab:distributions} gives the full distribution. Overheads are computed within a repetition and then combined, which removes slow changes shared by the configurations. With five (AWS) or ten (local) repetitions, tests have little power against small differences, so we show effect sizes and intervals next to $p$-values and do not read a large $p$-value as proof of equality. The $p$-values are not corrected for multiple comparisons.

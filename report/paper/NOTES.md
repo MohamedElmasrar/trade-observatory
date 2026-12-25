@@ -16,6 +16,16 @@ Then replace each `\todo{...}` in `sections/` and the six texts in `placeholders
 To change a table, edit `make_tables.py` and run it; it also rewrites `values.csv`.
 `test_fill_values.py` checks the statistics with made-up numbers. `sample_results.py` makes a fake `results/` folder.
 
+After the fill, look at every page again for blank areas. The float settings are in `main.tex`; they were tested with made-up values and plots, not with the final text.
+
+## Screenshots
+
+`figures/screenshots/` holds the pictures of the report, taken on the laptop on 2026-12-25 in a 900-pixel window without the sidebar. The results page and the lower part of the monitoring page are left out, because they read `results/suite-20261210-*`, which come from another computer. That includes the *Model evaluation* tab: it reads the stored `evaluation.csv` of that suite when one exists.
+
+## Sources read only as abstract or record
+
+Every work in the related-work table was read in full text. Not accessible to us, and cited only for what the abstract states: Sharma et al. 2016, Mao and Humphrey 2012. Cited for a formula or method from the bibliographic record: Leys 2013, Amdahl 1967, Karp and Flatt 1990, Mann and Whitney 1947, Cliff 1993. Get these through the library before the defence.
+
 ## Placeholders
 
 | What | Where | Count |

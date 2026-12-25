@@ -406,6 +406,17 @@ quality("syn-metrics", "Project data: confusion matrix and classification metric
 quality("jeong-metrics", "Jeong data: confusion matrix and all classification metrics on the test months (secondary metrics)", "jeong", [GB, FREE, IF, Z, ALL],
         "Thresholds maximize F1 on the validation months. --: undefined for a rule that flags every row, or not recorded by the harness.")
 
+SHORT_LIST = [("precision", "Precision"), ("recall", "Recall (sensitivity)"), ("f1", "F1"), ("roc_auc", "ROC-AUC"), ("pr_auc", "PR-AUC (average precision)")]
+rows = []
+for data, name, models in (("synthetic", "Project data", (IF, Z)), ("jeong", "Jeong data", (GB, FREE, IF, Z, ALL))):
+    if rows:
+        rows.append("\\midrule")
+    for i, m in enumerate(models):
+        label = HEAD[m].replace("\\makecell[r]{", "").replace("\\\\", " ").rstrip("}")
+        rows.append([name if i == 0 else "", label, *(q(data, m, f, "score", t) for f, t in SHORT_LIST)])
+table("quality", "Model quality on the held-out test data of both data sets", "ll rrrrr", ["Data", "Model", "Precision", "Recall", "F1", "ROC-AUC", "PR-AUC"], rows,
+      "Precision, recall and F1 depend on the threshold: the 96th percentile of the training scores (project data) or the best F1 on the validation months (Jeong data).")
+
 TOPS = [("precision", "Precision"), ("recall", "Recall"), ("lift", "Lift")]
 
 

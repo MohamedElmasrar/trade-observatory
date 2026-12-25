@@ -62,9 +62,8 @@ A total alone would mislead here, because the types use different network paths 
 
 \todo{size of the overhead of Docker and KVM, whether its interval excludes zero, whether it shrinks with volume, and in which part it arises; use \cref{tab:overhead,tab:overhead-parts,tab:stages}}
 
-\Cref{tab:io} adds the quantities around the computation: the round trip to the database, the start of the environment and the data written. The start-up row matters for scaling, because a VM must boot before its worker is ready.
+\Cref{tab:io} in \cref{app:tables} adds the quantities around the computation: the round trip to the database, the start of the environment and the data written. The start-up row matters for scaling, because a VM must boot before its worker is ready.
 
-\input{tables/io}
 \todo{start-up time and round trip of the three types, and whether the round trip explains the database overhead; use \cref{tab:io,tab:overhead-parts}}
 
 \subsubsection{Throughput, latency and use of resources}\label{sec:res-resources}
@@ -145,15 +144,16 @@ New instances were launched in this run, but none was in service before the work
 \todo{delay until the first additional instance compared with the length of the run, and time and cost of D against C3; use \cref{tab:aws-sustained}}
 
 \subsection{Model quality}\label{sec:res-model}
+\Cref{tab:quality} gives five common metrics for both data sets. The rows of the two data sets must not be compared with each other, because the positive class, its frequency and the choice of the threshold differ. For the Jeong data, the main metrics are not in this table but in \cref{tab:jeong-top}, which counts only the declarations an office could inspect. The confusion matrices, all other metrics and the confidence intervals are in \cref{app:tables}.
+
+\input{tables/quality}
 
 \subsubsection{Project data}\label{sec:res-syn}
-\Cref{tab:syn-metrics} gives the confusion matrix and all metrics of the two detectors on the test sample, \cref{tab:syn-top} the precision, recall and lift for a fixed inspection rate, and \cref{tab:syn-ci} the uncertainty.
+\Cref{tab:syn-top} gives the precision, recall and lift of the two detectors for a fixed inspection rate. In the appendix, \cref{tab:syn-metrics} contains the confusion matrix and all metrics, and \cref{tab:syn-ci} the uncertainty.
 
-\input{tables/syn-metrics}
 \input{tables/syn-top}
-\input{tables/syn-ci}
 
-\textbf{On the project data, the robust z-score performed better than the Isolation Forest}: its F1 was \val{syn.z.f1} against \val{syn.if.f1}, and its PR-AUC \val{syn.z.pr-auc} against \val{syn.if.pr-auc}. The review queue is nevertheless ordered by the Isolation Forest (\cref{sec:ai}). The application therefore ranks declarations with the weaker of its two detectors, and an analyst who follows the queue does not benefit from the better one. A plausible explanation is that each anomaly of the simulator changes one feature strongly, which suits a rule based on the largest single deviation, whereas the forest combines all three features, including the mass, which carries no anomaly. The row \emph{no weight} of the feature sweep (\cref{tab:sweeps}) tests this idea.
+\textbf{On the project data, the robust z-score performed better than the Isolation Forest}: its F1 was \val{syn.z.f1} against \val{syn.if.f1}, and its PR-AUC \val{syn.z.pr-auc} against \val{syn.if.pr-auc}. The review queue is nevertheless ordered by the Isolation Forest (\cref{sec:ai}). The application therefore ranks declarations with the weaker of its two detectors, and an analyst who follows the queue does not benefit from the better one. A plausible explanation is that each anomaly of the simulator changes one feature strongly, which suits a rule based on the largest single deviation, whereas the forest combines all three features, including the mass, which carries no anomaly. The row \emph{no weight} of the feature sweep (\cref{tab:sweeps} in the appendix) tests this idea.
 
 \Cref{tab:types} shows recall by anomaly type and \cref{tab:agreement} how often the detectors agree.
 
@@ -170,10 +170,8 @@ New instances were launched in this run, but none was in service before the work
 
 \todo{precision and lift of boosting at 5\,\% and 10\,\%, compared with a random draw and the unsupervised detectors; use \cref{tab:jeong-top,tab:jeong-ci}}
 
-\Cref{tab:jeong-metrics} lists all remaining metrics. The F1 threshold was chosen on the validation months. The last column is a rule that flags every declaration: it has full recall, and its precision equals the fraud rate. A detector whose best F1 is close to this rule has learned nothing useful, even if its F1 looks high.
+\Cref{tab:jeong-metrics} in the appendix lists all remaining metrics. The F1 threshold was chosen on the validation months. The last row of \cref{tab:quality} and the last column of \cref{tab:jeong-metrics} show a rule that flags every declaration: it has full recall, and its precision equals the fraud rate. A detector whose best F1 is close to this rule has learned nothing useful, even if its F1 looks high.
 
-\input{tables/jeong-metrics}
-\input{tables/jeong-ci}
 \input{tables/jeong-diff}
 
 \textbf{The two unsupervised detectors rank below random on this data set.} Their ROC-AUC is \val{jeong.if.roc-auc} (Isolation Forest) and \val{jeong.z.roc-auc} (z-score), with intervals that end below 0.5 (\cref{tab:jeong-ci}): declarations with an unusual price or mass are \emph{less} often labelled as fraud. We did not invert the scores, since a direction chosen after seeing the labels would no longer be unsupervised. This result concerns one synthetic data set and says nothing about real customs data.
@@ -188,20 +186,17 @@ The model without trader identities was scored on the test set for comparison on
 \input{tables/published}
 
 \subsubsection{Ablation, seeds and sensitivity}\label{sec:res-ablation}
-All analyses in this subsection use validation data. \Cref{tab:ablation} removes one group of inputs at a time. \Cref{tab:seeds} repeats training with ten seeds. \Cref{tab:sweeps,fig:sweeps} vary the settings of the detectors on the project data, and \cref{tab:grid} documents the search of the boosting settings. The search ended with a learning rate of \val{choice.learning-rate}, \val{choice.max-leaf-nodes} leaves, an L2 penalty of \val{choice.l2-regularization} and \val{choice.max-iter} rounds. The largest number of rounds tried was 1\,200, so we do not know whether more rounds would raise the validation score further.
+All analyses in this subsection use validation data. \Cref{tab:ablation} removes one group of inputs at a time. \Cref{tab:seeds} repeats training with ten seeds. \Cref{fig:sweeps} varies the settings of the detectors on the project data; the values are in \cref{tab:sweeps}. \Cref{tab:grid} documents the search of the boosting settings. Both tables are in the appendix. The search ended with a learning rate of \val{choice.learning-rate}, \val{choice.max-leaf-nodes} leaves, an L2 penalty of \val{choice.l2-regularization} and \val{choice.max-iter} rounds. The largest number of rounds tried was 1\,200, so we do not know whether more rounds would raise the validation score further.
 
 \input{tables/ablation}
 \input{tables/seeds}
-\input{tables/sweeps}
 \begin{figure}[htbp]\centering\resultplot{sweeps}{F1 on validation data against the number of trees, training rows, anomaly rate in training and review rate}{results/local-20261224/models/synthetic_sweeps.csv}
 \caption{Sensitivity of the detectors on the project data. A flat line for the z-score in the first panel is expected, as it has no trees.}\label{fig:sweeps}\end{figure}
-\input{tables/grid}
 
 \todo{input group whose removal costs most, spread over seeds compared with the difference between models, and whether 32 trees and 12\,000 rows are enough; use \cref{tab:ablation,tab:seeds,tab:sweeps}}
 
-As a test for leakage in the procedure, boosting was trained five times on shuffled labels (\cref{tab:shuffle}). A sound procedure should then rank at random. This check detects errors such as an encoding that sees validation labels. It \emph{cannot} detect an input that reveals the label, because shuffling destroys that relation as well.
+As a test for leakage in the procedure, boosting was trained five times on shuffled labels (\cref{tab:shuffle} in the appendix). The mean PR-AUC was \val{shuffle.pr}, for a fraud rate of \val{shuffle.rate}, and the mean ROC-AUC \val{shuffle.roc}. A sound procedure should then rank at random. This check detects errors such as an encoding that sees validation labels. It \emph{cannot} detect an input that reveals the label, because shuffling destroys that relation as well.
 
-\input{tables/shuffle}
 
 \subsubsection{Post hoc checks on the Jeong data}\label{sec:res-posthoc}
 After the test set had been scored, we examined why the scores were so high. \Cref{tab:duplicates} counts the validation rows whose content already occurs in the training months. \val{dup.price.rows} of them (\val{dup.price.share}\,\%) have the same product code, net mass and item price as a training row, and \val{dup.price.label-agreement-with-training}\,\% of these carry the label that is most frequent among the matching training rows. When they are left out, the PR-AUC of the chosen model on the validation months is \val{dup.price.pr-auc-without-them}, compared with \val{post.fit.main.pr-auc} on all rows.

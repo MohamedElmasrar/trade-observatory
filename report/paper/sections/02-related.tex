@@ -1,7 +1,7 @@
 \section{Related Work}\label{sec:related}
 
 \subsection{Customs risk analysis}
-Kim et al. proposed DATE, a tree-aware embedding model with attention for customs fraud detection~\cite{kim2020date}. Later work from the same line of research asks how a deployed model stays useful. Kim et al. study active learning with officers in the loop and find, on declarations from three countries, that a strategy that also inspects uncertain items eventually performs better than one that only inspects the most suspicious ones~\cite{kim2023active}. Mai et al. adapt the balance between both strategies under concept drift with data from four countries, using an inspection rate of 10\,\%, or 2\,\% for one country~\cite{mai2021drift}.
+Kim et al. proposed DATE, a tree-aware embedding model with attention, and evaluated it with 1\,932\,151 Nigerian import records, split by time, at inspection rates of 1, 2, 5 and 10\,\%~\cite{kim2020date}. They describe a plan for deployment with the customs service, but no computing platform and no running time. Later work from the same line of research asks how a deployed model stays useful. Kim et al. study active learning with officers in the loop and find, on declarations from three countries, that a strategy that also inspects uncertain items eventually performs better than one that only inspects the most suspicious ones~\cite{kim2023active}. Mai et al. adapt the balance between both strategies under concept drift with data from four countries, using an inspection rate of 10\,\%, or 2\,\% for one country~\cite{mai2021drift}.
 
 Vanhoeyveld et al. analyse 9.6 million Belgian declarations and show that high-cardinality fields, such as the identity of the consignee, carry strong predictive information~\cite{vanhoeyveld2020}. Sodnomdavaa and Yi rank 628\,015 import records of construction materials with a time-aware evaluation, for administrations with limited inspection capacity~\cite{sodnomdavaa2026}. Kuo and Chou train a neural network on 176\,869 import manifests from Taiwan~\cite{kuo2021}. Mikuriya and Cantens discuss the policy and ethics of using data in customs~\cite{mikuriya2020}.
 
@@ -11,14 +11,14 @@ Real declarations are confidential, which makes comparison difficult. Jeong et a
 Isolation Forest separates anomalies with random partitions: points that are few and different need fewer splits to be isolated~\cite{liu2008}. It needs no labels and works with small subsamples. The median absolute deviation (MAD) offers a simpler rule that resists the influence of the outliers it looks for~\cite{leys2013}. ADBench compares 30 algorithms on 57 data sets and finds no unsupervised algorithm that is statistically better than the others~\cite{han2022}, so a simple baseline is a necessary part of any evaluation. For rare classes, precision--recall plots are more informative than receiver operating characteristic (ROC) plots~\cite{saito2015}, and the Matthews correlation coefficient (MCC) uses all four cells of the confusion matrix~\cite{chicco2020}.
 
 \subsection{Containers, virtual machines and scaling}
-Felter et al. compared native execution, Docker and KVM and found that Docker equals or exceeds KVM in every case they tested, and that both need tuning for input and output (I/O) intensive applications~\cite{felter2015}. Morabito et al. also report that containers perform better in general, with differences that are often small~\cite{morabito2015}. Li et al. warn that overhead varies with the resource and the workload~\cite{li2017}. Shirinbab et al. compare containers and VMs for the Cassandra database~\cite{shirinbab2020}, and Sharma et al. add interference between tenants and management effort to the comparison~\cite{sharma2016}. Aqasizade et al. study containers that run on top of VMs~\cite{aqasizade2025}, which is also the situation of our AWS scenarios.
+Felter et al. compared native execution, Docker and KVM and found that Docker equals or exceeds KVM in every case they tested, and that both need tuning for input and output (I/O) intensive applications~\cite{felter2015}. Morabito et al. also report that containers perform better in general, with differences that are often small~\cite{morabito2015}. Li et al. warn that overhead varies with the resource and the workload~\cite{li2017}. Shirinbab et al. run the Cassandra database on physical servers, in VMs and in containers, and up to four database clusters at the same time in VMs and in containers; the overhead was lower for containers than for VMs~\cite{shirinbab2020}. Sharma et al. add interference between tenants and management effort to the comparison~\cite{sharma2016}. Aqasizade et al. compare native execution, VMs and containers with containers that run on top of VMs~\cite{aqasizade2025}. The last case is also that of our AWS scenarios with Docker.
 
 Qu et al. survey automatic scaling of web applications~\cite{qu2018}. Mao and Humphrey measured VM start-up time on three clouds and point out that long start-up can leave an application without enough capacity~\cite{mao2012}. Landau et al. scale the consumers of a message broker with latency and cost in mind~\cite{landau2025}. Kreuzberger et al. describe the principles and components of machine learning operations~\cite{kreuzberger2023}; our prototype implements only a part of them (\cref{tab:future}).
 
 \subsection{Comparison and research gap}\label{sec:gap}
 \Cref{tab:related} compares these works with five criteria that follow from our research questions. The customs studies cover ranking and, in two cases, the running time of the model. The infrastructure studies cover the deployment types with general benchmarks or databases. No row above ours covers both groups of criteria.
 
-We searched the full text of eight of the nine customs publications for the terms Docker, Kubernetes, virtual machine, virtualization and automatic scaling and found none of them; for DATE only the abstract was available to us. The gap addressed here is thus the combination: a customs scoring pipeline whose deployment is treated as an experimental variable, measured from ingestion to storage, with its model quality reported separately. This claim holds for the works we cite. It is not the result of a systematic review.
+We searched the full text of all nine customs publications cited here for the terms Docker, Kubernetes, virtual machine, virtualization and automatic scaling, and found none of them. One of them, a policy paper, mentions cloud computing in general terms~\cite{mikuriya2020}. The gap addressed here is thus the combination: a customs scoring pipeline whose deployment is treated as an experimental variable, measured from ingestion to storage, with its model quality reported separately. This claim holds for the works we cite. It is not the result of a systematic review.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -27,7 +27,7 @@ We searched the full text of eight of the nine customs publications for the term
 \toprule
 Work & Data or workload & \makecell{Customs\\ranking} & \makecell{Model\\timing} & \makecell{Containers\\and VMs} & \makecell{Pipeline\\stages} & \makecell{Worker\\scaling} \\
 \midrule
-Kim et al.~\cite{kim2020date} & Customs declarations (abstract read) & yes & ? & ? & ? & ? \\
+Kim et al.~\cite{kim2020date} & 1.9 million Nigerian import records & yes & no & no & no & no \\
 Vanhoeyveld et al.~\cite{vanhoeyveld2020} & 9.6 million Belgian declarations & yes & no & no & no & no \\
 Mai et al.~\cite{mai2021drift} & Declarations of four countries & yes & no & no & no & no \\
 Jeong et al.~\cite{jeong2022} & 54\,000 synthetic declarations & yes & no & no & no & no \\
@@ -36,13 +36,13 @@ Alwanin et al.~\cite{alwanin2025} & Data of Jeong et al. & yes & training & no &
 Sodnomdavaa and Yi~\cite{sodnomdavaa2026} & 628\,015 import records & yes & scoring & no & no & no \\
 \midrule
 Felter et al.~\cite{felter2015} & Micro-benchmarks and databases & no & no & yes & no & no \\
-Morabito et al.~\cite{morabito2015} & Benchmarks (abstract read) & no & no & yes & ? & ? \\
-Shirinbab et al.~\cite{shirinbab2020} & Cassandra (abstract read) & no & no & yes & ? & ? \\
-Aqasizade et al.~\cite{aqasizade2025} & Containers on VMs, 12 scenarios & no & no & partly & no & no \\
+Morabito et al.~\cite{morabito2015} & Processor, memory, disk and network benchmarks & no & no & yes & no & no \\
+Shirinbab et al.~\cite{shirinbab2020} & Cassandra, 1, 2 and 4 clusters & no & no & yes & no & partly \\
+Aqasizade et al.~\cite{aqasizade2025} & Benchmarks and MySQL, 12 scenarios & no & no & yes & no & no \\
 Landau et al.~\cite{landau2025} & Message broker consumers & no & no & no & no & yes \\
 \midrule
 This work & Simulated declarations; data of Jeong et al. & yes & both & yes & yes & yes \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\footnotesize ?: not established from the parts available to us. \emph{Partly}: compares containers that run on VMs. Our local comparison also includes native execution, as in Felter et al.
+\par\smallskip\footnotesize The entries are based on the full text of each work. \emph{Partly}: the number of database clusters changes, not the number of workers that share one job. All four studies of containers and VMs, like our local comparison, also include native execution.
 \end{table}

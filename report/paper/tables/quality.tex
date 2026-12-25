@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Model quality on the held-out test data of both data sets}\label{tab:quality}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{ll rrrrr}
+\toprule
+Data & Model & Precision & Recall & F1 & ROC-AUC & PR-AUC \\
+\midrule
+Project data & Isolation Forest & \val{syn.if.precision} & \val{syn.if.recall} & \val{syn.if.f1} & \val{syn.if.roc-auc} & \val{syn.if.pr-auc} \\
+ & Robust z-score & \val{syn.z.precision} & \val{syn.z.recall} & \val{syn.z.f1} & \val{syn.z.roc-auc} & \val{syn.z.pr-auc} \\
+\midrule
+Jeong data & Boosting & \val{jeong.gb.precision} & \val{jeong.gb.recall} & \val{jeong.gb.f1} & \val{jeong.gb.roc-auc} & \val{jeong.gb.pr-auc} \\
+ & Boosting without identities (post hoc) & \val{jeong.free.precision} & \val{jeong.free.recall} & \val{jeong.free.f1} & \val{jeong.free.roc-auc} & \val{jeong.free.pr-auc} \\
+ & Isolation Forest & \val{jeong.if.precision} & \val{jeong.if.recall} & \val{jeong.if.f1} & \val{jeong.if.roc-auc} & \val{jeong.if.pr-auc} \\
+ & Robust z-score & \val{jeong.z.precision} & \val{jeong.z.recall} & \val{jeong.z.f1} & \val{jeong.z.roc-auc} & \val{jeong.z.pr-auc} \\
+ & Flag everything & \val{jeong.all.precision} & \val{jeong.all.recall} & \val{jeong.all.f1} & \val{jeong.all.roc-auc} & \val{jeong.all.pr-auc} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Precision, recall and F1 depend on the threshold: the 96th percentile of the training scores (project data) or the best F1 on the validation months (Jeong data).}
+\end{table}
