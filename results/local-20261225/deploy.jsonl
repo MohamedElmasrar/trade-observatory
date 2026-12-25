@@ -1,0 +1,21 @@
+{"kind": "build", "image": "backend", "rep": 1, "seconds": 40.66774778300169, "bytes": 194011580, "status": "ok"}
+{"kind": "build", "image": "dashboard", "rep": 1, "seconds": 47.55229077099648, "bytes": 208520512, "status": "ok"}
+{"kind": "build", "image": "backend", "rep": 2, "seconds": 47.111300923003, "bytes": 194011558, "status": "ok"}
+{"kind": "build", "image": "dashboard", "rep": 2, "seconds": 51.89644266500545, "bytes": 208521196, "status": "ok"}
+{"kind": "build", "image": "backend", "rep": 3, "seconds": 36.78827351400105, "bytes": 194011425, "status": "ok"}
+{"kind": "build", "image": "dashboard", "rep": 3, "seconds": 49.93320803200186, "bytes": 208521521, "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 1, "seconds": 1.204998893001175, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 2, "seconds": 1.1969378639987553, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 3, "seconds": 1.1720099550002487, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 4, "seconds": 1.1661775429965928, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 5, "seconds": 1.2278147120014182, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 6, "seconds": 1.1744386319987825, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 7, "seconds": 1.1827681189970463, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 8, "seconds": 1.2010189770007855, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 9, "seconds": 1.163669627996569, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "backend_start_to_first_healthy_response", "rep": 10, "seconds": 1.1966243229981046, "container": "8a7247b77cef", "status": "ok"}
+{"kind": "stack_up_until_healthy", "rep": 1, "seconds": 5.986141765002685, "status": "ok"}
+{"kind": "stack_up_until_healthy", "rep": 2, "seconds": 5.970746457001951, "status": "ok"}
+{"kind": "stack_up_until_healthy", "rep": 3, "seconds": 5.982409791002283, "status": "ok"}
+{"kind": "stack_up_until_healthy", "rep": 4, "seconds": 5.97389025099983, "status": "ok"}
+{"kind": "stack_up_until_healthy", "rep": 5, "seconds": 5.975779545995465, "status": "ok"}
