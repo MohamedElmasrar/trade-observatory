@@ -95,15 +95,23 @@ def disturbance():
         return "power profile is not performance"
 
 
+RESETS = []
+
+
 def wait_until_undisturbed(log, limit=1800):
-    """Stop on battery. Wait for a browser to be closed, for at most `limit` seconds."""
+    """Stop on battery. Wait for a browser to be closed, for at most `limit` seconds. Restore a changed power profile."""
     begun = time.monotonic()
     while cause := disturbance():
-        if cause != "a browser was running" or time.monotonic() - begun > limit:
+        profile = cause.startswith("power profile")
+        if profile and len(RESETS) < 3:
+            RESETS.append(time.strftime("%F %T"))
+            log(dict(status="note", reason=f"{cause}; set again", at=RESETS[-1]))
+            sh("powerprofilesctl", "set", "performance")
+        elif profile or cause == "laptop on battery" or time.monotonic() - begun > limit:
             log(dict(status="stopped", reason=cause, at=time.strftime("%F %T")))
             sys.exit(f"Stopped: {cause}")
         time.sleep(3)
-    if time.monotonic() - begun > 3:
+    if time.monotonic() - begun >= 3:
         time.sleep(15)  # let the system settle
 
 
@@ -672,6 +680,20 @@ def environment():
     )
 
 
+def previous(out):
+    """Blocks finished by an earlier call with the same folder, and the number of attempts at every block."""
+    attempts, results = {}, {}
+    for line in (read(out / "runs.jsonl") or "").splitlines():
+        r = json.loads(line)
+        key = (r["rep"], r["experiment"], r["config"])
+        if r["status"] not in ("stopped", "note"):
+            attempts[key] = max(attempts.get(key, 0), r["attempt"])
+            results.setdefault((key, r["attempt"]), []).append(r["status"])
+    size = {(e, c): len(w) + 1 for e, c, w in BLOCKS}
+    done = {k for (k, _), statuses in results.items() if "excluded" not in statuses and len(statuses) == size[k[1:]]}
+    return done, attempts
+
+
 def run_block(bench, smoke, base, work):
     """Run one configuration. Returns True if a heavy program disturbed it, so that it must be repeated."""
     if not smoke:
@@ -729,6 +751,7 @@ def main():
     bench = Bench(args.out)
     template(bench)
     first, last = map(int, args.reps.split("-"))
+    done, attempts = previous(args.out)
     bench.log("environments.jsonl", environment())
     for rep in range(first, last + 1):
         order = random.Random(20261224 + rep)
@@ -737,8 +760,10 @@ def main():
         for experiment, config, work in blocks:
             if args.smoke:
                 work = work[:1]
-            order.shuffle(work)
-            attempt = 1
+            order.shuffle(work)  # drawn before skipping, so a resumed repetition keeps its order
+            attempt = attempts.get((rep, experiment, config), 0) + 1
+            if (rep, experiment, config) in done:
+                continue
             while run_block(bench, args.smoke, dict(rep=rep, experiment=experiment, config=config, attempt=attempt), work):
                 attempt += 1
 
