@@ -125,7 +125,7 @@ Run E1 to E4 & \texttt{experiments/run.py run -{}-out DIR -{}-reps 1-10} \\
 Run E5, E6, queries, deployment & \texttt{experiments/extras.py \{api,recovery,queries,deploy\} -{}-out DIR} \\
 Model evaluation & \texttt{experiments/models.py \{tune,refine,test,speed\} -{}-out DIR} \\
 Post hoc checks & \texttt{experiments/posthoc.py -{}-out DIR} \\
-Repeated test rows & \texttt{experiments/posthoc.py --test-repeats --out DIR} \\
+Repeated test rows & \texttt{experiments/posthoc.py -{}-test-repeats -{}-out DIR} \\
 Values of this report & \texttt{report/paper/fill\_values.py -{}-results . -{}-out report/paper/generated} \\
 Plots of this report & \texttt{report/paper/make\_plots.py -{}-results . -{}-out report/paper/generated/plots} \\
 \bottomrule
