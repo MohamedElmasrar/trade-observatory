@@ -187,12 +187,11 @@ for c in CONF:
                  local(c, v, "cpu-util", "%", "cpu_util_pct", "mean", "worker CPU use as a share of the CPU limit"),
                  local(c, v, "db-cpu-mrow", "s", "db_cpu_s_per_mrow", "mean", "database CPU-seconds per million rows", SAMPLES),
                  local(c, v, "rss", "MiB", "max_rss_mib", "mean", "largest resident set of one worker process"), mem,
-                 local(c, v, "vcs", "count", "voluntary_cs", "mean", "voluntary context switches"), local(c, v, "ics", "count", "involuntary_cs", "mean", "involuntary context switches"),
-                 local(c, v, "mhz", "MHz", "mean_mhz", "mean", "mean frequency of cores 0 and 2", SAMPLES)])
-table("resources", "CPU and memory by configuration (means of 10 repetitions, volumes as in \\cref{tab:throughput})", "l rrr rr rr r",
+                 local(c, v, "vcs", "count", "voluntary_cs", "mean", "voluntary context switches"), local(c, v, "ics", "count", "involuntary_cs", "mean", "involuntary context switches")])
+table("resources", "CPU and memory by configuration (means of 10 repetitions, volumes as in \\cref{tab:throughput})", "l rrr rr rr",
       ["Config.", "\\makecell[r]{Worker CPU\\\\(s/M rows)}", "\\makecell[r]{CPU use\\\\(\\% of limit)}", "\\makecell[r]{Database CPU\\\\(s/M rows)}", "\\makecell[r]{Peak RSS per\\\\process (MiB)}",
-       "\\makecell[r]{Peak anon.\\\\memory (MiB)}", "\\makecell[r]{Vol. ctx\\\\switches}", "\\makecell[r]{Invol. ctx\\\\switches}", "\\makecell[r]{Core freq.\\\\(MHz)}"], rows,
-      "KVM worker CPU is the CPU time of the whole QEMU process, so it includes the guest kernel and the I/O threads. Its control-group memory holds the complete guest and is not comparable; "
+       "\\makecell[r]{Peak anon.\\\\memory (MiB)}", "\\makecell[r]{Vol. ctx\\\\switches}", "\\makecell[r]{Invol. ctx\\\\switches}"], rows,
+      "KVM worker CPU is the CPU time of the control group of the QEMU process, so it includes the guest kernel and the I/O threads. Its control-group memory holds the complete guest and is not comparable; "
       "resident set size (RSS) is read inside the worker process and is comparable. Anon.: anonymous memory.")
 
 rows = []
@@ -201,18 +200,16 @@ for label, name, unit, field, src in [
     ("Database network, received (MiB)", "net", "MiB", "db_net_received_mib", RUNS), ("Database block writes (MiB)", "blk", "MiB", "db_block_write_mib", RUNS),
     ("Host drive writes (MiB)", "hostw", "MiB", "host_write_mib", RUNS), ("Database round trip p50 (ms)", "rtt50", "ms", "roundtrip_p50_ms", LOCAL + "starts.jsonl"),
     ("Database round trip p99 (ms)", "rtt99", "ms", "roundtrip_p99_ms", LOCAL + "starts.jsonl"), ("Start until worker ready (s)", "start", "s", "startup_s", LOCAL + "starts.jsonl"),
-    ("Detector training at start (s)", "train", "s", "training_s", LOCAL + "starts.jsonl"), ("CPU of QEMU I/O threads (s)", "qemuio", "s", "qemu_cpu_s.other_threads", RUNS)]:
+    ("Loading of libraries and detector (s)", "load", "s", "training_s", LOCAL + "starts.jsonl")]:
     cells = []
     for c in ("native", "docker", "kvm"):
-        if name == "qemuio" and c != "kvm":
-            cells.append("n/a")
-        elif src.endswith("starts.jsonl"):
+        if src.endswith("starts.jsonl"):
             cells.append(V(f"{c}.{name}", f"{CONF[c][0]}: {label}", unit, src, f"mean({field})", f"experiment=E2; config={CONF[c][2]}"))
         else:
             cells.append(local(c, "500k", name, unit, field, "mean", label, src))
     rows.append([label, *cells])
 table("io", "E2. Storage, network and start-up measurements at 500\\,000 rows (means)", "l rrr", ["Measurement", "Native", "Docker", "KVM"], rows,
-      "Host drive writes are counters of the whole drive, so they contain other processes. The round trip is the time of 200 \\texttt{SELECT 1} statements measured by each worker at start.")
+      "Host drive writes are counters of the whole drive, so they contain other processes. The round trip is the time of 200 \\texttt{SELECT 1} statements measured by each worker at start. \\emph{Start until worker ready} runs from the command that starts the environment to the moment when the coordinator, which checks every 20\\,ms, finds the worker registered in the database. \\emph{Loading of libraries and detector} is the part of it between the import of the project modules and the trained detector. Both are doubtful as a comparison with native execution: the native copy held compiled Python files of the packages and the Docker image did not, so the Docker worker compiled them at every start. The files of the guest were not inspected.")
 
 # ---- overhead
 rows = []
@@ -283,15 +280,15 @@ table("distributions", "Distribution of the completion time for every local conf
 
 # ---- recovery, API, queries, deployment
 REC = LOCAL + "recovery.jsonl"
-F = [("total_s", "s", "Completion time (s)"), ("kill_command_s", "s", "Kill command (s)"), ("reclaim_delay_s", "s", "Reclaim delay (s)"), ("recovery_s", "s", "Recovery time (s)"),
-     ("held", "count", "Chunks held"), ("chunks_by_stopped_worker", "count", "Chunks done before stop"), ("lost_rows", "count", "Lost rows"), ("duplicate_rows", "count", "Duplicate rows")]
+F = [("total_s", "s", "Completion time (s)"), ("kill_command_s", "s", "Kill command duration (s)"), ("reclaim_delay_s", "s", "Reclaim delay (s)"), ("recovery_s", "s", "Recovery time (s)"),
+     ("held", "count", "Chunks held"), ("chunks_by_stopped_worker", "count", "Chunks by stopped worker"), ("lost_rows", "count", "Lost rows"), ("duplicate_rows", "count", "Duplicate rows")]
 rows = [[f"Run {i}", *(V(f"rec.{i}.{f.replace('_', '-')}", f"Recovery run {i}: {h}", u, REC, f"first({f})", f"status=ok; rep={i}") for f, u, h in F)] for i in range(1, 6)]
 rows.append("\\midrule")
-rows.append(["Mean", *(V(f"rec.mean.{f.replace('_', '-')}", f"Recovery, mean of 5 runs: {h}", u if u == "s" else "score", REC, f"mean({f})", "status=ok") for f, u, h in F)])
+rows.append(["Mean", *(V(f"rec.mean.{f.replace('_', '-')}", f"Recovery, mean of 5 runs: {h}", u, REC, f"mean({f})", "status=ok") for f, u, h in F)])
 rows.append(["Maximum", *(V(f"rec.max.{f.replace('_', '-')}", f"Recovery, maximum of 5 runs: {h}", u, REC, f"max({f})", "status=ok") for f, u, h in F)])
 table("recovery", "E6. Recovery after one of four workers is killed at 40\\% progress (configuration X3, 2\\,000\\,000 rows, no replacement worker)", "l rrrr rrrr",
-      ["Run", *("\\makecell[r]{" + h.replace(" (s)", "\\\\(s)").replace("Chunks done before stop", "Chunks done\\\\before stop").replace("Chunks held", "Chunks\\\\held").replace("Lost rows", "Lost\\\\rows").replace("Duplicate rows", "Duplicate\\\\rows") + "}" for _, _, h in F)],
-      rows, "Reclaim delay and recovery time both start when \\texttt{docker kill} is called. They end when another worker claims the held chunk and when it commits that chunk.")
+      ["Run", *("\\makecell[r]{" + h.replace(" (s)", "\\\\(s)").replace("Chunks by stopped worker", "Chunks by\\\\stopped worker").replace("Chunks held", "Chunks\\\\held").replace("Lost rows", "Lost\\\\rows").replace("Duplicate rows", "Duplicate\\\\rows") + "}" for _, _, h in F)],
+      rows, "Reclaim delay and recovery time both start when \\texttt{docker kill} is called. They end when another worker claims the held chunk and when it commits that chunk. The kill command returns later than that. The kill was sent when 40\\% of all 800 chunks were done; the table counts only the chunks completed by the stopped worker.")
 
 API = LOCAL + "api.jsonl"
 rows = []
@@ -358,7 +355,7 @@ comparison("pairs-aws", "Pairwise comparison of the AWS scenarios at 500\\,000 r
 
 SUS = SUSTAINED + "*/trials.csv"
 SF = [("execution_s", "s", "Execution time (s)"), ("throughput", "rows/s", "Throughput (rows/s)"), ("cpu_s_per_mrow", "s", "Worker CPU (s/M rows)"), ("max_worker_rss_mib", "MiB", "Peak worker RSS (MiB)"),
-      ("workers_used", "count", "Workers that processed chunks"), ("peak_group_size", "count", "Largest group size"), ("worker_instance_seconds", "s", "Worker instance-seconds"),
+      ("workers_used", "count", "Workers that processed chunks"), ("peak_group_size", "count", "Largest group size"), ("window_s", "s", "Time charged (s)"), ("idle_s", "s", "of which idle after the last commit (s)"), ("worker_instance_seconds", "s", "Worker instance-seconds"),
       ("estimated_worker_usd", "USD", "Estimated worker cost (USD)"), ("usd_per_mrow", "USD", "Cost per million rows (USD)")]
 rows = [[h, *(V(f"sus.{s.lower()}.{f.replace('_', '-')}", f"Sustained run, scenario {s}: {h}", u, SUS, f"first({f})", f"scenario={s}") for s in ("C3", "D"))] for f, u, h in SF]
 CAP = SUSTAINED + "*/capacity.csv"
@@ -366,7 +363,7 @@ rows += [["First sample with more than one instance (s)", "n/a", V("sus.d.first-
          ["Largest number of instances launched", *(V(f"sus.{s.lower()}.max-inst", f"Sustained run, {s}: most instances launched", "count", CAP, "max(instances)", f"scenario={s}") for s in ("C3", "D"))],
          ["Largest number of instances in service", *(V(f"sus.{s.lower()}.max-service", f"Sustained run, {s}: most instances in service", "count", CAP, "max(in_service)", f"scenario={s}") for s in ("C3", "D"))]]
 table("aws-sustained", "AWS sustained run: 8\\,000\\,000 rows in 500-row chunks, one run per scenario", "l rr", ["Measurement", "C3 (4 fixed)", "D (1 to 4)"], rows,
-      "One run per scenario gives no information on variability, so no test or interval is reported. Instances that are launched but not yet in service process no chunk.")
+      "One run per scenario gives no information on variability, so no test or interval is reported. Instances that are launched but not yet in service process no chunk. The cost includes 30\\,s of idle time after the last commit, during which all launched instances are charged; the main AWS run has no such time.")
 
 # ------------------------------------------------------------ model quality
 TEST, VALID, POST = MODELS + "test.json", MODELS + "validation.json", MODELS + "posthoc.json"
@@ -459,7 +456,7 @@ rows = [[t, ci("synthetic", "intervals", IF, f, t), ci("synthetic", "intervals",
 table("syn-ci", "Project data: 95\\% bootstrap intervals and paired differences", "l rrr", ["Metric", "Isolation Forest", "Robust z-score", "\\makecell[r]{Isolation Forest\\\\minus z-score}"], rows,
       "Percentile intervals from 2\\,000 resamples of the test rows. The same resample is used for all models, so the differences are paired. An interval that contains 0 gives no evidence of a difference.")
 rows = [[t, *(ci("jeong", "intervals", m, f, t) for m in (GB, FREE, IF, Z))] for f, t in BOOT]
-table("jeong-ci", "Jeong data: 95\\% bootstrap intervals", "l rrrr", ["Metric", *(HEAD[m] for m in (GB, FREE, IF, Z))], rows, "2\\,000 resamples of the test rows. The intervals describe sampling error of the test months only, not the variation between training runs.")
+table("jeong-ci", "Jeong data: 95\\% bootstrap intervals", "l rrrr", ["Metric", *(HEAD[m] for m in (GB, FREE, IF, Z))], rows, "2\\,000 resamples of the test rows. The intervals describe sampling error of the test months only, not the variation between training runs. The z-score flags every row at its threshold, so its MCC is undefined; the program recorded 0.")
 rows = []
 for f, t in BOOT:
     post = "--"

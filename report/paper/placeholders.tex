@@ -1,7 +1,7 @@
-% The six texts only the group can write. Replace the bracketed text here; nothing else needs to change.
-\newcommand{\reportauthors}{[AUTHORS]}
-\newcommand{\reportsupervisor}{[SUPERVISOR]}
-\newcommand{\reasonforest}{[REASON: why we chose Isolation Forest]}
-\newcommand{\reasonsqs}{[REASON: why we chose Amazon SQS]}
-\newcommand{\reasonpostgres}{[REASON: why we chose PostgreSQL]}
-\newcommand{\reasoninstance}{[REASON: why we chose m7i-flex.large]}
+% Names and reasons. The reasons state only what the code and the tests of this project show.
+\newcommand{\reportauthors}{Oussama Mahi, Mohamed Elmasrar, Bilal Malih, Youness Botalout, Ali Benhima}
+\newcommand{\reportsupervisor}{Karima Moumane}
+\newcommand{\reasonforest}{Declarations arrive without labels, and the forest needs none. It is trained from a fixed seed when a process starts, so no model file has to be distributed. It did \emph{not} beat the robust z-score in our tests (F1 \val{syn.if.f1} against \val{syn.z.f1} on the project data). No other unsupervised detector was tested.}
+\newcommand{\reasonsqs}{Workers receive chunks without a query for free ones, a message that is not deleted is delivered again, and the number of visible messages drives the scaling of scenario~D. With one worker, the queue took longer than polling (\cref{tab:pairs-aws}). No other queue was tested.}
+\newcommand{\reasonpostgres}{One transaction stores the rows of a chunk and marks it as done, row locks keep two workers from taking the same chunk, and \texttt{COPY} loads rows in bulk. No row was lost or stored twice when a worker was killed (\cref{tab:recovery}). No other database was tested.}
+\newcommand{\reasoninstance}{All six scenarios use the same type, so a difference between them is not one of instance type. The highest mean peak memory of a worker process was \val{aws.c3.500k.rss}\,MiB (C3), far below 8\,GiB. No other type was tested.}

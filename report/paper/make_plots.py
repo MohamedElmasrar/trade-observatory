@@ -76,7 +76,7 @@ def stages():
 
 
 def overhead():
-    fig, axes = plt.subplots(1, 3, figsize=(6.4, 2.5), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(6.4, 2.7), sharey=True)
     for ax, file, column, title in zip(axes, ("runs.jsonl", "chunks.csv.gz", "chunks.csv.gz"), ("total_s", "compute_s", "database_s"), ("(a) Completion time", "(b) Computation", "(c) Database stages")):
         for shift, color, c in ((0.94, ORANGE, "docker_2cpu"), (1.06, AQUA, "kvm_2cpu")):
             x, mid, low, high = [], [], [], []
@@ -89,7 +89,7 @@ def overhead():
         rows_axis(ax, [10_000, 50_000, 100_000, 500_000])
         ax.set_title(title)
     axes[0].set_ylabel("Overhead against native (%)")
-    axes[0].legend()
+    fig.legend(*axes[0].get_legend_handles_labels(), ncols=2, loc="outside upper left")
     return fig
 
 

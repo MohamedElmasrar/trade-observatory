@@ -56,7 +56,7 @@ Serial fraction $e$ & -- & $\left(1/S_p-1/p\right)/\left(1-1/p\right)$~\cite{kar
 Amdahl fit & -- & Least squares of $T(p)=T_1\left(\sigma+(1-\sigma)/p\right)$~\cite{amdahl1967} & C1, C2, C3; $\sigma$ is the serial fraction \\
 Overhead & \% & $100\left(\exp\left(\overline{\ln(T_c/T_{\text{native}})}\right)-1\right)$, ratios within a repetition & From paired runs \\
 \multicolumn{4}{l}{\textit{Resources and cost}}\\
-Worker CPU & s & Processor time of the worker control groups; for KVM, of the whole QEMU process & \texttt{cpu.stat} before and after a run; AWS: \texttt{process\_time} per chunk \\
+Worker CPU & s & Processor time of the worker control groups; for KVM, the group of the whole QEMU process. It includes threads that ended during the run & \texttt{cpu.stat} before and after a run; AWS: \texttt{process\_time} per chunk \\
 CPU use & \% & $100\cdot\text{CPU}/(T\cdot\text{vCPU})$ & Computed per run \\
 Database CPU & s & Processor time of the database container during the run & \texttt{cpu.stat}, sampled every 100\,ms \\
 Peak RSS & MiB & Largest resident set size of a worker process & \texttt{getrusage} \\
@@ -64,7 +64,7 @@ Peak anonymous memory & MiB & Largest sum over the worker control groups & \text
 Context switches & count & Voluntary and involuntary & \texttt{getrusage} \\
 Write-ahead log & MiB & Bytes written between two log positions & PostgreSQL \\
 Drive, network & MiB & Counters of the host drive and the database container & \texttt{/proc/diskstats}, Docker API \\
-Worker cost & USD & Instance-seconds $\times$ hourly price $/3600$ & AWS trials; workers only \\
+Worker cost & USD & Instance-seconds $\times$ hourly price $/3600$; in the sustained run with 30\,s of idle time & AWS trials; workers only \\
 \multicolumn{4}{l}{\textit{Service and recovery}}\\
 Requests per second & 1/s & Completed requests $/$ duration & k6, closed model: a user sends the next request when the last one ends~\cite{k6_closed} \\
 Request latency & ms & Percentiles of the response time & k6 \\
@@ -74,6 +74,8 @@ Reclaim delay & s & Kill command to the next claim of the held chunk & Worker lo
 Recovery time & s & Kill command to the commit of the held chunk & Worker log and database \\
 Lost, duplicate rows & count & Expected minus distinct identifiers; stored minus distinct & SQL after the run \\
 Deployment time & s & Build, start until healthy & Harness clock \\
+Start until worker ready & s & Command that starts the environment to the registration of the worker in the database; contains the next row & Harness clock, checks every 20\,ms \\
+Loading of libraries and detector & s & Import of the project modules to the trained detector; mostly pandas and scikit-learn & \texttt{time.perf\_counter} in the worker \\
 \multicolumn{4}{l}{\textit{Model quality}}\\
 Precision, recall & -- & $TP/(TP+FP)$; $TP/(TP+FN)$ & scikit-learn and NumPy \\
 $P@k$, $R@k$, lift & -- & Precision and recall among the share $k$ with the highest scores; lift $=P@k\,/$ positive rate & NumPy \\

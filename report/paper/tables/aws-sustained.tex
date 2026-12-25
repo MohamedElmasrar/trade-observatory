@@ -12,6 +12,8 @@ Worker CPU (s/M rows) & \val{sus.c3.cpu-s-per-mrow} & \val{sus.d.cpu-s-per-mrow}
 Peak worker RSS (MiB) & \val{sus.c3.max-worker-rss-mib} & \val{sus.d.max-worker-rss-mib} \\
 Workers that processed chunks & \val{sus.c3.workers-used} & \val{sus.d.workers-used} \\
 Largest group size & \val{sus.c3.peak-group-size} & \val{sus.d.peak-group-size} \\
+Time charged (s) & \val{sus.c3.window-s} & \val{sus.d.window-s} \\
+of which idle after the last commit (s) & \val{sus.c3.idle-s} & \val{sus.d.idle-s} \\
 Worker instance-seconds & \val{sus.c3.worker-instance-seconds} & \val{sus.d.worker-instance-seconds} \\
 Estimated worker cost (USD) & \val{sus.c3.estimated-worker-usd} & \val{sus.d.estimated-worker-usd} \\
 Cost per million rows (USD) & \val{sus.c3.usd-per-mrow} & \val{sus.d.usd-per-mrow} \\
@@ -20,5 +22,5 @@ Largest number of instances launched & \val{sus.c3.max-inst} & \val{sus.d.max-in
 Largest number of instances in service & \val{sus.c3.max-service} & \val{sus.d.max-service} \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} One run per scenario gives no information on variability, so no test or interval is reported. Instances that are launched but not yet in service process no chunk.}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} One run per scenario gives no information on variability, so no test or interval is reported. Instances that are launched but not yet in service process no chunk. The cost includes 30\,s of idle time after the last commit, during which all launched instances are charged; the main AWS run has no such time.}
 \end{table}

@@ -1,5 +1,5 @@
 \section{Results and Evaluation}\label{sec:results}
-\todo{delete this note at the end: values in square brackets are filled in by \texttt{fill\_values.py}, and the red notes are replaced by text} \Cref{sec:res-function} checks that the system works, \cref{sec:res-infra} reports infrastructure performance and \cref{sec:res-model} reports model quality. The last two are kept apart: a faster deployment does not change a score, because all configurations store the same results.
+\Cref{sec:res-function} checks that the system works, \cref{sec:res-infra} reports infrastructure performance and \cref{sec:res-model} reports model quality. The last two are kept apart: a faster deployment does not change a score, because all configurations store the same results.
 
 \subsection{Functional verification}\label{sec:res-function}
 \Cref{tab:tests} lists the automated tests. The application suite ran \val{tests.app} tests (result: \val{tests.app.result}) and the worker suite \val{tests.cloud} (result: \val{tests.cloud.result}), both against a real PostgreSQL server. \Cref{tab:coverage} gives the coverage. The low rows show what the tests do not reach: the trial runner that ran on AWS and the module that draws charts have no automated test, and the message loop of the worker is only tested by calling its processing function directly.
@@ -36,14 +36,14 @@ The benchmark adds a check at run time. Every accepted local run stored the expe
 
 \input{tables/e1-time}
 \begin{figure}[htbp]\centering\resultplot{volumes}{Completion time against data volume for (a) X1, X2, X3 and (b) native, Docker, KVM; mean and standard deviation of 10 repetitions}{results/local-20261225/runs.jsonl}
-\caption{Completion time by data volume. Both axes are logarithmic.}\label{fig:volumes}\end{figure}
+\caption{Completion time by data volume. Both axes are logarithmic. The curves of X2 and X3 coincide, as do the three curves in (b); \cref{fig:overhead} shows their differences.}\label{fig:volumes}\end{figure}
 
-\todo{how time grows with volume for X1, X2 and X3, whether X2 and X3 differ, and at which volume the four workers start to pay off; use \cref{tab:e1-time,tab:pairs-local}}
+With four workers, 2\,000\,000 rows took \val{x2.2m.total.mean}\,s (X2) and \val{x3.2m.total.mean}\,s (X3), against \val{x1.2m.total.mean}\,s for the single process of X1 ($p=$~\val{cmp.x2-x1-2m.mwu-p} for both comparisons, \cref{tab:pairs-local}). \textbf{No difference was shown between X2 and X3} ($p=$~\val{cmp.x3-x2-2m.mwu-p}), so we found no sign that placing the four processes in one container or in four changes the completion time. Four workers paid off already at the smallest volume, where the confidence intervals of X1 and X2 do not overlap (\cref{tab:distributions}). From 100\,000 rows on, the throughput of each configuration changes by no more than about 7\,\%, so the time grows nearly in proportion to the volume.
 
 \Cref{tab:phases} divides the time into ingestion, processing, inference and database work. Stage times of parallel workers are added, so the sum for X2 and X3 can exceed that of X1 even if the run ends sooner. Such an increase would show contention between workers, for memory bandwidth or for the database.
 
 \input{tables/phases}
-\todo{which phase dominates, how the shares change with volume, and whether the summed stage time grows with four workers; use \cref{tab:phases}}
+Processing takes the most time in X1 at every volume, and within it almost all time goes to one stage, the conversion of the scored rows to text for \texttt{COPY} (\cref{tab:stages}). Database work comes second and inference third. With four workers, the summed database time for 2\,000\,000 rows rises from \val{x1.2m.database.mean}\,s in X1 to \val{x2.2m.database.mean}\,s in X2 and \val{x3.2m.database.mean}\,s in X3, while processing only moves from \val{x1.2m.processing.mean}\,s to \val{x2.2m.processing.mean}\,s and \val{x3.2m.processing.mean}\,s. The workers thus lose time mainly in the stages that involve the shared database.
 
 \subsubsection{Native, Docker and KVM (E2)}\label{sec:res-overhead}
 \Cref{tab:e2-time} gives the completion times of the three deployment types, and \cref{tab:overhead} the overhead relative to native execution with its interval. \Cref{tab:stages,fig:stages} show the ten stages of the pipeline.
@@ -60,11 +60,15 @@ A total alone would mislead here, because the types use different network paths 
 \begin{figure}[htbp]\centering\resultplot{overhead}{Overhead of Docker and KVM against native execution, by volume, for completion time, computation and database stages; 95 percent intervals}{results/local-20261225/runs.jsonl, chunks.csv.gz}
 \caption{Overhead relative to native execution with 95\,\% confidence intervals.}\label{fig:overhead}\end{figure}
 
-\todo{size of the overhead of Docker and KVM, whether its interval excludes zero, whether it shrinks with volume, and in which part it arises; use \cref{tab:overhead,tab:overhead-parts,tab:stages}}
+From 50\,000 to 500\,000 rows, both types were slower than native execution, and every interval excludes zero. At 500\,000 rows the overhead was \val{over.docker.500k.paired-pct}\,\% [\val{over.docker.500k.paired-pct-low}, \val{over.docker.500k.paired-pct-high}] for Docker and \val{over.kvm.500k.paired-pct}\,\% [\val{over.kvm.500k.paired-pct-low}, \val{over.kvm.500k.paired-pct-high}] for KVM. At 10\,000 rows no difference was shown for Docker. For KVM the two methods disagree there: the interval excludes zero but the rank test does not reject equality ($p=$~\val{over.kvm.10k.mwu-p}), so we draw no conclusion. We see no decrease of the overhead with volume, because the intervals of the three larger volumes overlap.
 
-\Cref{tab:io} in \cref{app:tables} adds the quantities around the computation: the round trip to the database, the start of the environment and the data written. The start-up row matters for scaling, because a VM must boot before its worker is ready.
+The overhead of Docker lies in the computation stages (\val{overpart.docker.compute.paired-pct}\,\%); for its database stages no difference was shown. KVM was slower in both parts (\val{overpart.kvm.compute.paired-pct}\,\% and \val{overpart.kvm.database.paired-pct}\,\%). The benchmark does not show why computation takes longer in a container that runs on the same kernel, and a difference in clock frequency cannot be ruled out (\cref{sec:limits}).
 
-\todo{start-up time and round trip of the three types, and whether the round trip explains the database overhead; use \cref{tab:io,tab:overhead-parts}}
+\Cref{tab:io} in \cref{app:tables} adds the quantities around the computation: the round trip to the database, the start of the environment and the data written. 
+
+The median round trip was \val{native.rtt50}\,ms for native execution, \val{docker.rtt50}\,ms for Docker and \val{kvm.rtt50}\,ms for KVM; we did not test these differences. The round trip alone does not account for the database overhead of KVM: the difference in \cref{tab:phases}, spread over 200 chunks, equals about ten round-trip differences per chunk, and the number of round trips per chunk was not measured.
+
+The two start times in \cref{tab:io} are doubtful as a comparison with native execution, although the clock readings are correct. The time \emph{until the worker is ready} contains the start of the process, container or guest, the loading of the libraries, the training and 200 round trips. The time for \emph{loading of libraries and detector} is mostly spent on libraries, since the training itself takes about \val{speed.syn.if.train}\,s (\cref{tab:speed}). The native copy held compiled Python files that the Docker image lacked. A check in the same image after the experiments confirmed the effect: with compiled files, loading became about as fast as in the native case. We therefore draw no conclusion about the start of Docker against native execution. KVM needed longer than Docker in every start (means of \val{kvm.start}\,s and \val{docker.start}\,s), as a guest must first boot an operating system. The timed runs are not affected, because they begin after the start and a warm-up run.
 
 \subsubsection{Throughput, latency and use of resources}\label{sec:res-resources}
 \Cref{tab:throughput} normalizes throughput by vCPU, by worker and by GiB, and reports how long one chunk takes. The percentiles show whether a few chunks are much slower than the rest. \Cref{tab:resources} gives processor time and memory.
@@ -72,9 +76,11 @@ A total alone would mislead here, because the types use different network paths 
 \input{tables/throughput}
 \input{tables/resources}
 
-Two entries need care. Processor time for KVM covers the whole emulator process, which is the cost the host pays, and includes work that the native and Docker rows charge to the host kernel. Memory for KVM is measured inside the worker, since the host only sees the memory of the guest as a whole. During the accepted runs, the control groups were throttled for \val{runs.throttled}\,s in total and the kernel ended \val{runs.oom} processes for lack of memory.
+Two entries need care. Processor time for KVM is that of the control group of the whole emulator process, which is the cost the host pays, and includes work that the native and Docker rows charge to the host kernel. Memory for KVM is measured inside the worker, since the host only sees the memory of the guest as a whole. During the accepted runs, the control groups were throttled for \val{runs.throttled}\,s in total and the kernel ended \val{runs.oom} processes for lack of memory. We also collected the processor time of the QEMU I/O threads separately, but this counter gave negative values and was left out: it adds up only the threads that exist at the moment of reading, and since the time of a thread never decreases, a negative difference shows that threads had ended in between.
 
-\todo{which configuration has the highest throughput per vCPU, the lowest processor time per million rows and the lowest memory, and whether p99 differs from p50; use \cref{tab:throughput,tab:resources}}
+One worker on one processor (W1) reached \val{w1.500k.thr-vcpu.mean}~rows/s per vCPU. With four workers this fell to \val{w4.2m.thr-vcpu.mean}~rows/s, and the intervals of the completion times do not overlap (\cref{tab:distributions}). Native, Docker, KVM and X1 have low values per vCPU because their single process leaves processors idle. The worker processor time was lowest for native execution; it was higher by \val{overpart.docker.cpu.paired-pct}\,\% [\val{overpart.docker.cpu.paired-pct-low}, \val{overpart.docker.cpu.paired-pct-high}] in Docker and by \val{overpart.kvm.cpu.paired-pct}\,\% [\val{overpart.kvm.cpu.paired-pct-low}, \val{overpart.kvm.cpu.paired-pct-high}] in KVM. KVM thus costs the host more processor time than its completion time suggests.
+
+The mean peak memory was \val{x2.500k.anon.mean}\,MiB in X2 and \val{x3.500k.anon.mean}\,MiB in X3. X2 has a fifth process: the parent that starts the four workers also loads the libraries and the detector. The 99th percentile of the chunk latency lies between 8\,\% and 24\,\% above the median, depending on the configuration, so at least 99\,\% of the chunks finish close to the median. The first chunk of a run takes longer.
 
 \subsubsection{Scaling (E3 and AWS C1--C3)}\label{sec:res-scaling}
 \Cref{tab:scaling,fig:scaling} report speedup and parallel efficiency. In E3 the volume grows with the number of workers, so an ideal system keeps its completion time constant. On AWS the volume is fixed, and an ideal system divides its time by the number of instances. The Karp--Flatt fraction~\cite{karp1990} expresses the loss as a serial share of the work. If it grows with the number of workers, a fixed serial part does not explain the loss, and coordination or shared resources are the more likely cause. The Amdahl fit over C1, C2 and C3 gives a serial fraction of \val{aws.amdahl.100k} at 100\,000 rows and \val{aws.amdahl.500k} at 500\,000 rows. It has three points and two parameters, so we use it as a description and not for prediction.
@@ -83,20 +89,20 @@ Two entries need care. Processor time for KVM covers the whole emulator process,
 \begin{figure}[htbp]\centering\resultplot{scaling}{Speedup against the number of workers, with the ideal line, for E3 and for AWS C1 to C3}{results/local-20261225/runs.jsonl, results/aws-20261221-stockholm/*/trials.csv}
 \caption{Speedup by number of workers.}\label{fig:scaling}\end{figure}
 
-\todo{efficiency with 2 and 4 workers locally and on AWS, whether the serial fraction grows, and the effect of volume on AWS; use \cref{tab:scaling}}
+On the local host, efficiency was \val{scale.w2.scaled-efficiency-pct}\,\% with two workers and \val{scale.w4.scaled-efficiency-pct}\,\% with four, and the serial fraction hardly changed (\val{scale.w2.scaled-karp-flatt} and \val{scale.w4.scaled-karp-flatt}). This fits a constant share of work that does not run in parallel. On AWS, the efficiency of four instances rises with the volume, from \val{scale.aws.c3.10k.efficiency-pct}\,\% at 10\,000 rows to \val{scale.aws.c3.500k.efficiency-pct}\,\% at 500\,000 rows. This is what fixed costs per run would produce, but we did not measure them. At 500\,000 rows two instances reached \val{scale.aws.c2.500k.efficiency-pct}\,\%. A value above 100\,\%, with a negative serial fraction, is within the variation of the trials and does not mean that scaling was better than ideal. The efficiencies are ratios of means without an interval.
 
 \subsubsection{Pairwise comparisons}\label{sec:res-pairs}
 \Cref{tab:pairs-local} puts the configurations side by side with the absolute difference, the relative difference and the ratio, together with a rank test and an effect size. \Cref{tab:source} does the same for the source of the rows. Reading a file is part of real ingestion but not of the AWS workload, so \cref{tab:source} indicates what the AWS times leave out.
 
 \input{tables/pairs-local}
 \input{tables/source}
-\todo{the largest and smallest difference in \cref{tab:pairs-local}, and the share of a run spent on reading and validating a file; use \cref{tab:source}}
+The largest difference in \cref{tab:pairs-local} is the one between one and four worker processes (\val{cmp.x2-x1-2m.pct}\,\% for X2 against X1). The differences between deployment types are much smaller: Docker against native \val{cmp.docker-native-500k.pct}\,\%, KVM against native \val{cmp.kvm-native-500k.pct}\,\% and KVM against Docker \val{cmp.kvm-docker-500k.pct}\,\%, all with $p<0.01$. Between X3 and X2 no difference was shown. Reading and validating a file made a run longer by \val{e4.cmp.500k.paired-pct}\,\% at 500\,000 rows than generating the rows ($p=$~\val{e4.cmp.500k.mwu-p}). The AWS times leave out this part.
 
 \subsubsection{Recovery after a worker failure (E6)}\label{sec:res-recovery}
 In E6, one of four workers is killed after 40\,\% of the chunks, and no replacement starts. The other three must finish the work. \Cref{tab:recovery} reports each of the five runs, because five values are too few for a summary alone. The expected outcome follows from \cref{sec:consistency}: the open transaction is rolled back, so no row should be lost or stored twice.
 
 \input{tables/recovery}
-\todo{lost and duplicate rows, reclaim delay and recovery time, and the increase of the completion time over X3 without failure; use \cref{tab:recovery,tab:e1-time}}
+No row was lost and none was stored twice in any of the five runs. The chunk held by the killed worker was claimed again after \val{rec.mean.reclaim-delay-s}\,s on average and committed after \val{rec.mean.recovery-s}\,s (at most \val{rec.max.recovery-s}\,s). The runs took \val{rec.mean.total-s}\,s on average, against \val{x3.2m.total.mean}\,s for X3 without a failure, and every recovery run was slower than every undisturbed run. The missing worker explains this rather than the repeated work, which was a single chunk. The recovery runs were made after the other benchmarks and not interleaved with them.
 
 This test covers a killed process on one host. It does not cover the loss of the database, a network partition or a failed AWS instance.
 
@@ -108,13 +114,13 @@ This test covers a killed process on one host. It does not cover the loss of the
 \begin{figure}[htbp]\centering\resultplot{api}{Requests per second and latency percentiles for 1, 10, 50 and 100 virtual users}{results/local-20261225/api.jsonl}
 \caption{Throughput and latency of the service under closed-loop load.}\label{fig:api}\end{figure}
 
-\todo{number of users at which throughput stops growing, latency at that point, and which processor limit is reached; use \cref{tab:api,tab:api-routes}}
+Throughput rose from \val{api.1.rps} to \val{api.10.rps}~requests/s between 1 and 10 users and then stayed between \val{api.50.rps} and \val{api.100.rps}; we did not test the small differences beyond 10 users. From there on, more users only lengthen the queue: the median latency was \val{api.10.p50}\,ms with 10 users and \val{api.100.p50}\,ms with 100. No request failed. The backend used at most \val{api.50.cpu}\,\% of one core although its limit is two cores, and the database \val{api.50.dbcpu}\,\% although four hardware threads were assigned to it. Neither reached its limit, so the saturation has another cause, which we did not measure. The service runs as a single Python process, which is one candidate.
 
 \Cref{tab:queries} shows how the three queries of the dashboard depend on the size of the table. The table has no index on the score, so the review queue must read and sort the flagged rows. \Cref{tab:deploy} reports the time to build and to start the application.
 
 \input{tables/queries}
 \input{tables/deploy}
-\todo{growth of the query time with the table and whether an index on the score is needed; build and start times; use \cref{tab:queries,tab:deploy}}
+For 50 times more rows, the median of the overview query rose from \val{query.overview.10k.median}\,ms to \val{query.overview.500k.median}\,ms and that of the review queue from \val{query.risk-all-ports.10k.median}\,ms to \val{query.risk-all-ports.500k.median}\,ms, less than in proportion to the table. All medians stay below 100\,ms without an index on the score; we did not test one. The images were built in \val{deploy.build-backend.mean}\,s and \val{deploy.build-dashboard.mean}\,s without a cache, and the complete application was healthy \val{deploy.stack-up.mean}\,s after the start command.
 
 \subsubsection{AWS scenarios}\label{sec:res-aws}
 \Cref{tab:aws-time,fig:aws-time} report the \val{aws.trials} trials of the main AWS run, and \cref{tab:pairs-aws} the comparisons that isolate one change at a time: Docker (B against A), the queue (C1 against B), the number of workers (C2 and C3 against C1) and automatic scaling (D against C1 and C3).
@@ -126,12 +132,12 @@ This test covers a killed process on one host. It does not cover the loss of the
 
 Two limits apply to these comparisons. The scenarios were not interleaved, and later worker groups were prepared during some trials, so each difference may contain an effect of time. Also, C1 differs from B in the way chunks are delivered. The measured interval includes sending the messages, but the time spent on sending, waiting, receiving and deleting was not recorded separately. We can report a difference between B and C1, not its cause.
 
-\todo{effect of Docker, of the queue and of the number of workers, with sign and size; use \cref{tab:pairs-aws}}
+At 500\,000 rows, B was \val{cmp.b-a.pct}\,\% slower than A, C1 \val{cmp.c1-b.pct}\,\% slower than B, and the difference of C3 from C1 was \val{cmp.c3-c1.pct}\,\%, each with the smallest possible $p$. The comparison of D with C1 shows how far such results can be trusted. Both ran the same container with one instance and a queue, and still D was \val{cmp.d-c1.pct}\,\% slower. Differences of this size thus arise without a change in capacity. \textbf{The \val{cmp.b-a.pct}\,\% between A and B can therefore not be attributed to Docker.} The differences for the queue and for the number of instances are several times larger than this disturbance.
 
 \Cref{tab:aws-resources} relates speed to cost. With a fixed price per instance-hour, the cost of a run is proportional to instance-seconds. Adding instances is free of extra cost only if efficiency stays at 100\,\%; any loss of efficiency in \cref{tab:scaling} appears here as a higher cost per million rows.
 
 \input{tables/aws-resources}
-\todo{cheapest and fastest scenario, and the extra cost of the fastest; use \cref{tab:aws-resources}}
+Scenario A had the lowest cost, \val{aws.a.500k.usd-mrow}~USD per million rows, and C3 the shortest time at \val{aws.c3.500k.usd-mrow}~USD. The speed of C3 was thus bought at 1.8 times the worker cost of A. Against C1, which also uses the queue, the extra cost of C3 follows from its efficiency of \val{scale.aws.c3.500k.efficiency-pct}\,\%. All amounts are far below one cent and leave out the database host.
 
 In the main run the largest volume ended before scenario~D could add an instance, so D worked with a single instance in every trial. A longer run with 8\,000\,000 rows was therefore made for C3 and D (\cref{tab:aws-sustained,fig:capacity}).
 
@@ -141,7 +147,9 @@ In the main run the largest volume ended before scenario~D could add an instance
 
 New instances were launched in this run, but none was in service before the work ended. The experiment thus measures the delay of automatic scaling and not its benefit. We have no measurement of scenario~D with more than one working instance.
 
-\todo{delay until the first additional instance compared with the length of the run, and time and cost of D against C3; use \cref{tab:aws-sustained}}
+In D, the first additional instances were seen \val{sus.d.first-extra}\,s after the start, late in a run of \val{sus.d.execution-s}\,s, and one worker did all the work. D took \val{sus.d.execution-s}\,s and C3 \val{sus.c3.execution-s}\,s, at a worker cost of \val{sus.d.estimated-worker-usd} and \val{sus.c3.estimated-worker-usd}~USD. With one run each, we give these values without a test. In this experiment automatic scaling was slower and dearer than the fixed group, because one instance did all the work while up to three more were paid for.
+
+Both costs include 30\,s of idle time, which the main run does not have. Such a fixed time weighs more on a short run: it is 30 of \val{sus.c3.window-s}\,s for C3 but 30 of \val{sus.d.window-s}\,s for D. Together with the smaller chunks, this means that the costs per million rows in \cref{tab:aws-resources,tab:aws-sustained} must not be compared with each other. The order of C3 and D does not depend on it, since both had four instances during the idle time.
 
 \subsection{Model quality}\label{sec:res-model}
 \Cref{tab:quality} gives five common metrics for both data sets. The rows of the two data sets must not be compared with each other, because the positive class, its frequency and the choice of the threshold differ. For the Jeong data, the main metrics are not in this table but in \cref{tab:jeong-top}, which counts only the declarations an office could inspect. The confusion matrices, all other metrics and the confidence intervals are in \cref{app:tables}.
@@ -159,7 +167,7 @@ New instances were launched in this run, but none was in service before the work
 
 \input{tables/types}
 \input{tables/agreement}
-\todo{size of the difference and its interval, the anomaly type that the forest misses most, and whether leaving out the mass closes the gap; use \cref{tab:syn-ci,tab:types,tab:sweeps}}
+The F1 of the forest minus that of the z-score has the 95\,\% interval [\val{syn.dz.if.f1.low}, \val{syn.dz.if.f1.high}] (\cref{tab:syn-ci}), and its PR-AUC interval also excludes zero. The forest misses mainly inflated freight charges, with a recall of \val{syn.type.if.inflated.recall} against \val{syn.type.z.inflated.recall}; for undervaluation the two detectors are almost equal. Without the mass, the F1 of the forest on the validation sample rises from \val{sweep.features.all-three.if.f1} to \val{sweep.features.no-weight.if.f1}, while the z-score reaches \val{sweep.features.no-weight.z.f1}. This supports the explanation but does not close the gap, and it rests on one sample without an interval.
 
 \subsubsection{Jeong data: main metrics}\label{sec:res-jeong}
 \Cref{tab:jeong-top} contains the main metrics: precision, recall and lift when 5\,\% and 10\,\% of the test declarations are inspected. \Cref{fig:inspection} extends them to all inspection rates.
@@ -168,7 +176,7 @@ New instances were launched in this run, but none was in service before the work
 \begin{figure}[htbp]\centering\resultplot{inspection}{Precision against the share of declarations inspected, for all models on both test sets, with the 5 and 10 percent marks}{results/local-20261224/models/*_test_scores.npz}
 \caption{Precision as a function of the inspection rate on the test data.}\label{fig:inspection}\end{figure}
 
-\todo{precision and lift of boosting at 5\,\% and 10\,\%, compared with a random draw and the unsupervised detectors; use \cref{tab:jeong-top,tab:jeong-ci}}
+When 5\,\% of the declarations are inspected, the precision of boosting is \val{jeong.gb.top-5-precision} [\val{jeong.ci.gb.precision-top5.low}, \val{jeong.ci.gb.precision-top5.high}], which is \val{jeong.gb.top-5-lift} times the fraud rate. At 10\,\% it is \val{jeong.gb.top-10-precision} [\val{jeong.ci.gb.precision-top10.low}, \val{jeong.ci.gb.precision-top10.high}], or \val{jeong.gb.top-10-lift} times the fraud rate. The Isolation Forest is below a random draw at both rates, as its intervals end below the fraud rate of \val{jeong.all.precision}. For the z-score, the intervals contain this rate, so no difference from a random draw was shown (\cref{tab:jeong-ci}). \Cref{sec:res-posthoc} explains why the high values of boosting must not be taken as a measure of fraud detection.
 
 \Cref{tab:jeong-metrics} in the appendix lists all remaining metrics. The F1 threshold was chosen on the validation months. The last row of \cref{tab:quality} and the last column of \cref{tab:jeong-metrics} show a rule that flags every declaration: it has full recall, and its precision equals the fraud rate. A detector whose best F1 is close to this rule has learned nothing useful, even if its F1 looks high.
 
@@ -178,7 +186,7 @@ New instances were launched in this run, but none was in service before the work
 
 The model without trader identities was scored on the test set for comparison only. Its difference from the full model (last column of \cref{tab:jeong-diff}) was computed after the test scores were known, and it is reported as post hoc. The full model remains the chosen one.
 
-\todo{F1 of boosting against \emph{flag everything}; sign and size of the post hoc difference between the models with and without identities; use \cref{tab:jeong-metrics,tab:jeong-diff}}
+Boosting reaches an F1 of \val{jeong.gb.f1} [\val{jeong.ci.gb.f1.low}, \val{jeong.ci.gb.f1.high}], compared with \val{jeong.all.f1} for \emph{flag everything}. The best F1 of the z-score is obtained by flagging every row, and the interval of the Isolation Forest contains the value of the rule: neither learned anything useful here. The model without trader identities scored higher than the full model on all six metrics compared, by \val{post.id.precision-top5.value} in precision at 5\,\% and \val{post.id.pr-auc.value} in PR-AUC, and all intervals exclude zero. The identities thus did not help the chosen model. As this comparison is post hoc, it is a reason for a new experiment and not for a change of model.
 
 \subsubsection{Comparison with published values}\label{sec:res-published}
 \Cref{tab:published} places our values next to those of Jeong et al. It is meant to show the range in which results on this data set lie. We do not claim to improve on their models: inputs, encoding and tuning differ, and the check in \cref{sec:res-posthoc} shows why high values on this data set need caution. Alwanin et al. report an F1 of 0.3536 and a ROC-AUC of 0.8212 for their model~\cite{alwanin2025}, with another way of splitting the data.
@@ -193,7 +201,7 @@ All analyses in this subsection use validation data. \Cref{tab:ablation} removes
 \begin{figure}[htbp]\centering\resultplot{sweeps}{F1 on validation data against the number of trees, training rows, anomaly rate in training and review rate}{results/local-20261224/models/synthetic_sweeps.csv}
 \caption{Sensitivity of the detectors on the project data. A flat line for the z-score in the first panel is expected, as it has no trees.}\label{fig:sweeps}\end{figure}
 
-\todo{input group whose removal costs most, spread over seeds compared with the difference between models, and whether 32 trees and 12\,000 rows are enough; use \cref{tab:ablation,tab:seeds,tab:sweeps}}
+Removing price and mass costs most: the PR-AUC falls from \val{abl.chosen-model.pr-auc} to \val{abl.without-price-and-mass.pr-auc}. This is far more than the spread over ten seeds, whose standard deviation is \val{seeds.jeong.gb.pr-auc.sd}. Without the trader identities the validation score is higher (\val{abl.without-trader-identities.pr-auc}), as on the test data. On the project data, the F1 of the forest varies between \val{seeds.project.if.f1.min} and \val{seeds.project.if.f1.max} over seeds, and that of the z-score between \val{seeds.project.z.f1.min} and \val{seeds.project.z.f1.max}, so the z-score was better for every seed. In the sweep, 64 to 256 trees gave a higher F1 than the 32 trees of the application (\val{sweep.trees.256.if.f1} with 256 trees, \val{sweep.trees.32.if.f1} with 32). This difference is of the size of the variation over seeds, so it is a hint and not a result. The number of training rows shows no clear trend.
 
 As a test for leakage in the procedure, boosting was trained five times on shuffled labels (\cref{tab:shuffle} in the appendix). The mean PR-AUC was \val{shuffle.pr}, for a fraud rate of \val{shuffle.rate}, and the mean ROC-AUC \val{shuffle.roc}. A sound procedure should then rank at random. This check detects errors such as an encoding that sees validation labels. It \emph{cannot} detect an input that reveals the label, because shuffling destroys that relation as well.
 
@@ -208,10 +216,10 @@ This is the most important limit of our model results. A model can recognise a r
 \Cref{tab:posthoc-fits} shows how far the price and mass inputs carry the model on their own. For missing-value indicators, the largest PR-AUC difference over \val{post.ind.settings} matching settings was \val{post.ind.gap}.
 
 \input{tables/posthoc-fits}
-\todo{fall of PR-AUC without the repeated rows and what remains of the advantage over random; share of the score reached with price and mass alone; use \cref{tab:duplicates,tab:posthoc-fits}}
+Without the repeated rows, the PR-AUC falls from \val{post.fit.main.pr-auc} to \val{dup.price.pr-auc-without-them}. The repeated rows have a fraud rate of \val{dup.price.fraud-rate}, close to the \val{shuffle.rate} of all validation rows, so a random ranking of the remaining rows would also score about 0.21. Most of the advantage over random thus comes from repeated records, and we did not compute an interval for the small rest. Raw price and mass alone reach a PR-AUC of \val{post.fit.rawonly.pr-auc}. With the two derived price inputs added, these four inputs reach \val{post.fit.pm.pr-auc}, no less than all 20 inputs. This is what one expects from a model that recognises records by their price and mass.
 
 \subsubsection{Cost of the models}\label{sec:res-speed}
 \Cref{tab:speed} compares training time, scoring time and size on one processor core. Scoring time decides whether a model can run inside the pipeline: it can be compared directly with the inference stage in \cref{tab:stages}.
 
 \input{tables/speed}
-\todo{scoring time of the forest against the z-score and against boosting, and the consequence for the pipeline; use \cref{tab:speed,tab:stages}}
+In full batches, the forest needs \val{speed.syn.if.full}\,ms per 1\,000 rows and the z-score \val{speed.syn.z.full}\,ms. The forest is the largest part of the inference stage, but still only \val{native.500k.share-iforest.mean}\,\% of a native run. Boosting needs \val{speed.jeong.gb.full}\,ms per 1\,000 rows on the Jeong data. The ten stages of \cref{tab:stages} together take about 10\,ms per 1\,000 rows, so this model would become by far the slowest stage of the pipeline. A smaller number of rounds or a separate scoring service would be needed; neither was tested. The detector that was better on the project data is also the cheaper one.

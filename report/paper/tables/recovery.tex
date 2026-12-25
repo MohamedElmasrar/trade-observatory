@@ -4,7 +4,7 @@
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{l rrrr rrrr}
 \toprule
-Run & \makecell[r]{Completion time\\(s)} & \makecell[r]{Kill command\\(s)} & \makecell[r]{Reclaim delay\\(s)} & \makecell[r]{Recovery time\\(s)} & \makecell[r]{Chunks\\held} & \makecell[r]{Chunks done\\before stop} & \makecell[r]{Lost\\rows} & \makecell[r]{Duplicate\\rows} \\
+Run & \makecell[r]{Completion time\\(s)} & \makecell[r]{Kill command duration\\(s)} & \makecell[r]{Reclaim delay\\(s)} & \makecell[r]{Recovery time\\(s)} & \makecell[r]{Chunks\\held} & \makecell[r]{Chunks by\\stopped worker} & \makecell[r]{Lost\\rows} & \makecell[r]{Duplicate\\rows} \\
 \midrule
 Run 1 & \val{rec.1.total-s} & \val{rec.1.kill-command-s} & \val{rec.1.reclaim-delay-s} & \val{rec.1.recovery-s} & \val{rec.1.held} & \val{rec.1.chunks-by-stopped-worker} & \val{rec.1.lost-rows} & \val{rec.1.duplicate-rows} \\
 Run 2 & \val{rec.2.total-s} & \val{rec.2.kill-command-s} & \val{rec.2.reclaim-delay-s} & \val{rec.2.recovery-s} & \val{rec.2.held} & \val{rec.2.chunks-by-stopped-worker} & \val{rec.2.lost-rows} & \val{rec.2.duplicate-rows} \\
@@ -16,5 +16,5 @@ Mean & \val{rec.mean.total-s} & \val{rec.mean.kill-command-s} & \val{rec.mean.re
 Maximum & \val{rec.max.total-s} & \val{rec.max.kill-command-s} & \val{rec.max.reclaim-delay-s} & \val{rec.max.recovery-s} & \val{rec.max.held} & \val{rec.max.chunks-by-stopped-worker} & \val{rec.max.lost-rows} & \val{rec.max.duplicate-rows} \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Reclaim delay and recovery time both start when \texttt{docker kill} is called. They end when another worker claims the held chunk and when it commits that chunk.}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Reclaim delay and recovery time both start when \texttt{docker kill} is called. They end when another worker claims the held chunk and when it commits that chunk. The kill command returns later than that. The kill was sent when 40\% of all 800 chunks were done; the table counts only the chunks completed by the stopped worker.}
 \end{table}

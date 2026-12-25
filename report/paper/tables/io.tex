@@ -15,9 +15,8 @@ Host drive writes (MiB) & \val{native.500k.hostw.mean} & \val{docker.500k.hostw.
 Database round trip p50 (ms) & \val{native.rtt50} & \val{docker.rtt50} & \val{kvm.rtt50} \\
 Database round trip p99 (ms) & \val{native.rtt99} & \val{docker.rtt99} & \val{kvm.rtt99} \\
 Start until worker ready (s) & \val{native.start} & \val{docker.start} & \val{kvm.start} \\
-Detector training at start (s) & \val{native.train} & \val{docker.train} & \val{kvm.train} \\
-CPU of QEMU I/O threads (s) & n/a & n/a & \val{kvm.500k.qemuio.mean} \\
+Loading of libraries and detector (s) & \val{native.load} & \val{docker.load} & \val{kvm.load} \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Host drive writes are counters of the whole drive, so they contain other processes. The round trip is the time of 200 \texttt{SELECT 1} statements measured by each worker at start.}
+\end{adjustbox}\\[3pt]\parbox{\linewidth}{\footnotesize\textit{Note.} Host drive writes are counters of the whole drive, so they contain other processes. The round trip is the time of 200 \texttt{SELECT 1} statements measured by each worker at start. \emph{Start until worker ready} runs from the command that starts the environment to the moment when the coordinator, which checks every 20\,ms, finds the worker registered in the database. \emph{Loading of libraries and detector} is the part of it between the import of the project modules and the trained detector. Both are doubtful as a comparison with native execution: the native copy held compiled Python files of the packages and the Docker image did not, so the Docker worker compiled them at every start. The files of the guest were not inspected.}
 \end{table}

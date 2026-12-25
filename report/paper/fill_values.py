@@ -88,7 +88,7 @@ def samples(path):
         cpu = np.interp([0, end], g["t_s"], g["db_cpu_us"])
         inside = g[(g["t_s"] >= 0) & (g["t_s"] <= end)]
         rows[run] = dict(worker_anon_peak_mib=inside["w_anon"].max() / MIB, db_cpu_s=(cpu[1] - cpu[0]) / 1e6, db_cpu_s_per_mrow=(cpu[1] - cpu[0]) / meta.at[run, "rows"],
-                         mean_mhz=inside[["mhz_cpu0", "mhz_cpu2"]].mean().mean(), max_temp_c=inside["temp_c"].max())
+                         max_temp_c=inside["temp_c"].max())
     return pd.DataFrame.from_dict(rows, orient="index").join(meta[["status", "rep", "experiment", "config", "rows", "source", "workers"]])
 
 
